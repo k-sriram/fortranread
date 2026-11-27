@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Environments and build products
+.venv/
+venv/
+build/
+dist/
+
+# Fortran compiler products and local oracle executables
+*.mod
+*.smod
+*.o
+*.obj
+*.exe
+
+# Operating system files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fortranread"
+dynamic = ["version"]
+description = "A Python library for reproducing Fortran input operations."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+keywords = ["fortran", "input", "scientific-computing", "parsing"]
+classifiers = [
+    "Development Status :: 1 - Planning",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Scientific/Engineering",
+]
+
+[project.optional-dependencies]
+dev = [
+    "build>=1",
+    "pytest>=7",
+]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["fortranread*"]
+namespaces = false
+
+[tool.setuptools.dynamic]
+version = {attr = "fortranread.__version__"}
+
+[tool.setuptools.package-data]
+fortranread = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--import-mode=importlib"]

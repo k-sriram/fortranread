@@ -1,0 +1,4 @@
+include README.md CONTRIBUTING.md
+recursive-include docs *.md *.json
+recursive-include tests *.md
+recursive-include src/fortranread py.typed
