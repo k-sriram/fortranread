@@ -8,11 +8,11 @@ destination state, record consumption and I/O conditions.
 
 ## Project status
 
-M1-M3 are complete: the package provides destination descriptors, validated
+M1-M4 are complete: the package provides destination descriptors, validated
 processor profiles, result and position states, dependent read plans and
-sequential formatted record sources with positioning and recovery. Normal use
+sequential formatted record sources, positioning and target conversion. Normal use
 requires no compiler or runtime dependencies.
-Target input conversion and typed reader operations follow in M4-M7.
+Complete typed reader operations follow in M5-M7.
 The design's reader examples describe the intended interfaces.
 
 The initial scope covers sequential list-directed, explicitly formatted,
@@ -23,6 +23,7 @@ types, dependent input lists and positioning needed to support those operations.
 - [Phase 1 implementation plan](PLANNING.md)
 - [Implemented shared contracts and examples](docs/shared-contracts.md)
 - [Record sources, positioning and recovery](docs/sources.md)
+- [Target conversion and processor policy](docs/conversion.md)
 - [Compatibility baseline](docs/compatibility.md)
 - [Reference cases and data schemas](docs/reference-cases.md)
 - [Resolved operation catalogue](docs/coverage/README.md)
@@ -94,6 +95,12 @@ input parsing. Run it with `python examples/shared_contracts.py`.
 streams and internal files. The [record-source example](examples/record_sources.py)
 demonstrates traversal, BACKSPACE, REWIND and internal restart. It performs no
 typed input conversion. Run it with `python examples/record_sources.py`.
+
+`convert_text()` and `TextConverter` convert isolated values and complete
+fields using explicit descriptors. The exact `round_decimal()` backend also
+provides mathematical rounding modes. The named processor's measured I/O
+deviations are recorded separately and exposed in conversion metadata.
+Run `python examples/target_conversion.py` for an example.
 
 ## License
 

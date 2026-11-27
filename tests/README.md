@@ -2,8 +2,9 @@
 
 M1 tests cover compiler-reference infrastructure, data schemas, frozen
 observations and the operation catalogue. M2 tests cover the shared runtime
-contracts. M3 adds source/position sequences and compiler comparisons. Input
-parsing tests accompany the later engines.
+contracts. M3 adds source/position sequences and compiler comparisons.
+M4 adds exact target conversion and classified processor deviations. Input
+scanning tests accompany the later engines.
 
 ## Commands
 
@@ -60,3 +61,16 @@ forward and BACKSPACE treatment of lone CR. The A8 padding in that comparison
 belongs to the probe's explicit format; it does not test a Python input
 conversion engine. Reproduce candidate evidence with
 `python tools/probe_sources.py --output-dir build/source-reference`.
+
+M4's conversion catalogue contains 1,287 cases. Of these, 1,278 exercise the
+scalar converter; nine retain scanner/PAD observations for M5/M6. Model-based
+boundary expectations are independent of the implementation, and measured
+deviations have explicit classifications. The live capture compares all cases
+with the named compiler and validates input transport using all 256 character
+units.
+
+The mathematical backend is also tested independently for all five explicit
+rounding modes in both real representations. Those tests retain correct IEEE
+rounding even when the text profile reproduces a processor deviation.
+Reproduce candidate conversion evidence with
+`python tools/probe_conversion.py --output-dir build/conversion-reference`.

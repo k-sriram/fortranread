@@ -2,7 +2,8 @@
 
 M1 establishes the measured reference configuration. M2 adds the shared runtime
 contracts. M3 adds sequential formatted record sources, ownership, positioning
-and recovery. Typed input engines are not yet implemented;
+and recovery. M4 adds target conversion and explicit processor policy.
+Complete typed input engines are not yet implemented;
 advertised read operations remain empty.
 
 ## Reference configuration
@@ -38,8 +39,8 @@ Each available integer kind has a recorded storage size and exact decimal
 minimum/maximum. Real models record radix, digits, exponent bounds, decimal
 precision/range and huge/tiny output. Character kinds record their unit size.
 Logical models record storage and true/false bytes.
-TINY describes the normal model boundary; subnormal conversion behavior still
-requires the numerical tests in M4.
+TINY describes the normal model boundary. M4's separate numerical evidence
+establishes the implemented conversion behavior at subnormal boundaries.
 
 Real kind 10 occupies 128 storage bits on this build while providing 64
 significand bits. Kind 16 also occupies 128 bits and provides 113 significand
@@ -51,8 +52,8 @@ M2 supports exact declaration/value contracts for integer and logical kinds
 1/2/4/8/16, real kinds 4/8 and character kind 1. Integer and logical carriers
 are Python integers and booleans; real carriers require an IEEE binary64 Python
 float; character carriers are strings preserving Latin-1 byte units. Initial
-values must already fit the declared target exactly. Text conversion and
-rounding are deferred to M4.
+values must already fit the declared target exactly. M4 adds text conversion,
+exact mathematical rounding and the measured processor's conversion policy.
 
 `ProcessorProfile.available_kinds()` reports measurements and
 `declaration_kinds()` reports these M2 contracts.
@@ -106,8 +107,8 @@ The formatted-file INQUIRE probe returned:
 
 PROCESSOR_DEFINED is retained as measured; M1 does not infer a complete rounding
 policy from a few conversions. UNKNOWN is the runtime's INQUIRE result and does
-not establish a Unicode decoding rule. M4 will verify conversion and rounding
-behavior before runtime kinds are advertised.
+not establish a Unicode decoding rule. M4's measured conversion policy
+resolves input behavior separately from these original INQUIRE results.
 
 ## Sequential binary representation
 
@@ -171,7 +172,7 @@ compare semantic results and fixture bytes rather than those incidental paths.
 | Runtime profile loader and destination descriptors | Implemented and tested in M2; exact carriers only. |
 | Plans, result states, errors and lifecycle contracts | Implemented and tested in M2; no source I/O. |
 | Formatted records, adapters and positioning | Implemented and verified in M3. |
-| Target conversion | M4. |
+| Target conversion | Implemented and verified in M4; exact backend and explicit processor deviations. |
 | Public reader and input engines | M5-M7. |
 | Complete compatibility claim | Requires M8 integration and release gates. |
 
@@ -225,5 +226,40 @@ writes to arbitrary attached streams are not automatically detectable.
 The [source API](sources.md) and [example](../examples/record_sources.py)
 describe the delivered boundary. `supported_operations` continues to list
 complete typed-read engines and remains empty; source capabilities are exposed
-separately. Numeric/logical conversion, formats and binary records remain
-for M4-M7.
+separately. M4 supplies numeric/logical/character conversion; complete typed
+reader execution, format traversal and binary records remain for M5-M7.
+
+## M4 conversion support
+
+Integer/logical kinds 1/2/4/8/16, real kinds 4/8 and character kind 1 have
+implemented text conversion. `conversion_kinds()` identifies that support;
+`conversion_policy` exposes the measured build policy. Real 10/16 and
+character 4 remain unsupported. No complete typed read engine is advertised.
+
+The mathematical backend rounds exact integer significand/exponent values to
+binary32 or binary64 without a Python float intermediate. All explicit
+rounding modes, signed zero, normal/subnormal transitions, finite overflow
+and special-value representations have tests. Text conversion applies the
+selected processor's policy separately.
+
+The named build uses nearest-even for every tested input ROUND request and
+can accept finite overflow as infinity. Some exact subnormal midpoint carries
+promote to the smallest normal value; affected boundaries are enumerated by
+storage model and reported through `RealInfo.deviation`. These are explicit
+processor observations, including deviations from language rounding
+semantics, not a claim of conforming IEEE I/O for those cases.
+
+The [conversion evidence](../tests/fixtures/reference/conversion.json) covers
+1,287 cases, with 1,278 scalar cases replayed against Python. Equivalent
+spellings and nearby values constrain the subnormal exception. Nine scanner
+and record-padding observations are retained for M5/M6, where the appropriate
+source context is available.
+
+Full named-compiler validation passes 1,577 tests. The compiler-independent
+suite passes 1,571 tests and skips six live tests. Distributions and examples
+are verified in a clean Python 3.11 Windows environment without a compiler
+or development dependencies. Existing M1/M3 evidence is unchanged.
+
+The [conversion API](conversion.md) and
+[runnable example](../examples/target_conversion.py) describe the delivered
+boundary and its limitations.

@@ -120,6 +120,20 @@ and checks those same traces against the installed compiler.
 
 ## Adding a case
 
+For M4 conversion evidence, use the independent
+`tests/reference/conversion_catalogue.py` descriptions and
+`tools/probe_conversion.py` capture command. The separate
+`conversion.json` artifact records exact representations, boundary
+expectations, processor exceptions and source/catalogue hashes.
+Scalar cases exercise M4; observations explicitly scoped to list lexing or
+record padding are reserved for M5/M6. Those observations are not counted as
+scalar-conversion support.
+
+The input probe uses fixed character buffers under the reference flags and
+checks all byte units with A editing. Value output is guarded by successful
+input. Mathematical rounding checks remain separate from the named runtime's
+measured rounding deviations.
+
 1. State the semantic rule or processor behavior and choose a unique case ID.
 2. Add the exact source bytes/records, declarations, initial state and operation
    sequence to the manifest.

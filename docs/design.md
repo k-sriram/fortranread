@@ -113,6 +113,8 @@ provenance paths. Profile data are immutable; `to_dict()` returns a detached cop
 Measured availability, destination contracts and input-engine support are
 separate capabilities. `available_kinds(family)` reports measured kinds;
 `declaration_kinds(family)` reports kinds with an exact value carrier.
+`conversion_kinds(family)` reports implemented text-conversion policies and
+`conversion_policy` exposes the measured conversion choices and exceptions.
 `supported_operations` reports implemented input operations. A usable
 descriptor alone does not establish that an input engine supports its kind.
 
@@ -602,6 +604,54 @@ Logical conversion follows accepted Fortran input forms rather than Python
 truth testing. Character conversion preserves spaces and applies the selected
 input operation's padding and truncation rules. It does not normalize strings
 or strip their delimiters' contents.
+
+### 8.1 Scalar conversion context and outcomes
+
+`TextConverter(destination, profile=..., context=...)` prepares a resolved
+destination and validates static conversion controls. Its `convert(text)`
+method converts one isolated input value. `convert_text()` is the equivalent
+prepare-and-convert convenience function. Destinations are library descriptor
+instances or already resolved types, never Python type objects.
+
+`ConversionContext` identifies LIST, I, F, E or A input and the applicable
+width, implied decimal digits, decimal symbol, blank and rounding controls.
+Numeric/logical list input is one complete lexeme. Character list input is
+already decoded content. A formatted input is one complete field of its
+declared width. Record padding and source exhaustion require engine context
+and are resolved before this scalar conversion.
+
+`ConversionResult` uses the shared OK/ERROR conditions and diagnostics.
+Success has a defined target value; failure has `UNDEFINED` and no usable
+representation. It is a scalar outcome, not a completed read statement.
+The engine combines it with the plan's destination and assignment state to
+construct a `ReadResult`. A scalar diagnostic supplies no invented source
+position.
+
+Real conversion records exact bits, classification, effective rounding,
+inexact/overflow/underflow information and any applied processor deviation.
+These describe the computation, not the host's floating-exception flags.
+
+### 8.2 Mathematical rounding and measured input policy
+
+`round_decimal(significand, exponent, destination, rounding=...)` is a pure
+mathematical service for the exact value `significand * 10**exponent`.
+It implements nearest-even, compatible ties away from zero, upward, downward
+and toward-zero rounding for the supported real representations. It does not
+apply processor input-parser defects or accept an unresolved
+PROCESSOR_DEFINED mode.
+
+Text input resolves its requested rounding through the selected profile.
+The reference build's measured input paths use nearest-even for every tested
+ROUND request, accept finite overflow as signed infinity and have enumerated
+subnormal midpoint exceptions. The runtime policy keeps those observations
+separate from the mathematical service. A text result applying a midpoint
+exception identifies it in its deviation metadata. Equivalent input spellings
+and nearby non-ties constrain the measured exception policy.
+
+The original processor evidence remains a frozen capture. Current conversion
+capabilities and policy are supplied by the implementation and backed by
+separate reference artifacts. Validation of custom data does not establish a
+new verified processor policy.
 
 ## 9. Execution architecture
 

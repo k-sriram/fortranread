@@ -8,9 +8,9 @@ formatted reads, internal files, sequential unformatted records, dependent
 input lists, positioning, and the resulting values and I/O state.
 
 The repository has the measured processor baseline, reference-test harness,
-compiler-resolved requirement catalogue, shared runtime contracts and formatted
-record sources. M1-M3 are complete. Conversion and typed reader functionality
-remain to be implemented in M4-M8.
+compiler-resolved requirement catalogue, shared runtime contracts, formatted
+record sources and target conversion. M1-M4 are complete. Complete typed
+reader functionality remains to be implemented in M5-M8.
 
 The design defines behavior. This plan defines the work, its dependencies and
 the evidence required to complete it. Milestone completion is recorded in the progress checklist below.
@@ -297,16 +297,16 @@ each advertised destination kind.
 
 ### Work
 
-- [ ] Implement integer input conversion with destination-range enforcement.
-- [ ] Implement exact significand/exponent handling and direct rounding to the
+- [x] Implement integer input conversion with destination-range enforcement.
+- [x] Implement exact significand/exponent handling and direct rounding to the
   supported real formats. Keep accepted lexical forms and format-specific
   interpretation explicit in the conversion context.
-- [ ] Implement active rounding modes and classify overflow, underflow,
+- [x] Implement active rounding modes and classify overflow, underflow,
   signed zero and special real values under the profile's declared behavior.
-- [ ] Implement logical conversion from accepted input forms.
-- [ ] Implement character conversion policies for list-directed and A editing,
+- [x] Implement logical conversion from accepted input forms.
+- [x] Implement character conversion policies for list-directed and A editing,
   preserving the distinction between field width and destination length.
-- [ ] Add exact-boundary fixtures and comparisons against the reference
+- [x] Add exact-boundary fixtures and comparisons against the reference
   processor for every advertised kind.
 
 ### Acceptance
@@ -323,6 +323,35 @@ traversal; consumed field widths are checked with the executor in M6. An
 unsupported kind remains explicitly unsupported.
 
 No conversion implementation depends on record traversal or advances a source.
+
+### Completion evidence
+
+- Text conversion covers integer/logical kinds 1/2/4/8/16, real kinds 4/8
+  and character kind 1, using explicit descriptors and normalized scalar
+  conversion outcomes. Unsupported kinds and unverified policies are rejected.
+- Exact integer significand/exponent arithmetic rounds directly to binary32
+  or binary64. The mathematical backend implements all five explicit modes,
+  exponent carries, normal/subnormal boundaries, signed zero and overflow,
+  with no Python float intermediate.
+- The named build's input rounding, infinity/NaN forms, exponent limits and
+  enumerated subnormal midpoint deviations are measured separately from the
+  mathematical backend. Processor exceptions are explicit policy and metadata.
+- Character conversion retains the leftmost list-directed units or the
+  rightmost units of a wide A field, with destination padding. Engines supply decoded content
+  and complete fields; scanning and record PAD decisions stay with M5/M6.
+- The compiler catalogue has 1,287 classified cases: 1,278 scalar comparisons
+  and nine observations reserved for scanner/record integration. It includes
+  an input exposing binary32 double rounding through binary64, every
+  subnormal power-of-two carry, equivalent spellings and nearby non-ties.
+- Compiler-independent suite: 1,571 passed, six live-reference tests skipped.
+  Full named-compiler suite: 1,577 passed. Original M1/M3 evidence is unchanged.
+- Wheel and source distribution build without warnings, and clean-install
+  examples run with no compiler or development dependencies.
+
+The [conversion API](docs/conversion.md),
+[runnable example](examples/target_conversion.py) and
+[reference evidence](tests/fixtures/reference/conversion.json) describe the
+implemented contracts, measured deviations and support boundary.
 
 ## M5 — Implement list-directed reads and the reader facade
 
@@ -368,6 +397,9 @@ The convenience and detailed interfaces agree on values, state, conditions
 and subsequent position. Unsupported formatted or binary operations remain
 explicit until their engines are available.
 
+Integrate the M4 catalogue's `list-lexing` observations when establishing
+quoted-character byte behavior.
+
 ## M6 — Implement explicit formats and internal reads
 
 **Outcome:** formatted execution uses the same destinations, conversion,
@@ -407,6 +439,9 @@ semantics as the public contract.
 
 The implementation supports descriptor families, not a hard-coded collection
 of observed format strings.
+
+Integrate the M4 catalogue's `record-padding` observations when establishing
+internal and external PAD behavior.
 
 ## M7 — Implement sequential unformatted input
 
@@ -512,13 +547,13 @@ can affect several engines. Finish milestones with the full applicable gates.
 - [x] M1: Reference baseline and requirement catalogue verified.
 - [x] M2: Shared contracts implemented and verified.
 - [x] M3: Records, sources and positioning verified.
-- [ ] M4: Target conversion verified.
+- [x] M4: Target conversion verified.
 - [ ] M5: List-directed public API verified.
 - [ ] M6: Explicit formats and internal input verified.
 - [ ] M7: Sequential unformatted input verified.
 - [ ] M8: Integration, coverage and distribution gates passed.
 
-Continue with M4 target conversion, then M5's typed list-directed reader.
+Continue with M5's typed list-directed reader.
 Later milestones may be prototyped to answer a concrete
 dependency question, but an intermediate prototype does not complete a
 milestone or reduce the Phase 1 acceptance criteria.

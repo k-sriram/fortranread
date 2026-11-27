@@ -1,0 +1,301 @@
+"""Pure target conversion for already isolated tokens and formatted fields.
+
+Character LIST inputs are decoded content, supplied after lexical quoting is
+handled by the engine. No function here traverses records or changes a source.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+import re
+import struct
+from typing import Any
+
+from ._real import (RealClass, RealInfo, RoundingMode, info, int_to_digits, mode,
+                    round_digits, value_from_bits)
+from ._sentinels import UNDEFINED, is_marker
+from .errors import UnsupportedFeatureError
+from .profiles import ProcessorProfile
+from .results import Diagnostic, DestinationPath, IOCondition, validate_path
+from .types import DestinationType, ResolvedType, require_descriptor
+
+_ASCII_UPPER = str.maketrans("abcdefghijklmnopqrstuvwxyz", "ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+
+
+def _choice(value, name, choices):
+    if not isinstance(value, str):
+        raise TypeError(f"{name} must be a string")
+    value = value.upper()
+    if value not in choices:
+        raise ValueError(f"invalid {name} {value!r}")
+    return value
+
+
+@dataclass(frozen=True)
+class ConversionContext:
+    edit: str = "LIST"
+    width: int | None = None
+    digits: int = 0
+    decimal: str = "POINT"
+    blank: str = "NULL"
+    rounding: RoundingMode | str = RoundingMode.PROCESSOR_DEFINED
+
+    def __post_init__(self):
+        object.__setattr__(self, "edit", _choice(self.edit, "edit", ("LIST", "I", "F", "E", "A")))
+        for key, choices in (("decimal", ("POINT", "COMMA")), ("blank", ("NULL", "ZERO"))):
+            object.__setattr__(self, key, _choice(getattr(self, key), key, choices))
+        object.__setattr__(self, "rounding", mode(self.rounding))
+        if self.width is not None and (type(self.width) is not int or self.width <= 0):
+            raise ValueError("explicit field width must be a positive integer")
+        if type(self.digits) is not int or self.digits < 0:
+            raise ValueError("digits must be a nonnegative integer")
+        if self.edit == "LIST" and self.width is not None:
+            raise ValueError("a list-directed token has no field width")
+        if self.edit not in ("F", "E", "I") and self.digits != 0:
+            raise ValueError("digits apply only to numeric edit descriptors")
+
+
+@dataclass(frozen=True)
+class ConversionResult:
+    condition: IOCondition
+    type: ResolvedType
+    value: Any = UNDEFINED
+    real: RealInfo | None = None
+    diagnostic: Diagnostic | None = None
+
+    def __post_init__(self):
+        if not isinstance(self.type, ResolvedType):
+            raise TypeError("conversion destination must be resolved")
+        if not isinstance(self.condition, IOCondition) or self.condition not in (IOCondition.OK, IOCondition.ERROR):
+            raise ValueError("a scalar conversion produces OK or ERROR")
+        if self.diagnostic is not None and not isinstance(self.diagnostic, Diagnostic):
+            raise TypeError("diagnostic must be a Diagnostic")
+        if self.condition is IOCondition.ERROR:
+            if self.value is not UNDEFINED or self.real is not None:
+                raise ValueError("a failed conversion has no usable value or representation")
+            if self.diagnostic is None:
+                raise ValueError("a failed conversion needs a diagnostic")
+        else:
+            if is_marker(self.value):
+                raise ValueError("a successful conversion has a defined value")
+            object.__setattr__(self, "value", self.type.validate_initial(self.value))
+            if self.type.family == "real":
+                if not isinstance(self.real, RealInfo):
+                    raise TypeError("a real conversion needs representation information")
+                width = self.type.storage_bits
+                actual = struct.pack(">f" if width == 32 else ">d", self.value).hex().upper()
+                if actual != self.real.bits:
+                    raise ValueError("real value and representation disagree")
+            elif self.real is not None:
+                raise ValueError("only real destinations have real representation information")
+
+
+def _resolve(destination, profile):
+    if profile is not None and not isinstance(profile, ProcessorProfile):
+        raise TypeError("profile must be a ProcessorProfile")
+    if isinstance(destination, ResolvedType):
+        if profile is not None and profile != destination.profile:
+            raise ValueError("resolved destination and explicit profile disagree")
+        return destination
+    require_descriptor(destination)
+    return destination.resolve(ProcessorProfile.load() if profile is None else profile)
+
+
+class _BadValue(ValueError):
+    def __init__(self, message, category="lexical"):
+        super().__init__(message)
+        self.category = category
+
+
+def _exponent(text, *, formatted):
+    negative = text.startswith("-")
+    digits = text.lstrip("+-").lstrip("0")
+    if formatted and (len(digits) > 4 or len(digits) == 4 and digits > "9999"):
+        raise _BadValue("formatted exponent exceeds the measured four-digit range", "range")
+    # Values beyond any supported range need no huge integer exponent.
+    magnitude = int(digits) if len(digits) <= 9 else 10**10
+    return -magnitude if negative else magnitude
+
+
+def _integer(text, resolved, context):
+    if context.edit == "LIST":
+        token = text.strip(" \t\r\n")
+    else:
+        token = text.lstrip(" ")
+        token = token.replace(" ", "" if context.blank == "NULL" else "0")
+        if not token:
+            return 0
+    if re.fullmatch(r"[+-]?[0-9]+", token) is None:
+        raise _BadValue("invalid integer input")
+    negative = token.startswith("-")
+    digits = token.lstrip("+-").lstrip("0") or "0"
+    limit = resolved.model["minimum"][1:] if negative else resolved.model["maximum"]
+    limit = limit.lstrip("0") or "0"
+    if len(digits) > len(limit) or len(digits) == len(limit) and digits > limit:
+        raise _BadValue("integer input is outside the destination range", "range")
+    return -int(digits) if negative else int(digits)
+
+
+def _logical(text):
+    token = text.strip(" \t\r\n")
+    if re.fullmatch(r"\.?[TtFf][^ \t\r\n,;/]*", token) is None:
+        raise _BadValue("logical input must begin with T, F, .T or .F")
+    return token.lstrip(".")[0] in "Tt"
+
+
+def _special(text, formatted, width):
+    token = text.lstrip(" ")
+    if not formatted:
+        token = token.strip(" \t\r\n")
+    negative = token.startswith("-")
+    unsigned = token[1:] if token[:1] in ("+", "-") else token
+    if formatted:
+        unsigned = unsigned.lstrip(" ")
+    unsigned = unsigned.rstrip(" ").translate(_ASCII_UPPER)
+    fraction_bits, exponent_bits = (23, 8) if width == 32 else (52, 11)
+    base = (((1 << exponent_bits) - 1) << fraction_bits) | (int(negative) << (width - 1))
+    if unsigned in ("INF", "INFINITY"):
+        return base
+    if unsigned == "NAN":
+        return base | (1 << (fraction_bits - 1))
+    pattern = r"NAN\([A-Z0-9]*\).*" if formatted else r"NAN\([^ ,;/\t\r\n]*\)"
+    if re.fullmatch(pattern, unsigned):
+        return base | (1 << (fraction_bits - 1))
+    return None
+
+
+def _real(text, resolved, context, effective):
+    width = resolved.storage_bits
+    formatted = context.edit != "LIST"
+    special = _special(text, formatted, width)
+    if special is not None:
+        return value_from_bits(special, width), info(special, width, effective)
+    if formatted:
+        token = text.lstrip(" ")
+        # Leading blanks following a sign are insignificant for this runtime.
+        if token[:1] in ("+", "-"):
+            token = token[0] + token[1:].lstrip(" ")
+        token = re.sub(r"([EeDdQq]) *([+-]?) *", r"\1\2", token)
+        token = token.replace(" ", "" if context.blank == "NULL" else "0")
+        if token in ("", "+", "-"):
+            rounded = round_digits("0", 0, False, width, effective)
+            return rounded.value, rounded.info
+    else:
+        token = text.strip(" \t\r\n")
+    decimal = "." if context.decimal == "POINT" else ","
+    wrong_decimal = "," if decimal == "." else "."
+    if wrong_decimal in token:
+        raise _BadValue("input uses the wrong decimal symbol")
+    pattern = (r"([+-]?)([0-9]*)(?:" + re.escape(decimal) +
+               r"([0-9]*))?(?:(?:[EeDdQq]([+-]?[0-9]+))|([+-][0-9]+))?")
+    match = re.fullmatch(pattern, token)
+    if match is None:
+        raise _BadValue("invalid real input")
+    sign, whole, fraction, marked_exponent, bare_exponent = match.groups()
+    digits = whole + (fraction or "")
+    if not digits and not formatted:
+        raise _BadValue("real input requires at least one digit")
+    exponent_text = marked_exponent or bare_exponent
+    exponent = _exponent(exponent_text, formatted=formatted) if exponent_text else 0
+    exponent -= len(fraction) if fraction is not None else context.digits if formatted else 0
+    rounded = round_digits(digits or "0", exponent, sign == "-", width, effective)
+    magnitude = int(rounded.info.bits, 16) & ((1 << (width - 1)) - 1)
+    power = magnitude.bit_length() - 1
+    promotions = resolved.profile.conversion_policy["subnormal_midpoint_promotions"][str(width)]
+    if rounded.subnormal_tie_carry and power in promotions:
+        # Measured behavior of the named runtime, isolated from the exact
+        # mathematical backend: a tie carrying to a subnormal power of two
+        # is promoted to the smallest normal representation.
+        bits = (int(sign == "-") << (width - 1)) | (1 << (23 if width == 32 else 52))
+        return value_from_bits(bits, width), info(bits, width, effective, inexact=True,
+                                                  deviation="subnormal-midpoint-promotion")
+    return rounded.value, rounded.info
+
+
+@dataclass(frozen=True, init=False)
+class TextConverter:
+    """Prepare static type/context checks before an engine consumes input."""
+
+    type: ResolvedType
+    context: ConversionContext
+    effective_rounding: RoundingMode
+
+    def __init__(self, destination: DestinationType | ResolvedType, *, profile: ProcessorProfile | None = None,
+                 context: ConversionContext | None = None):
+        resolved = _resolve(destination, profile)
+        context = ConversionContext() if context is None else context
+        if not isinstance(context, ConversionContext):
+            raise TypeError("context must be a ConversionContext")
+        allowed = {"integer": ("LIST", "I"), "real": ("LIST", "F", "E"),
+                   "logical": ("LIST",), "character": ("LIST", "A")}
+        if context.edit not in allowed[resolved.family]:
+            raise ValueError("edit descriptor and destination type disagree")
+        if resolved.kind not in resolved.profile.conversion_kinds(resolved.family):
+            raise UnsupportedFeatureError("this profile has no verified text conversion policy for the destination")
+        object.__setattr__(self, "type", resolved)
+        object.__setattr__(self, "context", context)
+        object.__setattr__(self, "effective_rounding",
+                           RoundingMode(resolved.profile.conversion_policy["rounding"][context.rounding.value]))
+
+    def convert(self, text: str, *, path: DestinationPath | None = None) -> ConversionResult:
+        if type(text) is not str:
+            raise TypeError("conversion input must be a string")
+        if path is not None:
+            validate_path(path)
+        context, resolved = self.context, self.type
+        if context.edit != "LIST":
+            width = context.width
+            if width is None:
+                width = resolved.length if context.edit == "A" else len(text)
+            if width == 0 and context.edit != "A":
+                raise ValueError("numeric input field width must be positive")
+            if len(text) != width:
+                raise ValueError("supply one complete isolated field of the declared width")
+        try:
+            if any(ord(char) > 255 for char in text):
+                raise _BadValue("input cannot be represented in the profile's character units", "representation")
+            if resolved.family == "integer":
+                value = _integer(text, resolved, context)
+            elif resolved.family == "logical":
+                value = _logical(text)
+            elif resolved.family == "real":
+                value, representation = _real(text, resolved, context, self.effective_rounding)
+                return ConversionResult(IOCondition.OK, resolved, value, representation)
+            elif context.edit == "A" and width > resolved.length:
+                value = text[-resolved.length:] if resolved.length else ""
+            else:
+                value = text[:resolved.length].ljust(resolved.length)
+            return ConversionResult(IOCondition.OK, resolved, value)
+        except _BadValue as error:
+            return ConversionResult(IOCondition.ERROR, resolved,
+                                    diagnostic=Diagnostic(str(error), path=path, expected=resolved,
+                                                          excerpt=text, category=error.category))
+
+
+def convert_text(text: str, destination: DestinationType | ResolvedType, *,
+                 profile: ProcessorProfile | None = None, context: ConversionContext | None = None,
+                 path: DestinationPath | None = None) -> ConversionResult:
+    return TextConverter(destination, profile=profile, context=context).convert(text, path=path)
+
+
+def round_decimal(significand: int, exponent: int, destination: DestinationType | ResolvedType, *,
+                  rounding: RoundingMode | str = RoundingMode.NEAREST, negative_zero: bool = False,
+                  profile: ProcessorProfile | None = None) -> ConversionResult:
+    """Round the exact mathematical value significand * 10**exponent.
+
+    This backend honors the selected mathematical rounding mode. Text input
+    separately resolves a profile's measured I/O rounding behavior.
+    """
+    if type(significand) is not int or type(exponent) is not int:
+        raise TypeError("significand and exponent must be integers, excluding bool")
+    if type(negative_zero) is not bool or negative_zero and significand != 0:
+        raise ValueError("negative_zero applies only to a zero significand")
+    resolved = _resolve(destination, profile)
+    if resolved.family != "real":
+        raise TypeError("round_decimal requires a real destination")
+    rounding = mode(rounding)
+    if rounding is RoundingMode.PROCESSOR_DEFINED:
+        raise ValueError("select an explicit mathematical rounding mode")
+    rounded = round_digits(int_to_digits(abs(significand)), exponent,
+                           significand < 0 or negative_zero, resolved.storage_bits, rounding)
+    return ConversionResult(IOCondition.OK, resolved, rounded.value, rounded.info)

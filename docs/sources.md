@@ -198,5 +198,6 @@ artifact without replacing reviewed evidence. M1's original profile and
 observations remain unchanged.
 
 The [runnable example](../examples/record_sources.py) exercises the delivered
-source API. Typed input conversion, the reader facade, format interpretation
-and binary record decoding belong to M4-M7.
+source API. [Target conversion](conversion.md) is implemented separately.
+The reader facade, format interpretation and binary record decoding follow
+in M5-M7.

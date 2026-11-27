@@ -5,6 +5,7 @@ contract capabilities are derived here, separately from input-engine support.
 """
 
 from dataclasses import dataclass
+from functools import lru_cache
 from importlib.resources import files
 import json
 import math
@@ -41,6 +42,22 @@ def _thaw(value: Any) -> Any:
     if isinstance(value, tuple):
         return [_thaw(item) for item in value]
     return value
+
+
+# Captured independently by the conversion probe. Keys identify storage models,
+# not compiler kind numbers. The finite subnormal boundary exceptions are
+# processor deviations, not IEEE rounding rules.
+_CONVERSION_POLICY = _freeze({
+    "rounding": {name: "NEAREST" for name in
+                 ("PROCESSOR_DEFINED", "NEAREST", "COMPATIBLE", "UP", "DOWN", "ZERO")},
+    "finite_overflow": "INFINITY",
+    "formatted_exponent_maximum": 9999,
+    "nan": "CANONICAL_SIGNED_QUIET",
+    "subnormal_midpoint_promotions": {
+        "32": tuple(range(1, 23)),
+        "64": (*range(1, 28), 36, 37, 38, 46, 47, 48, 50),
+    },
+})
 
 
 def _integer(value: Any, path: str, *, minimum: int = 1) -> int:
@@ -280,6 +297,19 @@ class ProcessorProfile:
                          self.model(family, kind)["A_code"] == 65)
         return kinds
 
+    def conversion_kinds(self, family: str) -> tuple[int, ...]:
+        """Exact carriers with the verified text-conversion policy."""
+        kinds = self.declaration_kinds(family)
+        identity = tuple(self.data["compiler"][key] for key in ("version", "target", "sha256"))
+        return kinds if identity == _conversion_build() else ()
+
+    @property
+    def conversion_policy(self) -> Mapping[str, Any]:
+        identity = tuple(self.data["compiler"][key] for key in ("version", "target", "sha256"))
+        if identity != _conversion_build():
+            raise UnsupportedFeatureError("this processor build has no verified conversion policy")
+        return _CONVERSION_POLICY
+
     @property
     def supported_operations(self) -> frozenset[str]:
         """Typed read operations; record adapters do not advertise input engines."""
@@ -294,3 +324,9 @@ class ProcessorProfile:
     def _family(family: str) -> None:
         if family not in FAMILIES:
             raise ValueError(f"unknown type family {family!r}")
+
+
+@lru_cache(maxsize=1)
+def _conversion_build():
+    compiler = ProcessorProfile.load().data["compiler"]
+    return tuple(compiler[key] for key in ("version", "target", "sha256"))

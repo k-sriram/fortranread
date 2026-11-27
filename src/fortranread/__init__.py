@@ -1,7 +1,7 @@
 """Shared contracts for Fortran input compatibility.
 
-Shared contracts and sequential formatted record sources are available.
-Input engines and the FortranReader facade follow in subsequent milestones.
+Shared contracts, formatted record sources and target conversion are available.
+Complete input engines and the FortranReader facade follow in later milestones.
 """
 
 from ._sentinels import UNCHANGED, UNDEFINED
@@ -20,6 +20,10 @@ from .sources import (
     ConnectionModes, FormattedSource, RecordEvent, SourceCapabilities, SourceRecord, TextStreamPolicy,
 )
 from .types import Character, DoublePrecision, Integer, Logical, Real, ResolvedType
+from .conversion import (
+    ConversionContext, ConversionResult, RealClass, RealInfo, RoundingMode,
+    TextConverter, convert_text, round_decimal,
+)
 
 __version__ = "0.1.0.dev0"
 
@@ -34,4 +38,6 @@ __all__ = [
     "UnsupportedFeatureError", "ReaderStateError", "ReadPlanError",
     "FormattedSource", "SourceRecord", "RecordEvent", "SourceCapabilities",
     "TextStreamPolicy", "ConnectionModes",
+    "ConversionContext", "ConversionResult", "RealClass", "RealInfo",
+    "RoundingMode", "TextConverter", "convert_text", "round_decimal",
 ]
