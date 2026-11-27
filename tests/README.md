@@ -2,7 +2,8 @@
 
 M1 tests cover compiler-reference infrastructure, data schemas, frozen
 observations and the operation catalogue. M2 tests cover the shared runtime
-contracts. Source traversal and input parsing tests accompany the later engines.
+contracts. M3 adds source/position sequences and compiler comparisons. Input
+parsing tests accompany the later engines.
 
 ## Commands
 
@@ -42,8 +43,8 @@ precision, padding and byte units.
   without a Fortran installation.
 - `tests/reference/` contains the compiler runner, programs and opt-in live
   checks.
-- `tests/sequence/` will contain reader record, positioning and recovery tests
-  when those operations are implemented.
+- `tests/sequence/` verifies external/internal records, source ownership,
+  positioning, endfile, recovery, exact text cookies and the frozen M3 traces.
 
 Generated compiler products stay in temporary directories or `build/`.
 
@@ -52,3 +53,10 @@ transfer protocol rather than simulating text parsing. Failure cases check
 both the resulting undefined destinations and the diagnostic observations;
 dependency termination tests ensure callbacks are never evaluated to invent
 unknown group extents.
+
+M3's source-reference program has seven record-representation variants. It
+compares compiled traces with source traversal, including GNU's differing
+forward and BACKSPACE treatment of lone CR. The A8 padding in that comparison
+belongs to the probe's explicit format; it does not test a Python input
+conversion engine. Reproduce candidate evidence with
+`python tools/probe_sources.py --output-dir build/source-reference`.

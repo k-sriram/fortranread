@@ -1,0 +1,311 @@
+{
+  "captured_utc": "2026-11-27T19:59:57.683055+00:00",
+  "cases": {
+    "cr": {
+      "input_hex": "410d0d420d",
+      "observations": {
+        "blank": "OK 2020202020202020",
+        "blank_after_rewind": "OK 2020202020202020",
+        "blank_again": "OK 4120202020202020",
+        "endfile": "OK 4220202020202020",
+        "endfile_after_rewind": "EOF",
+        "endfile_again": "OK 4120202020202020",
+        "first": "OK 4120202020202020",
+        "internal_after_eof": "OK 3137202020202020",
+        "internal_after_error": "OK 6F6F707320202020",
+        "internal_eof": "EOF",
+        "internal_error": "ERROR",
+        "last": "OK 2020202020202020",
+        "last_after_rewind": "OK 4220202020202020",
+        "last_again": "OK 4120202020202020",
+        "past_endfile": "ERROR",
+        "recovered": "OK 4120202020202020",
+        "rewound": "OK 4120202020202020"
+      }
+    },
+    "cr_unterminated": {
+      "input_hex": "410d0d42",
+      "observations": {
+        "blank": "OK 2020202020202020",
+        "blank_after_rewind": "OK 2020202020202020",
+        "blank_again": "OK 4120202020202020",
+        "endfile": "OK 4220202020202020",
+        "endfile_after_rewind": "EOF",
+        "endfile_again": "OK 4120202020202020",
+        "first": "OK 4120202020202020",
+        "internal_after_eof": "OK 3137202020202020",
+        "internal_after_error": "OK 6F6F707320202020",
+        "internal_eof": "EOF",
+        "internal_error": "ERROR",
+        "last": "OK 2020202020202020",
+        "last_after_rewind": "OK 4220202020202020",
+        "last_again": "OK 4120202020202020",
+        "past_endfile": "ERROR",
+        "recovered": "OK 4120202020202020",
+        "rewound": "OK 4120202020202020"
+      }
+    },
+    "crlf": {
+      "input_hex": "410d0a0d0a420d0a",
+      "observations": {
+        "blank": "OK 2020202020202020",
+        "blank_after_rewind": "OK 2020202020202020",
+        "blank_again": "OK 2020202020202020",
+        "endfile": "EOF",
+        "endfile_after_rewind": "EOF",
+        "endfile_again": "EOF",
+        "first": "OK 4120202020202020",
+        "internal_after_eof": "OK 3137202020202020",
+        "internal_after_error": "OK 6F6F707320202020",
+        "internal_eof": "EOF",
+        "internal_error": "ERROR",
+        "last": "OK 4220202020202020",
+        "last_after_rewind": "OK 4220202020202020",
+        "last_again": "OK 4220202020202020",
+        "past_endfile": "ERROR",
+        "recovered": "OK 4120202020202020",
+        "rewound": "OK 4120202020202020"
+      }
+    },
+    "crlf_unterminated": {
+      "input_hex": "410d0a0d0a42",
+      "observations": {
+        "blank": "OK 2020202020202020",
+        "blank_after_rewind": "OK 2020202020202020",
+        "blank_again": "OK 2020202020202020",
+        "endfile": "EOF",
+        "endfile_after_rewind": "EOF",
+        "endfile_again": "EOF",
+        "first": "OK 4120202020202020",
+        "internal_after_eof": "OK 3137202020202020",
+        "internal_after_error": "OK 6F6F707320202020",
+        "internal_eof": "EOF",
+        "internal_error": "ERROR",
+        "last": "OK 4220202020202020",
+        "last_after_rewind": "OK 4220202020202020",
+        "last_again": "OK 4220202020202020",
+        "past_endfile": "ERROR",
+        "recovered": "OK 4120202020202020",
+        "rewound": "OK 4120202020202020"
+      }
+    },
+    "lf": {
+      "input_hex": "410a0a420a",
+      "observations": {
+        "blank": "OK 2020202020202020",
+        "blank_after_rewind": "OK 2020202020202020",
+        "blank_again": "OK 2020202020202020",
+        "endfile": "EOF",
+        "endfile_after_rewind": "EOF",
+        "endfile_again": "EOF",
+        "first": "OK 4120202020202020",
+        "internal_after_eof": "OK 3137202020202020",
+        "internal_after_error": "OK 6F6F707320202020",
+        "internal_eof": "EOF",
+        "internal_error": "ERROR",
+        "last": "OK 4220202020202020",
+        "last_after_rewind": "OK 4220202020202020",
+        "last_again": "OK 4220202020202020",
+        "past_endfile": "ERROR",
+        "recovered": "OK 4120202020202020",
+        "rewound": "OK 4120202020202020"
+      }
+    },
+    "lf_unterminated": {
+      "input_hex": "410a0a42",
+      "observations": {
+        "blank": "OK 2020202020202020",
+        "blank_after_rewind": "OK 2020202020202020",
+        "blank_again": "OK 2020202020202020",
+        "endfile": "EOF",
+        "endfile_after_rewind": "EOF",
+        "endfile_again": "EOF",
+        "first": "OK 4120202020202020",
+        "internal_after_eof": "OK 3137202020202020",
+        "internal_after_error": "OK 6F6F707320202020",
+        "internal_eof": "EOF",
+        "internal_error": "ERROR",
+        "last": "OK 4220202020202020",
+        "last_after_rewind": "OK 4220202020202020",
+        "last_again": "OK 4220202020202020",
+        "past_endfile": "ERROR",
+        "recovered": "OK 4120202020202020",
+        "rewound": "OK 4120202020202020"
+      }
+    },
+    "mixed_cr": {
+      "input_hex": "410d0a0d42",
+      "observations": {
+        "blank": "OK 2020202020202020",
+        "blank_after_rewind": "OK 2020202020202020",
+        "blank_again": "OK 2020202020202020",
+        "endfile": "EOF",
+        "endfile_after_rewind": "EOF",
+        "endfile_again": "EOF",
+        "first": "OK 4120202020202020",
+        "internal_after_eof": "OK 3137202020202020",
+        "internal_after_error": "OK 6F6F707320202020",
+        "internal_eof": "EOF",
+        "internal_error": "ERROR",
+        "last": "OK 4220202020202020",
+        "last_after_rewind": "OK 4220202020202020",
+        "last_again": "OK 2020202020202020",
+        "past_endfile": "ERROR",
+        "recovered": "OK 4120202020202020",
+        "rewound": "OK 4120202020202020"
+      }
+    }
+  },
+  "classification": {
+    "internal_restart": "Language rule: Fortran 2023 working draft 12.4.",
+    "lone_cr_backspace": "Measured GNU extension: BACKSPACE uses LF boundaries even when forward input accepts lone CR.",
+    "past_endfile": "Processor diagnosis of prohibited input after endfile; not a portable valid read.",
+    "positioning": "Fortran 2023 working draft 12.3.4.4 and 12.8.2-12.8.4 for LF/CRLF records.",
+    "record_units": "Processor convention: LF, CRLF and CR delimit records; final terminators are optional.",
+    "values": "Explicit A8 probe observations; padding in this comparison is not M3 target conversion."
+  },
+  "commands": [
+    {
+      "argv": [
+        "C:\\Users\\ksri9\\gcc\\bin\\gfortran.exe",
+        "-ffree-form",
+        "-std=f2023",
+        "-fno-automatic",
+        "-fno-align-commons",
+        "-fcheck=mem",
+        "-O3",
+        "-Wall",
+        "C:\\Users\\ksri9\\AppData\\Local\\Temp\\codex-fortranread-m3-tgybpr8_\\tests\\reference\\programs\\source_sequences.f90",
+        "-o",
+        "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-source-probe-mlxamowq\\reference.exe"
+      ],
+      "cwd": "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-source-probe-mlxamowq",
+      "operation": "compile",
+      "path_prepend": "C:\\Users\\ksri9\\gcc\\bin",
+      "returncode": 0,
+      "source_sha256": "95e854294a8a1d1bd08a9806baefc14f2a7c8bb1bab3eb75731f4d553daceff1",
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-source-probe-mlxamowq\\reference.exe",
+        "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-source-probe-mlxamowq\\lf.dat"
+      ],
+      "cwd": "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-source-probe-mlxamowq",
+      "operation": "execute",
+      "path_prepend": "C:\\Users\\ksri9\\gcc\\bin",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "first OK 4120202020202020\r\nblank OK 2020202020202020\r\nblank_again OK 2020202020202020\r\nlast OK 4220202020202020\r\nendfile EOF\r\nendfile_again EOF\r\nlast_again OK 4220202020202020\r\nrewound OK 4120202020202020\r\nblank_after_rewind OK 2020202020202020\r\nlast_after_rewind OK 4220202020202020\r\nendfile_after_rewind EOF\r\npast_endfile ERROR\r\nrecovered OK 4120202020202020\r\ninternal_eof EOF\r\ninternal_after_eof OK 3137202020202020\r\ninternal_error ERROR\r\ninternal_after_error OK 6F6F707320202020\r\n"
+    },
+    {
+      "argv": [
+        "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-source-probe-mlxamowq\\reference.exe",
+        "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-source-probe-mlxamowq\\lf_unterminated.dat"
+      ],
+      "cwd": "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-source-probe-mlxamowq",
+      "operation": "execute",
+      "path_prepend": "C:\\Users\\ksri9\\gcc\\bin",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "first OK 4120202020202020\r\nblank OK 2020202020202020\r\nblank_again OK 2020202020202020\r\nlast OK 4220202020202020\r\nendfile EOF\r\nendfile_again EOF\r\nlast_again OK 4220202020202020\r\nrewound OK 4120202020202020\r\nblank_after_rewind OK 2020202020202020\r\nlast_after_rewind OK 4220202020202020\r\nendfile_after_rewind EOF\r\npast_endfile ERROR\r\nrecovered OK 4120202020202020\r\ninternal_eof EOF\r\ninternal_after_eof OK 3137202020202020\r\ninternal_error ERROR\r\ninternal_after_error OK 6F6F707320202020\r\n"
+    },
+    {
+      "argv": [
+        "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-source-probe-mlxamowq\\reference.exe",
+        "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-source-probe-mlxamowq\\crlf.dat"
+      ],
+      "cwd": "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-source-probe-mlxamowq",
+      "operation": "execute",
+      "path_prepend": "C:\\Users\\ksri9\\gcc\\bin",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "first OK 4120202020202020\r\nblank OK 2020202020202020\r\nblank_again OK 2020202020202020\r\nlast OK 4220202020202020\r\nendfile EOF\r\nendfile_again EOF\r\nlast_again OK 4220202020202020\r\nrewound OK 4120202020202020\r\nblank_after_rewind OK 2020202020202020\r\nlast_after_rewind OK 4220202020202020\r\nendfile_after_rewind EOF\r\npast_endfile ERROR\r\nrecovered OK 4120202020202020\r\ninternal_eof EOF\r\ninternal_after_eof OK 3137202020202020\r\ninternal_error ERROR\r\ninternal_after_error OK 6F6F707320202020\r\n"
+    },
+    {
+      "argv": [
+        "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-source-probe-mlxamowq\\reference.exe",
+        "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-source-probe-mlxamowq\\crlf_unterminated.dat"
+      ],
+      "cwd": "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-source-probe-mlxamowq",
+      "operation": "execute",
+      "path_prepend": "C:\\Users\\ksri9\\gcc\\bin",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "first OK 4120202020202020\r\nblank OK 2020202020202020\r\nblank_again OK 2020202020202020\r\nlast OK 4220202020202020\r\nendfile EOF\r\nendfile_again EOF\r\nlast_again OK 4220202020202020\r\nrewound OK 4120202020202020\r\nblank_after_rewind OK 2020202020202020\r\nlast_after_rewind OK 4220202020202020\r\nendfile_after_rewind EOF\r\npast_endfile ERROR\r\nrecovered OK 4120202020202020\r\ninternal_eof EOF\r\ninternal_after_eof OK 3137202020202020\r\ninternal_error ERROR\r\ninternal_after_error OK 6F6F707320202020\r\n"
+    },
+    {
+      "argv": [
+        "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-source-probe-mlxamowq\\reference.exe",
+        "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-source-probe-mlxamowq\\mixed_cr.dat"
+      ],
+      "cwd": "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-source-probe-mlxamowq",
+      "operation": "execute",
+      "path_prepend": "C:\\Users\\ksri9\\gcc\\bin",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "first OK 4120202020202020\r\nblank OK 2020202020202020\r\nblank_again OK 2020202020202020\r\nlast OK 4220202020202020\r\nendfile EOF\r\nendfile_again EOF\r\nlast_again OK 2020202020202020\r\nrewound OK 4120202020202020\r\nblank_after_rewind OK 2020202020202020\r\nlast_after_rewind OK 4220202020202020\r\nendfile_after_rewind EOF\r\npast_endfile ERROR\r\nrecovered OK 4120202020202020\r\ninternal_eof EOF\r\ninternal_after_eof OK 3137202020202020\r\ninternal_error ERROR\r\ninternal_after_error OK 6F6F707320202020\r\n"
+    },
+    {
+      "argv": [
+        "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-source-probe-mlxamowq\\reference.exe",
+        "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-source-probe-mlxamowq\\cr.dat"
+      ],
+      "cwd": "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-source-probe-mlxamowq",
+      "operation": "execute",
+      "path_prepend": "C:\\Users\\ksri9\\gcc\\bin",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "first OK 4120202020202020\r\nblank OK 2020202020202020\r\nblank_again OK 4120202020202020\r\nlast OK 2020202020202020\r\nendfile OK 4220202020202020\r\nendfile_again OK 4120202020202020\r\nlast_again OK 4120202020202020\r\nrewound OK 4120202020202020\r\nblank_after_rewind OK 2020202020202020\r\nlast_after_rewind OK 4220202020202020\r\nendfile_after_rewind EOF\r\npast_endfile ERROR\r\nrecovered OK 4120202020202020\r\ninternal_eof EOF\r\ninternal_after_eof OK 3137202020202020\r\ninternal_error ERROR\r\ninternal_after_error OK 6F6F707320202020\r\n"
+    },
+    {
+      "argv": [
+        "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-source-probe-mlxamowq\\reference.exe",
+        "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-source-probe-mlxamowq\\cr_unterminated.dat"
+      ],
+      "cwd": "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-source-probe-mlxamowq",
+      "operation": "execute",
+      "path_prepend": "C:\\Users\\ksri9\\gcc\\bin",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "first OK 4120202020202020\r\nblank OK 2020202020202020\r\nblank_again OK 4120202020202020\r\nlast OK 2020202020202020\r\nendfile OK 4220202020202020\r\nendfile_again OK 4120202020202020\r\nlast_again OK 4120202020202020\r\nrewound OK 4120202020202020\r\nblank_after_rewind OK 2020202020202020\r\nlast_after_rewind OK 4220202020202020\r\nendfile_after_rewind EOF\r\npast_endfile ERROR\r\nrecovered OK 4120202020202020\r\ninternal_eof EOF\r\ninternal_after_eof OK 3137202020202020\r\ninternal_error ERROR\r\ninternal_after_error OK 6F6F707320202020\r\n"
+    }
+  ],
+  "compiler": {
+    "banner": "GNU Fortran (GCC) 15.1.0\r\nCopyright (C) 2025 Free Software Foundation, Inc.\r\nThis is free software; see the source for copying conditions.  There is NO\r\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+    "environment": {
+      "GFORTRAN_CONVERT_UNIT": null,
+      "GFORTRAN_DEFAULT_RECL": null,
+      "GFORTRAN_FORMATTED_BUFFER_SIZE": null,
+      "GFORTRAN_LIST_SEPARATOR": null,
+      "GFORTRAN_OPTIONAL_PLUS": null,
+      "GFORTRAN_STDERR_UNIT": null,
+      "GFORTRAN_STDIN_UNIT": null,
+      "GFORTRAN_STDOUT_UNIT": null,
+      "GFORTRAN_UNBUFFERED_ALL": null,
+      "GFORTRAN_UNBUFFERED_PRECONNECTED": null,
+      "GFORTRAN_UNFORMATTED_BUFFER_SIZE": null,
+      "LANG": "C.UTF-8",
+      "LC_ALL": "C.UTF-8",
+      "LC_NUMERIC": null
+    },
+    "executable": "C:\\Users\\ksri9\\gcc\\bin\\gfortran.exe",
+    "runtime": null,
+    "sha256": "f1acdb438d3ba6109391e697879e39c5358cfa31dd0b6256b089e1e0f6c99948",
+    "target": "x86_64-w64-mingw32",
+    "version": "15.1.0"
+  },
+  "flags": [
+    "-ffree-form",
+    "-std=f2023",
+    "-fno-automatic",
+    "-fno-align-commons",
+    "-fcheck=mem",
+    "-O3",
+    "-Wall"
+  ],
+  "profile_id": "gfortran-15.1.0-x86_64-w64-mingw32",
+  "program_sha256": "95e854294a8a1d1bd08a9806baefc14f2a7c8bb1bab3eb75731f4d553daceff1",
+  "schema_version": 1
+}

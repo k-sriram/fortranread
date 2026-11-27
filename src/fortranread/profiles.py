@@ -282,7 +282,7 @@ class ProcessorProfile:
 
     @property
     def supported_operations(self) -> frozenset[str]:
-        """No input engine is implemented in M2."""
+        """Typed read operations; record adapters do not advertise input engines."""
         return frozenset()
 
     def model(self, family: str, kind: int) -> Mapping[str, Any]:

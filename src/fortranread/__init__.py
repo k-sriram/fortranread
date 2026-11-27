@@ -1,7 +1,7 @@
 """Shared contracts for Fortran input compatibility.
 
-Destination, profile, plan and result contracts are available. Input engines
-and the FortranReader facade will be added in subsequent milestones.
+Shared contracts and sequential formatted record sources are available.
+Input engines and the FortranReader facade follow in subsequent milestones.
 """
 
 from ._sentinels import UNCHANGED, UNDEFINED
@@ -16,6 +16,9 @@ from .results import (
     Diagnostic, GroupResult, IOCondition, ReadResult,
 )
 from .state import EndfileState, FilePosition, PositionKnowledge, ReaderLifecycle, ReaderState
+from .sources import (
+    ConnectionModes, FormattedSource, RecordEvent, SourceCapabilities, SourceRecord, TextStreamPolicy,
+)
 from .types import Character, DoublePrecision, Integer, Logical, Real, ResolvedType
 
 __version__ = "0.1.0.dev0"
@@ -29,4 +32,6 @@ __all__ = [
     "FilePosition", "PositionKnowledge", "EndfileState", "ReaderLifecycle", "ReaderState",
     "FortranReadError", "EndOfFileError", "EndOfRecordError", "InputError",
     "UnsupportedFeatureError", "ReaderStateError", "ReadPlanError",
+    "FormattedSource", "SourceRecord", "RecordEvent", "SourceCapabilities",
+    "TextStreamPolicy", "ConnectionModes",
 ]

@@ -8,10 +8,11 @@ destination state, record consumption and I/O conditions.
 
 ## Project status
 
-M1 and M2 are complete: the package provides destination descriptors, validated
-processor profiles, immutable result and position states, errors and dependent
-read plans. These contracts work without a compiler or runtime dependencies.
-Source adapters, target input conversion and reader operations follow in M3-M7.
+M1-M3 are complete: the package provides destination descriptors, validated
+processor profiles, result and position states, dependent read plans and
+sequential formatted record sources with positioning and recovery. Normal use
+requires no compiler or runtime dependencies.
+Target input conversion and typed reader operations follow in M4-M7.
 The design's reader examples describe the intended interfaces.
 
 The initial scope covers sequential list-directed, explicitly formatted,
@@ -21,6 +22,7 @@ types, dependent input lists and positioning needed to support those operations.
 - [Design specification](docs/design.md)
 - [Phase 1 implementation plan](PLANNING.md)
 - [Implemented shared contracts and examples](docs/shared-contracts.md)
+- [Record sources, positioning and recovery](docs/sources.md)
 - [Compatibility baseline](docs/compatibility.md)
 - [Reference cases and data schemas](docs/reference-cases.md)
 - [Resolved operation catalogue](docs/coverage/README.md)
@@ -87,6 +89,11 @@ representation exactly.
 The [shared-contract example](examples/shared_contracts.py) demonstrates plan
 expansion and result states using already converted values. It performs no
 input parsing. Run it with `python examples/shared_contracts.py`.
+
+`FormattedSource` supplies the implemented record layer for paths, attached
+streams and internal files. The [record-source example](examples/record_sources.py)
+demonstrates traversal, BACKSPACE, REWIND and internal restart. It performs no
+typed input conversion. Run it with `python examples/record_sources.py`.
 
 ## License
 

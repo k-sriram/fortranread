@@ -8,8 +8,8 @@ interfaces and component responsibilities.
 Create a virtual environment and install the development extra using the README
 instructions. Build distributions with `python -m build` from that environment.
 Implementation tests belong under `tests/` and run with `python -m pytest`.
-The suite verifies reference infrastructure, frozen evidence and the shared
-runtime contracts. Reader behavior tests accompany the later input engines.
+The suite verifies reference infrastructure, frozen evidence, shared contracts
+and source/position sequences. Typed reader tests accompany the later engines.
 
 ## Semantic changes
 

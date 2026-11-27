@@ -1,8 +1,8 @@
 # Compatibility baseline
 
 M1 establishes the measured reference configuration. M2 adds the shared runtime
-contracts: profile loading, destination descriptors, dependent plans, results,
-errors and position/lifecycle state. Input engines are not yet implemented;
+contracts. M3 adds sequential formatted record sources, ownership, positioning
+and recovery. Typed input engines are not yet implemented;
 advertised read operations remain empty.
 
 ## Reference configuration
@@ -77,7 +77,7 @@ The external-record probes found:
 - UTF-8 bytes are counted as separate default-character units; decoding them
   into Unicode characters changes the input presented to the reader.
 
-M3 adapters therefore have the following requirements:
+The implemented formatted adapters use these rules:
 
 | Python source | Required interpretation |
 | --- | --- |
@@ -89,8 +89,8 @@ M3 adapters therefore have the following requirements:
 Latin-1 supplies a reversible Python view of the 0-255 character units. It is
 not a claim about the human language or original text encoding of a file.
 An arbitrary Unicode text stream cannot establish which original bytes or
-newline transformations produced its characters. The future adapter must
-reject an unsupported or unspecified mapping.
+newline transformations produced its characters. The adapter rejects an
+unsupported or unspecified mapping.
 
 ## Default connection modes
 
@@ -170,7 +170,7 @@ compare semantic results and fixture bytes rather than those incidental paths.
 | Source requirement catalogue | All 430 read locations resolved for types and character lengths. |
 | Runtime profile loader and destination descriptors | Implemented and tested in M2; exact carriers only. |
 | Plans, result states, errors and lifecycle contracts | Implemented and tested in M2; no source I/O. |
-| Record/source adapters | M3. |
+| Formatted records, adapters and positioning | Implemented and verified in M3. |
 | Target conversion | M4. |
 | Public reader and input engines | M5-M7. |
 | Complete compatibility claim | Requires M8 integration and release gates. |
@@ -192,3 +192,38 @@ loads the packaged profile and executes the shared-contract example with an
 empty PATH and no pytest or jsonschema installed. No additional Python
 platform has been validated yet. The implemented
 [contracts and examples](shared-contracts.md) describe the API boundary.
+
+## M3 source and positioning support
+
+Path-backed and attached binary sources preserve bytes. Decoded text sources
+require an explicit Latin-1 policy and untranslated newlines. Internal scalar
+and equal-length array records preserve character units and restart for every
+statement. Context management respects owned versus borrowed streams.
+
+Seekable sources support REWIND and explicit resynchronization to their
+connected view's initial checkpoint. BACKSPACE additionally requires the
+measured GNU representation. The implementation keeps constant checkpoint
+history and rescans forward; no performance target or record index is claimed.
+Forward-only sources require no seek or tell support and reject positioning
+before consuming anything.
+
+The new [source evidence](../tests/fixtures/reference/source-sequences.json)
+captures seven LF/CRLF/CR variants, optional final terminators, blank records,
+BACKSPACE, REWIND, endfile transitions and internal restart after EOF/error.
+GNU's lone-CR extension uses LF boundaries during BACKSPACE, so its backwards
+traversal can differ from the logical records recognized on forward input.
+That measured behavior is reproduced and classified as processor-specific.
+The fixture also records GNU's ERROR diagnosis for prohibited input after
+endfile; this does not make that operation a portable valid read.
+
+Input errors and aborted Python plans expose indeterminate positions.
+Ordinary internal I/O conditions permit the next mandated restart; a Python
+abort requires explicit recovery. Buffered connections require exclusive
+stream access and resynchronization after outside modification. Same-position
+writes to arbitrary attached streams are not automatically detectable.
+
+The [source API](sources.md) and [example](../examples/record_sources.py)
+describe the delivered boundary. `supported_operations` continues to list
+complete typed-read engines and remains empty; source capabilities are exposed
+separately. Numeric/logical conversion, formats and binary records remain
+for M4-M7.

@@ -8,9 +8,9 @@ formatted reads, internal files, sequential unformatted records, dependent
 input lists, positioning, and the resulting values and I/O state.
 
 The repository has the measured processor baseline, reference-test harness,
-compiler-resolved requirement catalogue and shared runtime contracts. M1 and
-M2 are complete. Sources, conversion and reader functionality remain to be
-implemented in M3-M8.
+compiler-resolved requirement catalogue, shared runtime contracts and formatted
+record sources. M1-M3 are complete. Conversion and typed reader functionality
+remain to be implemented in M4-M8.
 
 The design defines behavior. This plan defines the work, its dependencies and
 the evidence required to complete it. Milestone completion is recorded in the progress checklist below.
@@ -233,21 +233,21 @@ positioning without owning stream-specific behavior.
 
 ### Work
 
-- [ ] Implement path-backed sources, attached stream adapters and internal
+- [x] Implement path-backed sources, attached stream adapters and internal
   character records with explicit ownership and close behavior.
-- [ ] Preserve the profile's record delimiters, character units and source
+- [x] Preserve the profile's record delimiters, character units and source
   offsets. Keep logical positions distinct from physical byte offsets or
   opaque text-stream position cookies.
-- [ ] Implement external sequential record traversal, blank records, final
+- [x] Implement external sequential record traversal, blank records, final
   records without a newline and nonseekable forward input.
-- [ ] Implement internal-file validation and restart at the beginning of each
+- [x] Implement internal-file validation and restart at the beginning of each
   statement. Distinguish an internal file from an external stream in memory.
-- [ ] Implement formatted-source REWIND and BACKSPACE, including endfile
+- [x] Implement formatted-source REWIND and BACKSPACE, including endfile
   transitions and supported recovery. Check capabilities before repositioning.
-- [ ] Implement ready, executing, recovery-required and closed lifecycle
+- [x] Implement ready, executing, recovery-required and closed lifecycle
   transitions, with an explicit boundary between ordinary internal-file
   restart and recovery from an aborted Python read plan.
-- [ ] Specify how buffered readers handle underlying stream modification:
+- [x] Specify how buffered readers handle underlying stream modification:
   require a new or explicitly resynchronized connection.
 
 ### Acceptance
@@ -262,6 +262,31 @@ EOF or input conditions do not incorrectly require an external REWIND before a
 new internal statement can establish its mandated starting position.
 
 The record layer contains no list-directed token interpretation.
+
+### Completion evidence
+
+- Path, binary-stream, explicitly mapped text-stream and internal sources
+  preserve byte units, line delimiters, blank/unterminated records and fixed
+  internal record lengths. Owned and borrowed lifetimes are tested.
+- The record cursor uses the M2 state and diagnostic contracts, with logical
+  positions separate from byte offsets and exact text cookies. Positioning
+  uses constant checkpoint history and supports forward-only input without
+  seeking or unbounded buffering.
+- REWIND, BACKSPACE, endfile transitions, explicit resynchronization and
+  recovery sequences pass. Ordinary internal conditions restart on the next
+  statement; Python plan aborts require explicit recovery without rollback.
+- Seven compiler traces cover LF, CRLF, lone CR and final terminators. The GNU
+  lone-CR BACKSPACE extension is captured and reproduced. Prohibited input
+  after endfile is classified separately from portable valid reads.
+- Compiler-independent suite: 228 passed, five live-reference tests skipped.
+  Full GNU Fortran reference suite: 233 passed. Original M1 evidence is
+  unchanged.
+- Wheel and source distribution build without warnings; clean-install source
+  and contract examples run with no compiler or development dependencies.
+
+The [record-source API](docs/sources.md), [runnable example](examples/record_sources.py)
+and [source evidence](tests/fixtures/reference/source-sequences.json) describe
+the delivered behavior. Typed read operations remain for subsequent milestones.
 
 ## M4 — Implement target conversion
 
@@ -486,14 +511,14 @@ can affect several engines. Finish milestones with the full applicable gates.
 
 - [x] M1: Reference baseline and requirement catalogue verified.
 - [x] M2: Shared contracts implemented and verified.
-- [ ] M3: Records, sources and positioning verified.
+- [x] M3: Records, sources and positioning verified.
 - [ ] M4: Target conversion verified.
 - [ ] M5: List-directed public API verified.
 - [ ] M6: Explicit formats and internal input verified.
 - [ ] M7: Sequential unformatted input verified.
 - [ ] M8: Integration, coverage and distribution gates passed.
 
-Continue with M3 and M4, which share M2 but have no ordering dependency.
+Continue with M4 target conversion, then M5's typed list-directed reader.
 Later milestones may be prototyped to answer a concrete
 dependency question, but an intermediate prototype does not complete a
 milestone or reduce the Phase 1 acceptance criteria.

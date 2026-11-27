@@ -143,6 +143,11 @@ The source construction determines how input is interpreted:
 An external stream in memory retains external-file semantics. It is distinct
 from an internal character file.
 
+The source layer implements these lifetimes through `FormattedSource.open()`,
+`from_stream()` and `internal()`. An attached stream's current checkpoint
+defines the initial point of its connected view; logical records are numbered
+from one there. Paths begin at physical byte zero.
+
 An internally opened file is closed when the reader leaves its context or
 `close()` is called. An attached stream remains open by default; ownership can
 be transferred explicitly. Closing a reader prevents further reads through it.
@@ -204,6 +209,47 @@ merely to make a nonseekable stream appear seekable.
 Buffered input belongs to the reader while it is attached. External changes to
 the underlying stream require a new or explicitly resynchronized connection;
 they must not be hidden behind stale buffered records.
+
+The caller grants exclusive access while a stream is attached. Movement of a
+seekable stream is detected using exact checkpoint comparison; same-position
+modification cannot be detected reliably for arbitrary streams. Explicit
+`resynchronize()` discards buffered state and restores the connected view's
+initial point. A nonseekable external connection cannot provide this recovery.
+Closing a borrowed connection leaves the stream open at its underlying
+position, which can include buffered lookahead.
+
+The reference profile's forward input accepts lone CR as a record separator,
+while its formatted BACKSPACE searches LF boundaries. That extension therefore
+has distinct forward and backward traversal behavior. The profile's measured
+positioning convention applies; it is not a universal language guarantee.
+LF and CRLF records retain their ordinary record positioning behavior.
+
+### 4.5 Record-source protocol
+
+`FormattedSource` is an input-engine service, separate from the reader facade.
+An engine calls `begin()`, obtains `RecordEvent` objects with
+`next_record()`, consumes actual character units with `take(count)` and
+ends the statement with `complete(condition)`. Records preserve text,
+terminators and exact start/after checkpoints. Events reuse the shared
+condition, diagnostic and position types. They contain no destination values.
+The engine combines them with the read plan to construct the final result.
+
+Record acquisition replaces any current record suffix. Completion discards
+the remaining suffix but fetches no additional record on its own. An empty
+input list or a format-control action must request its record effects
+explicitly. Unit consumption neither pads nor crosses a record.
+
+Internal `begin()` establishes the mandated initial position after ordinary
+completion, EOF or input error. A Python plan abort calls `abort()` instead
+and requires explicit recovery, including for internal files. External
+EOF leaves the connection after endfile; BACKSPACE moves before endfile
+before another BACKSPACE can cross a data record.
+
+Repositioning is checked against `SourceCapabilities` before consuming
+input. BACKSPACE uses bounded checkpoint history and may rescan from the
+initial point. Text cookies are passed back unchanged, and no arithmetic
+interprets them as byte offsets. An unsupported positioning request consumes
+nothing; a failing underlying seek makes position indeterminate.
 
 ## 5. Destination types and values
 

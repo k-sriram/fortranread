@@ -86,6 +86,38 @@ A compiler supporting a kind does not mean the reader implements it. A model
 measurement, successful fixture and full kind-conversion validation are
 different pieces of evidence.
 
+Those M1 fields remain a frozen capture. Current declaration contracts come
+from the runtime profile loader; formatted source support and positioning
+capabilities come from the source layer. Neither changes the old evidence's
+implementation metadata.
+
+## Source sequence evidence
+
+`source-sequences.json` is the separate M3 trace artifact. Its cases retain
+exact input hex and compiled observations for LF, CRLF, mixed lone CR and
+optional final terminators. The artifact records compiler/runtime identity,
+flags, program hash, captured commands and per-capability classification.
+The original M1 case manifest, schemas, observations and measured profile
+remain unchanged.
+
+The source program tests ordinary BACKSPACE, REWIND, endfile transitions,
+prohibited input after endfile and internal restart after EOF or input error.
+GNU's lone-CR forward/backward discrepancy is classified as a measured
+extension. The past-endfile ERROR is a processor diagnosis of a prohibited
+operation, not a claim of portable valid behavior.
+
+The probe prints character values only after successful reads. It uses
+explicit A8 editing, whose padding is applied solely in the test comparison;
+this is not an implementation of a Python formatted-input engine.
+Language expectations and extension observations are stated independently
+of regenerated output in `tests/reference/source_sequences.py`.
+
+`python tools/probe_sources.py --compiler gfortran --output-dir build/source-reference`
+captures a candidate without replacing the reviewed fixture. The named
+compiler's build is checked. Ordinary sequence tests replay frozen evidence
+against the source adapters; the explicit live test recompiles the program
+and checks those same traces against the installed compiler.
+
 ## Adding a case
 
 1. State the semantic rule or processor behavior and choose a unique case ID.
