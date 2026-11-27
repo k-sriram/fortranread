@@ -17,6 +17,7 @@ internal-file and unformatted binary input, together with the destination
 types, dependent input lists and positioning needed to support those operations.
 
 - [Design specification](docs/design.md)
+- [Phase 1 implementation plan](PLANNING.md)
 - [Development workflow](CONTRIBUTING.md)
 - [Test plan](tests/README.md)
 - [Implementation planning inventory](docs/phase1-source-audit.md)

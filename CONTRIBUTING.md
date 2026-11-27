@@ -26,6 +26,10 @@ notes into the design.
 
 ## Implementation planning
 
+[PLANNING.md](PLANNING.md) defines the Phase 1 milestones, dependencies,
+implementation locations and acceptance criteria. Start with M1 and update
+its progress only after the relevant checks pass.
+
 The [source inventory](docs/phase1-source-audit.md) provides representative cases
 and a coverage checklist for prioritizing implementation. Its statement IDs can
 link regression fixtures to their origin. Language rules define the general
