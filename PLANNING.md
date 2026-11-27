@@ -7,12 +7,12 @@ Implement the sequential-input scope defined in the
 formatted reads, internal files, sequential unformatted records, dependent
 input lists, positioning, and the resulting values and I/O state.
 
-The repository has an installable package scaffold, the design, and a static
-inventory of motivating operations. Runtime reader functionality, processor
-profiles and the reference-test harness remain to be implemented.
+The repository has the package scaffold, design, measured processor baseline,
+reference-test harness and compiler-resolved requirement catalogue. M1 is
+complete. Runtime reader functionality remains to be implemented in M2-M8.
 
 The design defines behavior. This plan defines the work, its dependencies and
-the evidence required to complete it. Milestones M1-M8 are initially incomplete.
+the evidence required to complete it. Milestone completion is recorded in the progress checklist below.
 A milestone is checked off only after its acceptance criteria pass.
 
 ## Scope and completion target
@@ -105,24 +105,24 @@ inventory.
 
 ### Work
 
-- [ ] Define the reference-case schema: source bytes or internal records,
+- [x] Define the reference-case schema: source bytes or internal records,
   destination declarations, initial state, connection controls, operation
   sequence, expected condition, valid observables and provenance.
-- [ ] Implement a reusable compiler runner and small reference programs.
+- [x] Implement a reusable compiler runner and small reference programs.
   Capture compiler version, target, exact flags and relevant runtime settings.
   Use temporary working directories and check compilation and execution errors.
-- [ ] Add processor probes for available and default kinds, integer ranges,
+- [x] Add processor probes for available and default kinds, integer ranges,
   real radix/precision/exponent range, character units, record conventions and
   sequential binary framing.
-- [ ] Establish how paths, binary streams and decoded text streams preserve
+- [x] Establish how paths, binary streams and decoded text streams preserve
   character units. Measure line endings and incomplete final records rather
   than relying on Python text defaults.
-- [ ] Group the inventory into capability families and resolve the destination
+- [x] Group the inventory into capability families and resolve the destination
   kinds and character lengths needed by Phase 1. Record each location's mapping
   status; identify dependencies and connection-state questions.
-- [ ] Define the profile data schema and the distinction between measured
+- [x] Define the profile data schema and the distinction between measured
   processor capabilities and capabilities actually implemented by the library.
-- [ ] Add pytest's explicit reference-run option and compiler selection.
+- [x] Add pytest's explicit reference-run option and compiler selection.
   Ordinary tests run without a compiler; an explicitly requested reference run
   fails clearly when the compiler is absent or does not match the required
   profile.
@@ -141,6 +141,23 @@ Processor-specific observations are classified separately.
 
 The profile evidence, fixture schema and initial requirement mapping are
 reviewable before production parsing begins.
+
+### Completion evidence
+
+- Captured 22 reference cases and models for every kind reported by the named
+  compiler; runtime support remains explicitly unimplemented.
+- Resolved all 430 read locations, including nine dependent input lists and
+  ten connection assumptions retained for later regression work.
+- Compiler-independent run with a deliberately missing compiler: 40 passed,
+  four live-reference tests skipped as intended.
+- Explicit GNU Fortran reference run: 44 passed.
+- Source distribution and wheel built without warnings. The wheel imported and
+  exposed its profile resource in a clean environment without a compiler or
+  development dependencies.
+
+The [compatibility baseline](docs/compatibility.md),
+[reference data specification](docs/reference-cases.md) and
+[operation catalogue](docs/coverage/README.md) contain the reviewed artifacts.
 
 ## M2 — Implement the shared contracts
 
@@ -422,16 +439,16 @@ input operations. Skipped reference tests do not count as a verified profile.
 
 ## Validation workflow
 
-The following commands are the planned development workflow once the runner
-options and test directories have been implemented:
+The reference-run options and baseline checks are implemented. Use the
+development environment for these commands:
 
 ```powershell
-python -m pytest tests/unit tests/sequence
+python -m pytest -q
 python -m pytest tests/reference --run-reference --fortran-compiler gfortran
 python -m build
 ```
 
-M1 defines the compiler option and enforces the profile match. Compiler-independent
+The M1 runner implements the compiler option and enforces the profile match. Compiler-independent
 tests also replay frozen observations where useful. Changes to fixtures require
 review of both their provenance and the language/processor classification;
 regenerating expected output is not itself proof that behavior is correct.
@@ -442,7 +459,7 @@ can affect several engines. Finish milestones with the full applicable gates.
 
 ## Progress checklist
 
-- [ ] M1: Reference baseline and requirement catalogue accepted.
+- [x] M1: Reference baseline and requirement catalogue verified.
 - [ ] M2: Shared contracts implemented and verified.
 - [ ] M3: Records, sources and positioning verified.
 - [ ] M4: Target conversion verified.
@@ -451,6 +468,6 @@ can affect several engines. Finish milestones with the full applicable gates.
 - [ ] M7: Sequential unformatted input verified.
 - [ ] M8: Integration, coverage and distribution gates passed.
 
-Start with M1. Later milestones may be prototyped to answer a concrete
+Continue with M2. Later milestones may be prototyped to answer a concrete
 dependency question, but an intermediate prototype does not complete a
 milestone or reduce the Phase 1 acceptance criteria.

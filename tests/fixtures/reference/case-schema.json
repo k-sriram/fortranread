@@ -1,0 +1,450 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Fortran reference cases",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "cases"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "profile_id": {
+      "type": "string"
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/case"
+      }
+    }
+  },
+  "$defs": {
+    "source": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "bytes_hex"
+          ],
+          "properties": {
+            "kind": {
+              "const": "external_formatted"
+            },
+            "bytes_hex": {
+              "type": "string",
+              "pattern": "^(?:[0-9A-Fa-f]{2})*$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "kind_parameter",
+            "record_length",
+            "records_hex",
+            "unit_bits"
+          ],
+          "properties": {
+            "kind": {
+              "const": "internal"
+            },
+            "kind_parameter": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "record_length": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "records_hex": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^(?:[0-9A-Fa-f]{2})*$"
+              }
+            },
+            "unit_bits": {
+              "type": "integer",
+              "minimum": 8,
+              "multipleOf": 8
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "generated_binary"
+            }
+          }
+        }
+      ]
+    },
+    "destination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "type",
+        "kind"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        },
+        "type": {
+          "enum": [
+            "integer",
+            "real",
+            "logical",
+            "character"
+          ]
+        },
+        "kind": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "length": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "shape": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "character"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "length"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "length"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "initial": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "value"
+          ],
+          "properties": {
+            "state": {
+              "const": "defined"
+            },
+            "value": {
+              "$ref": "#/$defs/value"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "properties": {
+            "state": {
+              "const": "undefined"
+            }
+          }
+        }
+      ]
+    },
+    "operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "targets"
+      ],
+      "properties": {
+        "operation": {
+          "enum": [
+            "read",
+            "read_until_eof",
+            "inquire",
+            "write_fixture",
+            "rewind",
+            "backspace"
+          ]
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "format": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expected_condition": {
+          "enum": [
+            "OK",
+            "EOF",
+            "EOR",
+            "ERROR"
+          ]
+        },
+        "definition_after": {
+          "enum": [
+            "defined",
+            "undefined",
+            "unspecified"
+          ]
+        },
+        "assignment_after": {
+          "type": "object",
+          "additionalProperties": {
+            "enum": [
+              "assigned",
+              "unchanged",
+              "not-guaranteed"
+            ]
+          }
+        },
+        "definition_basis": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "enum": [
+                  "read",
+                  "read_until_eof"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "format",
+              "expected_condition",
+              "definition_after",
+              "definition_basis"
+            ]
+          }
+        }
+      ]
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "program",
+        "arguments",
+        "source",
+        "destinations",
+        "initial",
+        "connection",
+        "operations",
+        "expected",
+        "classification",
+        "semantic_reference",
+        "features",
+        "compile_flags",
+        "observation_classification"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]+$"
+        },
+        "program": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_]+\\.f90$"
+        },
+        "arguments": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "destinations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/destination"
+          }
+        },
+        "initial": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/initial"
+          }
+        },
+        "connection": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "form",
+            "access",
+            "advance",
+            "controls"
+          ],
+          "properties": {
+            "form": {
+              "enum": [
+                "formatted",
+                "unformatted"
+              ]
+            },
+            "access": {
+              "const": "sequential"
+            },
+            "advance": {
+              "const": "yes"
+            },
+            "controls": {
+              "const": "processor-default"
+            }
+          }
+        },
+        "operations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/operation"
+          }
+        },
+        "expected": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "observations"
+          ],
+          "properties": {
+            "observations": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "classification": {
+          "enum": [
+            "standard-defined",
+            "processor-dependent",
+            "extension"
+          ]
+        },
+        "semantic_reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "features": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "compile_flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "observation_classification": {
+          "type": "object",
+          "additionalProperties": {
+            "enum": [
+              "standard-defined",
+              "processor-dependent",
+              "extension"
+            ]
+          }
+        }
+      }
+    },
+    "value": {
+      "oneOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value"
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "encoding",
+            "hex",
+            "storage_bits"
+          ],
+          "properties": {
+            "encoding": {
+              "const": "target-bits"
+            },
+            "hex": {
+              "type": "string",
+              "pattern": "^(?:[0-9A-Fa-f]{2})*$"
+            },
+            "storage_bits": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      ]
+    }
+  }
+}

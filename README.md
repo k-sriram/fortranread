@@ -8,9 +8,10 @@ destination state, record consumption and I/O conditions.
 
 ## Project status
 
-The repository contains a proposed design, an installable Python package
-scaffold and an inventory of motivating input operations. Reader functionality
-is not implemented. The design's API examples describe intended interfaces.
+The repository contains the design, package scaffold, a measured GNU Fortran
+reference baseline and development tools for compiler observations and source
+requirements. Reader functionality is not implemented. The design's API
+examples describe intended interfaces.
 
 The initial scope covers sequential list-directed, explicitly formatted,
 internal-file and unformatted binary input, together with the destination
@@ -18,6 +19,9 @@ types, dependent input lists and positioning needed to support those operations.
 
 - [Design specification](docs/design.md)
 - [Phase 1 implementation plan](PLANNING.md)
+- [Compatibility baseline](docs/compatibility.md)
+- [Reference cases and data schemas](docs/reference-cases.md)
+- [Resolved operation catalogue](docs/coverage/README.md)
 - [Development workflow](CONTRIBUTING.md)
 - [Test plan](tests/README.md)
 - [Implementation planning inventory](docs/phase1-source-audit.md)
@@ -43,8 +47,20 @@ To build a wheel and source distribution:
 .\.venv\Scripts\python.exe -m build
 ```
 
-The development extra includes pytest for future implementation tests. The
-scaffold does not yet contain reader tests or a compiler reference-test runner.
+Run the compiler-independent checks with:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+Run the named compiler reference suite explicitly with:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q --run-reference --fortran-compiler gfortran
+```
+
+The reference run checks compiler identity and the recorded build. A missing
+or mismatched compiler is an error when reference execution is requested.
 
 GNU Fortran 15.1.0 is the first verification reference. A Fortran compiler is a
 development dependency for reference tests, not a package runtime requirement.

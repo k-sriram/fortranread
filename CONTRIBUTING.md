@@ -8,7 +8,8 @@ interfaces and component responsibilities.
 Create a virtual environment and install the development extra using the README
 instructions. Build distributions with `python -m build` from that environment.
 Implementation tests belong under `tests/` and run with `python -m pytest`.
-The current scaffold has no executable reader test suite.
+The current suite verifies reference infrastructure and frozen evidence.
+Reader behavior tests are added with the later implementation milestones.
 
 ## Semantic changes
 

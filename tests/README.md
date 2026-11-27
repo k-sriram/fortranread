@@ -1,32 +1,47 @@
-# Test plan
+# Test suite
 
-The package scaffold is checked through distribution builds and installed
-imports. An executable reader test suite will accompany implementation.
+M1 tests cover compiler-reference infrastructure, data schemas, frozen
+observations and the operation catalogue. Runtime reader tests will accompany
+later milestones.
+
+## Commands
+
+Use the development environment installed with `.[dev]`:
+
+```powershell
+python -m pytest -q
+python -m pytest -q --run-reference --fortran-compiler gfortran
+```
+
+The default suite does not inspect or invoke a compiler. It validates frozen
+observations and metadata, exercises process failure handling with Python,
+and checks that explicit compiler requests fail clearly when unavailable.
+Reference-marked tests are skipped unless `--run-reference` is supplied.
+
+An explicit reference run requires GNU Fortran 15.1.0 for
+`x86_64-w64-mingw32`, the recorded compiler/runtime build and the baseline
+GFORTRAN environment. A mismatch is a configuration error, not a silent skip.
+
+## Evidence and validity
+
+[Reference cases and schemas](../docs/reference-cases.md) define source bytes,
+declarations, initial state, operations and classified expectations. Live tests
+compare fresh observations and generated binary bytes with the checked-in
+baseline. Separate live tests exercise compilation errors, execution errors
+and initial values supplied by fixture metadata.
+
+Values following an input error or EOF are not printed. Destination validity
+is derived from the language rules, independently of the compiler's condition
+or any values left in memory. Exact real bits and character hex preserve
+precision, padding and byte units.
 
 ## Test layers
 
-- Unit tests cover destination descriptors, input scanning, conversion and
-  result state.
-- Sequence tests cover records, conditions, positioning and recovery.
-- Compiler reference tests establish behavior for a named processor profile.
-- Source-derived regression cases exercise representative combinations of
-  types, formats and destination plans.
+- `tests/unit/` validates development contracts and frozen data without a
+  Fortran installation.
+- `tests/reference/` contains the compiler runner, programs and opt-in live
+  checks.
+- `tests/sequence/` will contain reader record, positioning and recovery tests
+  when those operations are implemented.
 
-Tests compare initial and resulting destination state as well as assigned
-values. They distinguish a retained initial value, an unspecified value left
-unchanged and an undefined destination. Parser progress after failure is not
-treated as a valid result without the relevant semantic guarantee.
-
-Positioning tests include subsequent reads. Real-value comparisons preserve
-the target precision and representation; character comparisons include padding
-and truncation.
-
-## Compiler independence
-
-Python-only tests run without a Fortran compiler. The reference suite records
-the compiler version, target, flags and runtime settings used for each
-observation. An explicitly requested reference run reports an unavailable
-compiler clearly; a skipped run cannot establish profile compatibility.
-
-The initial reference is GNU Fortran 15.1.0. The reference runner, fixture
-format and feature-coverage checks will be implemented with the reader.
+Generated compiler products stay in temporary directories or `build/`.

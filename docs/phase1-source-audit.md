@@ -28,9 +28,11 @@ line, for example `synspec51.f:1824`. IDs must be rebaselined after source edits
 use the hashes to detect drift. A physical starting line is not a stable identity
 across modified source versions.
 
-Destination type resolution, equivalent Python operations, oracle fixtures and
-runtime behavior remain pending for all sites. This purpose-built scan is not
-a general Fortran parser. The production library will not parse Fortran source.
+The frozen inventory retains its original pending statuses. The subsequent
+[operation catalogue](coverage/README.md) resolves destination types and
+character lengths for all 430 sites using the compiler. Equivalent Python
+operations and reader regression coverage remain pending. Neither development
+audit is a production Fortran-source parser.
 
 ## Requirements established by the sources
 
@@ -100,8 +102,10 @@ are physical starting lines, not runtime repetitions.
 
 Re-audit the named sources with their includes after a source or build-setting
 change. Preserve the method, source hashes and new per-site classification.
-Review count changes and formats before replacing the baseline. A maintained
-audit generator and coverage checker are planned alongside the oracle harness.
+Review count changes and formats before replacing the baseline.
+`tools/catalogue_operations.py` validates the frozen source/include hashes and
+regenerates compiler-resolved requirements. Refreshing the original static
+inventory and completing the runtime coverage mapping are separate activities.
 
 Phase-one completion requires each site to map to a supported API operation
 and appropriate tests. Equivalent sites may share fixtures, but their kinds,

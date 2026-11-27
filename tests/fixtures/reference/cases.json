@@ -1,0 +1,1647 @@
+{
+  "schema_version": 1,
+  "profile_id": "gfortran-15.1.0-x86_64-w64-mingw32",
+  "cases": [
+    {
+      "id": "mixed-values",
+      "program": "cases.f90",
+      "arguments": [
+        "mixed"
+      ],
+      "source": {
+        "kind": "external_formatted",
+        "bytes_hex": "343220312e352031442d313020542022612062220a"
+      },
+      "destinations": [
+        {
+          "name": "a",
+          "type": "integer",
+          "kind": 4
+        },
+        {
+          "name": "x4",
+          "type": "real",
+          "kind": 4
+        },
+        {
+          "name": "x8",
+          "type": "real",
+          "kind": 8
+        },
+        {
+          "name": "enabled",
+          "type": "logical",
+          "kind": 1
+        },
+        {
+          "name": "text",
+          "type": "character",
+          "kind": 1,
+          "length": 6
+        }
+      ],
+      "initial": {},
+      "connection": {
+        "form": "formatted",
+        "access": "sequential",
+        "advance": "yes",
+        "controls": "processor-default"
+      },
+      "operations": [
+        {
+          "operation": "read",
+          "format": "*",
+          "targets": [
+            "a",
+            "x4",
+            "x8",
+            "enabled",
+            "text"
+          ],
+          "expected_condition": "OK",
+          "definition_after": "defined",
+          "definition_basis": "J3/23-007r1 12.6 and 13"
+        }
+      ],
+      "expected": {
+        "observations": {
+          "condition": "OK",
+          "integer": "42",
+          "real32_bits": "3FC00000",
+          "real64_bits": "3DDB7CDFD9D7BDBB",
+          "logical": "1",
+          "character_hex": "612062202020"
+        }
+      },
+      "classification": "standard-defined",
+      "semantic_reference": "J3/23-007r1 clauses 12 and 13",
+      "features": [
+        "list-directed",
+        "integer",
+        "real32",
+        "real64",
+        "logical-kind-1",
+        "character",
+        "D-exponent"
+      ],
+      "compile_flags": [],
+      "observation_classification": {
+        "condition": "standard-defined",
+        "integer": "standard-defined",
+        "real32_bits": "processor-dependent",
+        "real64_bits": "processor-dependent",
+        "logical": "standard-defined",
+        "character_hex": "processor-dependent"
+      }
+    },
+    {
+      "id": "record-consumption",
+      "program": "cases.f90",
+      "arguments": [
+        "sequence"
+      ],
+      "source": {
+        "kind": "external_formatted",
+        "bytes_hex": "3120320a332034203520360a37203820390a"
+      },
+      "destinations": [
+        {
+          "name": "a",
+          "type": "integer",
+          "kind": 4
+        },
+        {
+          "name": "b",
+          "type": "integer",
+          "kind": 4
+        },
+        {
+          "name": "c",
+          "type": "integer",
+          "kind": 4
+        },
+        {
+          "name": "d",
+          "type": "integer",
+          "kind": 4
+        },
+        {
+          "name": "e",
+          "type": "integer",
+          "kind": 4
+        }
+      ],
+      "initial": {},
+      "connection": {
+        "form": "formatted",
+        "access": "sequential",
+        "advance": "yes",
+        "controls": "processor-default"
+      },
+      "operations": [
+        {
+          "operation": "read",
+          "format": "*",
+          "targets": [
+            "a",
+            "b",
+            "c"
+          ],
+          "expected_condition": "OK",
+          "definition_after": "defined",
+          "definition_basis": "J3/23-007r1 12.6 and 13"
+        },
+        {
+          "operation": "read",
+          "format": "*",
+          "targets": [
+            "d",
+            "e"
+          ],
+          "expected_condition": "OK",
+          "definition_after": "defined",
+          "definition_basis": "J3/23-007r1 12.6 and 13"
+        },
+        {
+          "operation": "read",
+          "format": "*",
+          "targets": [
+            "a"
+          ],
+          "expected_condition": "EOF",
+          "definition_after": "undefined",
+          "definition_basis": "J3/23-007r1 12.11.3"
+        }
+      ],
+      "expected": {
+        "observations": {
+          "first_condition": "OK",
+          "first": "1 2 3",
+          "second_condition": "OK",
+          "second": "7 8",
+          "last_condition": "EOF"
+        }
+      },
+      "classification": "standard-defined",
+      "semantic_reference": "J3/23-007r1 clauses 12 and 13",
+      "features": [
+        "list-directed",
+        "record-crossing",
+        "record-suffix",
+        "EOF"
+      ],
+      "compile_flags": [],
+      "observation_classification": {
+        "first_condition": "standard-defined",
+        "first": "standard-defined",
+        "second_condition": "standard-defined",
+        "second": "standard-defined",
+        "last_condition": "standard-defined"
+      }
+    },
+    {
+      "id": "empty-file",
+      "program": "cases.f90",
+      "arguments": [
+        "eof"
+      ],
+      "source": {
+        "kind": "external_formatted",
+        "bytes_hex": ""
+      },
+      "destinations": [
+        {
+          "name": "a",
+          "type": "integer",
+          "kind": 4
+        },
+        {
+          "name": "b",
+          "type": "integer",
+          "kind": 4
+        }
+      ],
+      "initial": {
+        "a": {
+          "state": "defined",
+          "value": -7
+        },
+        "b": {
+          "state": "defined",
+          "value": -8
+        }
+      },
+      "connection": {
+        "form": "formatted",
+        "access": "sequential",
+        "advance": "yes",
+        "controls": "processor-default"
+      },
+      "operations": [
+        {
+          "operation": "read",
+          "format": "*",
+          "targets": [
+            "a",
+            "b"
+          ],
+          "expected_condition": "EOF",
+          "definition_after": "undefined",
+          "definition_basis": "J3/23-007r1 12.11.3"
+        }
+      ],
+      "expected": {
+        "observations": {
+          "condition": "EOF"
+        }
+      },
+      "classification": "standard-defined",
+      "semantic_reference": "J3/23-007r1 clauses 12 and 13",
+      "features": [
+        "EOF",
+        "undefined-destinations"
+      ],
+      "compile_flags": [],
+      "observation_classification": {
+        "condition": "standard-defined"
+      }
+    },
+    {
+      "id": "conversion-error",
+      "program": "cases.f90",
+      "arguments": [
+        "error"
+      ],
+      "source": {
+        "kind": "external_formatted",
+        "bytes_hex": "31206261640a39390a"
+      },
+      "destinations": [
+        {
+          "name": "a",
+          "type": "integer",
+          "kind": 4
+        },
+        {
+          "name": "b",
+          "type": "integer",
+          "kind": 4
+        }
+      ],
+      "initial": {
+        "a": {
+          "state": "defined",
+          "value": -7
+        },
+        "b": {
+          "state": "defined",
+          "value": -8
+        }
+      },
+      "connection": {
+        "form": "formatted",
+        "access": "sequential",
+        "advance": "yes",
+        "controls": "processor-default"
+      },
+      "operations": [
+        {
+          "operation": "read",
+          "format": "*",
+          "targets": [
+            "a",
+            "b"
+          ],
+          "expected_condition": "ERROR",
+          "definition_after": "undefined",
+          "definition_basis": "J3/23-007r1 12.11.2"
+        }
+      ],
+      "expected": {
+        "observations": {
+          "condition": "ERROR"
+        }
+      },
+      "classification": "processor-dependent",
+      "semantic_reference": "GNU Fortran 15.1.0 error detection; J3/23-007r1 12.11.2 defines destination validity after the detected error.",
+      "features": [
+        "input-error",
+        "undefined-destinations"
+      ],
+      "compile_flags": [],
+      "observation_classification": {
+        "condition": "processor-dependent"
+      }
+    },
+    {
+      "id": "null-retains-value",
+      "program": "cases.f90",
+      "arguments": [
+        "null_slash"
+      ],
+      "source": {
+        "kind": "external_formatted",
+        "bytes_hex": "312c2c330a"
+      },
+      "destinations": [
+        {
+          "name": "a",
+          "type": "integer",
+          "kind": 4
+        },
+        {
+          "name": "b",
+          "type": "integer",
+          "kind": 4
+        },
+        {
+          "name": "c",
+          "type": "integer",
+          "kind": 4
+        }
+      ],
+      "initial": {
+        "a": {
+          "state": "defined",
+          "value": 10
+        },
+        "b": {
+          "state": "defined",
+          "value": 20
+        },
+        "c": {
+          "state": "defined",
+          "value": 30
+        }
+      },
+      "connection": {
+        "form": "formatted",
+        "access": "sequential",
+        "advance": "yes",
+        "controls": "processor-default"
+      },
+      "operations": [
+        {
+          "operation": "read",
+          "format": "*",
+          "targets": [
+            "a",
+            "b",
+            "c"
+          ],
+          "expected_condition": "OK",
+          "definition_after": "defined",
+          "assignment_after": {
+            "a": "assigned",
+            "b": "unchanged",
+            "c": "assigned"
+          },
+          "definition_basis": "J3/23-007r1 12.6 and 13"
+        }
+      ],
+      "expected": {
+        "observations": {
+          "condition": "OK",
+          "values": "1 20 3"
+        }
+      },
+      "classification": "standard-defined",
+      "semantic_reference": "J3/23-007r1 clauses 12 and 13",
+      "features": [
+        "list-directed",
+        "null",
+        "initial-state"
+      ],
+      "compile_flags": [],
+      "observation_classification": {
+        "condition": "standard-defined",
+        "values": "standard-defined"
+      }
+    },
+    {
+      "id": "slash-retains-suffix",
+      "program": "cases.f90",
+      "arguments": [
+        "null_slash"
+      ],
+      "source": {
+        "kind": "external_formatted",
+        "bytes_hex": "31202f2069676e6f7265640a"
+      },
+      "destinations": [
+        {
+          "name": "a",
+          "type": "integer",
+          "kind": 4
+        },
+        {
+          "name": "b",
+          "type": "integer",
+          "kind": 4
+        },
+        {
+          "name": "c",
+          "type": "integer",
+          "kind": 4
+        }
+      ],
+      "initial": {
+        "a": {
+          "state": "defined",
+          "value": 10
+        },
+        "b": {
+          "state": "defined",
+          "value": 20
+        },
+        "c": {
+          "state": "defined",
+          "value": 30
+        }
+      },
+      "connection": {
+        "form": "formatted",
+        "access": "sequential",
+        "advance": "yes",
+        "controls": "processor-default"
+      },
+      "operations": [
+        {
+          "operation": "read",
+          "format": "*",
+          "targets": [
+            "a",
+            "b",
+            "c"
+          ],
+          "expected_condition": "OK",
+          "definition_after": "defined",
+          "assignment_after": {
+            "a": "assigned",
+            "b": "unchanged",
+            "c": "unchanged"
+          },
+          "definition_basis": "J3/23-007r1 12.6 and 13"
+        }
+      ],
+      "expected": {
+        "observations": {
+          "condition": "OK",
+          "values": "1 20 30"
+        }
+      },
+      "classification": "standard-defined",
+      "semantic_reference": "J3/23-007r1 clauses 12 and 13",
+      "features": [
+        "list-directed",
+        "slash",
+        "initial-state"
+      ],
+      "compile_flags": [],
+      "observation_classification": {
+        "condition": "standard-defined",
+        "values": "standard-defined"
+      }
+    },
+    {
+      "id": "empty-input-list",
+      "program": "cases.f90",
+      "arguments": [
+        "empty"
+      ],
+      "source": {
+        "kind": "external_formatted",
+        "bytes_hex": "6469736361726465640a39390a"
+      },
+      "destinations": [
+        {
+          "name": "a",
+          "type": "integer",
+          "kind": 4
+        }
+      ],
+      "initial": {},
+      "connection": {
+        "form": "formatted",
+        "access": "sequential",
+        "advance": "yes",
+        "controls": "processor-default"
+      },
+      "operations": [
+        {
+          "operation": "read",
+          "format": "*",
+          "targets": [],
+          "expected_condition": "OK",
+          "definition_after": "defined",
+          "definition_basis": "J3/23-007r1 12.6 and 13"
+        },
+        {
+          "operation": "read",
+          "format": "*",
+          "targets": [
+            "a"
+          ],
+          "expected_condition": "OK",
+          "definition_after": "defined",
+          "definition_basis": "J3/23-007r1 12.6 and 13"
+        }
+      ],
+      "expected": {
+        "observations": {
+          "empty_condition": "OK",
+          "next_condition": "OK",
+          "next": "99"
+        }
+      },
+      "classification": "standard-defined",
+      "semantic_reference": "J3/23-007r1 clauses 12 and 13",
+      "features": [
+        "empty-list",
+        "record-consumption"
+      ],
+      "compile_flags": [],
+      "observation_classification": {
+        "empty_condition": "standard-defined",
+        "next_condition": "standard-defined",
+        "next": "standard-defined"
+      }
+    },
+    {
+      "id": "records-lf",
+      "program": "cases.f90",
+      "arguments": [
+        "lines"
+      ],
+      "source": {
+        "kind": "external_formatted",
+        "bytes_hex": "41420a434445460a5a0a"
+      },
+      "destinations": [
+        {
+          "name": "text",
+          "type": "character",
+          "kind": 1,
+          "length": 6
+        }
+      ],
+      "initial": {},
+      "connection": {
+        "form": "formatted",
+        "access": "sequential",
+        "advance": "yes",
+        "controls": "processor-default"
+      },
+      "operations": [
+        {
+          "operation": "read_until_eof",
+          "format": "(A)",
+          "targets": [
+            "text"
+          ],
+          "expected_condition": "EOF",
+          "definition_after": "undefined",
+          "definition_basis": "J3/23-007r1 12.11.3"
+        }
+      ],
+      "expected": {
+        "observations": {
+          "record_1": "414220202020",
+          "record_2": "434445462020",
+          "record_3": "5A2020202020",
+          "records": "3",
+          "last_condition": "EOF"
+        }
+      },
+      "classification": "processor-dependent",
+      "semantic_reference": "GNU Fortran 15.1.0 x86_64-w64-mingw32 observation",
+      "features": [
+        "external-records",
+        "character-padding",
+        "EOF"
+      ],
+      "compile_flags": [],
+      "observation_classification": {
+        "record_1": "processor-dependent",
+        "record_2": "processor-dependent",
+        "record_3": "processor-dependent",
+        "records": "processor-dependent",
+        "last_condition": "processor-dependent"
+      }
+    },
+    {
+      "id": "records-crlf",
+      "program": "cases.f90",
+      "arguments": [
+        "lines"
+      ],
+      "source": {
+        "kind": "external_formatted",
+        "bytes_hex": "41420d0a434445460d0a5a0d0a"
+      },
+      "destinations": [
+        {
+          "name": "text",
+          "type": "character",
+          "kind": 1,
+          "length": 6
+        }
+      ],
+      "initial": {},
+      "connection": {
+        "form": "formatted",
+        "access": "sequential",
+        "advance": "yes",
+        "controls": "processor-default"
+      },
+      "operations": [
+        {
+          "operation": "read_until_eof",
+          "format": "(A)",
+          "targets": [
+            "text"
+          ],
+          "expected_condition": "EOF",
+          "definition_after": "undefined",
+          "definition_basis": "J3/23-007r1 12.11.3"
+        }
+      ],
+      "expected": {
+        "observations": {
+          "record_1": "414220202020",
+          "record_2": "434445462020",
+          "record_3": "5A2020202020",
+          "records": "3",
+          "last_condition": "EOF"
+        }
+      },
+      "classification": "processor-dependent",
+      "semantic_reference": "GNU Fortran 15.1.0 x86_64-w64-mingw32 observation",
+      "features": [
+        "external-records",
+        "character-padding",
+        "EOF"
+      ],
+      "compile_flags": [],
+      "observation_classification": {
+        "record_1": "processor-dependent",
+        "record_2": "processor-dependent",
+        "record_3": "processor-dependent",
+        "records": "processor-dependent",
+        "last_condition": "processor-dependent"
+      }
+    },
+    {
+      "id": "records-cr",
+      "program": "cases.f90",
+      "arguments": [
+        "lines"
+      ],
+      "source": {
+        "kind": "external_formatted",
+        "bytes_hex": "41420d434445460d5a0d"
+      },
+      "destinations": [
+        {
+          "name": "text",
+          "type": "character",
+          "kind": 1,
+          "length": 6
+        }
+      ],
+      "initial": {},
+      "connection": {
+        "form": "formatted",
+        "access": "sequential",
+        "advance": "yes",
+        "controls": "processor-default"
+      },
+      "operations": [
+        {
+          "operation": "read_until_eof",
+          "format": "(A)",
+          "targets": [
+            "text"
+          ],
+          "expected_condition": "EOF",
+          "definition_after": "undefined",
+          "definition_basis": "J3/23-007r1 12.11.3"
+        }
+      ],
+      "expected": {
+        "observations": {
+          "record_1": "414220202020",
+          "record_2": "434445462020",
+          "record_3": "5A2020202020",
+          "records": "3",
+          "last_condition": "EOF"
+        }
+      },
+      "classification": "processor-dependent",
+      "semantic_reference": "GNU Fortran 15.1.0 x86_64-w64-mingw32 observation",
+      "features": [
+        "external-records",
+        "character-padding",
+        "EOF"
+      ],
+      "compile_flags": [],
+      "observation_classification": {
+        "record_1": "processor-dependent",
+        "record_2": "processor-dependent",
+        "record_3": "processor-dependent",
+        "records": "processor-dependent",
+        "last_condition": "processor-dependent"
+      }
+    },
+    {
+      "id": "incomplete-final-record",
+      "program": "cases.f90",
+      "arguments": [
+        "lines"
+      ],
+      "source": {
+        "kind": "external_formatted",
+        "bytes_hex": "41420a434445460a5a"
+      },
+      "destinations": [
+        {
+          "name": "text",
+          "type": "character",
+          "kind": 1,
+          "length": 6
+        }
+      ],
+      "initial": {},
+      "connection": {
+        "form": "formatted",
+        "access": "sequential",
+        "advance": "yes",
+        "controls": "processor-default"
+      },
+      "operations": [
+        {
+          "operation": "read_until_eof",
+          "format": "(A)",
+          "targets": [
+            "text"
+          ],
+          "expected_condition": "EOF",
+          "definition_after": "undefined",
+          "definition_basis": "J3/23-007r1 12.11.3"
+        }
+      ],
+      "expected": {
+        "observations": {
+          "record_1": "414220202020",
+          "record_2": "434445462020",
+          "record_3": "5A2020202020",
+          "records": "3",
+          "last_condition": "EOF"
+        }
+      },
+      "classification": "processor-dependent",
+      "semantic_reference": "GNU Fortran 15.1.0 x86_64-w64-mingw32 observation",
+      "features": [
+        "external-records",
+        "character-padding",
+        "EOF"
+      ],
+      "compile_flags": [],
+      "observation_classification": {
+        "record_1": "processor-dependent",
+        "record_2": "processor-dependent",
+        "record_3": "processor-dependent",
+        "records": "processor-dependent",
+        "last_condition": "processor-dependent"
+      }
+    },
+    {
+      "id": "embedded-cr-separator",
+      "program": "cases.f90",
+      "arguments": [
+        "lines"
+      ],
+      "source": {
+        "kind": "external_formatted",
+        "bytes_hex": "410d420a"
+      },
+      "destinations": [
+        {
+          "name": "text",
+          "type": "character",
+          "kind": 1,
+          "length": 6
+        }
+      ],
+      "initial": {},
+      "connection": {
+        "form": "formatted",
+        "access": "sequential",
+        "advance": "yes",
+        "controls": "processor-default"
+      },
+      "operations": [
+        {
+          "operation": "read_until_eof",
+          "format": "(A)",
+          "targets": [
+            "text"
+          ],
+          "expected_condition": "EOF",
+          "definition_after": "undefined",
+          "definition_basis": "J3/23-007r1 12.11.3"
+        }
+      ],
+      "expected": {
+        "observations": {
+          "record_1": "412020202020",
+          "record_2": "422020202020",
+          "records": "2",
+          "last_condition": "EOF"
+        }
+      },
+      "classification": "processor-dependent",
+      "semantic_reference": "GNU Fortran 15.1.0 x86_64-w64-mingw32 observation",
+      "features": [
+        "external-records",
+        "CR-separator"
+      ],
+      "compile_flags": [],
+      "observation_classification": {
+        "record_1": "processor-dependent",
+        "record_2": "processor-dependent",
+        "records": "processor-dependent",
+        "last_condition": "processor-dependent"
+      }
+    },
+    {
+      "id": "external-multibyte-data",
+      "program": "cases.f90",
+      "arguments": [
+        "lines"
+      ],
+      "source": {
+        "kind": "external_formatted",
+        "bytes_hex": "41c3a980ff5a0a"
+      },
+      "destinations": [
+        {
+          "name": "text",
+          "type": "character",
+          "kind": 1,
+          "length": 6
+        }
+      ],
+      "initial": {},
+      "connection": {
+        "form": "formatted",
+        "access": "sequential",
+        "advance": "yes",
+        "controls": "processor-default"
+      },
+      "operations": [
+        {
+          "operation": "read_until_eof",
+          "format": "(A)",
+          "targets": [
+            "text"
+          ],
+          "expected_condition": "EOF",
+          "definition_after": "undefined",
+          "definition_basis": "J3/23-007r1 12.11.3"
+        }
+      ],
+      "expected": {
+        "observations": {
+          "record_1": "41C3A980FF5A",
+          "records": "1",
+          "last_condition": "EOF"
+        }
+      },
+      "classification": "processor-dependent",
+      "semantic_reference": "GNU Fortran 15.1.0 x86_64-w64-mingw32 observation",
+      "features": [
+        "character-units",
+        "external-records"
+      ],
+      "compile_flags": [],
+      "observation_classification": {
+        "record_1": "processor-dependent",
+        "records": "processor-dependent",
+        "last_condition": "processor-dependent"
+      }
+    },
+    {
+      "id": "internal-control-bytes",
+      "program": "cases.f90",
+      "arguments": [
+        "internal_bytes"
+      ],
+      "source": {
+        "kind": "internal",
+        "kind_parameter": 1,
+        "record_length": 6,
+        "records_hex": [
+          "410a420d435a"
+        ],
+        "unit_bits": 8
+      },
+      "destinations": [
+        {
+          "name": "internal_result",
+          "type": "character",
+          "kind": 1,
+          "length": 8
+        }
+      ],
+      "initial": {},
+      "connection": {
+        "form": "formatted",
+        "access": "sequential",
+        "advance": "yes",
+        "controls": "processor-default"
+      },
+      "operations": [
+        {
+          "operation": "read",
+          "format": "(A)",
+          "targets": [
+            "internal_result"
+          ],
+          "expected_condition": "OK",
+          "definition_after": "defined",
+          "definition_basis": "J3/23-007r1 12.6 and 13"
+        }
+      ],
+      "expected": {
+        "observations": {
+          "condition": "OK",
+          "character_hex": "410A420D435A2020"
+        }
+      },
+      "classification": "processor-dependent",
+      "semantic_reference": "GNU Fortran 15.1.0 x86_64-w64-mingw32 observation",
+      "features": [
+        "internal-file",
+        "character-units",
+        "character-padding"
+      ],
+      "compile_flags": [],
+      "observation_classification": {
+        "condition": "processor-dependent",
+        "character_hex": "processor-dependent"
+      }
+    },
+    {
+      "id": "internal-statement-restart",
+      "program": "cases.f90",
+      "arguments": [
+        "internal_restart"
+      ],
+      "source": {
+        "kind": "internal",
+        "kind_parameter": 1,
+        "record_length": 6,
+        "records_hex": [
+          "313220333420"
+        ],
+        "unit_bits": 8
+      },
+      "destinations": [
+        {
+          "name": "a",
+          "type": "integer",
+          "kind": 4
+        },
+        {
+          "name": "b",
+          "type": "integer",
+          "kind": 4
+        }
+      ],
+      "initial": {},
+      "connection": {
+        "form": "formatted",
+        "access": "sequential",
+        "advance": "yes",
+        "controls": "processor-default"
+      },
+      "operations": [
+        {
+          "operation": "read",
+          "format": "*",
+          "targets": [
+            "a"
+          ],
+          "expected_condition": "OK",
+          "definition_after": "defined",
+          "definition_basis": "J3/23-007r1 12.6 and 13"
+        },
+        {
+          "operation": "read",
+          "format": "*",
+          "targets": [
+            "b"
+          ],
+          "expected_condition": "OK",
+          "definition_after": "defined",
+          "definition_basis": "J3/23-007r1 12.6 and 13"
+        }
+      ],
+      "expected": {
+        "observations": {
+          "first_condition": "OK",
+          "first": "12",
+          "second_condition": "OK",
+          "second": "12"
+        }
+      },
+      "classification": "standard-defined",
+      "semantic_reference": "J3/23-007r1 clauses 12 and 13",
+      "features": [
+        "internal-file",
+        "statement-restart"
+      ],
+      "compile_flags": [],
+      "observation_classification": {
+        "first_condition": "standard-defined",
+        "first": "standard-defined",
+        "second_condition": "standard-defined",
+        "second": "standard-defined"
+      }
+    },
+    {
+      "id": "internal-record-array",
+      "program": "cases.f90",
+      "arguments": [
+        "internal_array"
+      ],
+      "source": {
+        "kind": "internal",
+        "kind_parameter": 1,
+        "record_length": 6,
+        "records_hex": [
+          "312032202020",
+          "332034202020"
+        ],
+        "unit_bits": 8
+      },
+      "destinations": [
+        {
+          "name": "a",
+          "type": "integer",
+          "kind": 4
+        },
+        {
+          "name": "b",
+          "type": "integer",
+          "kind": 4
+        },
+        {
+          "name": "c",
+          "type": "integer",
+          "kind": 4
+        },
+        {
+          "name": "d",
+          "type": "integer",
+          "kind": 4
+        }
+      ],
+      "initial": {},
+      "connection": {
+        "form": "formatted",
+        "access": "sequential",
+        "advance": "yes",
+        "controls": "processor-default"
+      },
+      "operations": [
+        {
+          "operation": "read",
+          "format": "*",
+          "targets": [
+            "a",
+            "b",
+            "c"
+          ],
+          "expected_condition": "OK",
+          "definition_after": "defined",
+          "definition_basis": "J3/23-007r1 12.6 and 13"
+        },
+        {
+          "operation": "read",
+          "format": "*",
+          "targets": [
+            "d"
+          ],
+          "expected_condition": "OK",
+          "definition_after": "defined",
+          "definition_basis": "J3/23-007r1 12.6 and 13"
+        }
+      ],
+      "expected": {
+        "observations": {
+          "first_condition": "OK",
+          "first": "1 2 3",
+          "second_condition": "OK",
+          "second": "1"
+        }
+      },
+      "classification": "standard-defined",
+      "semantic_reference": "J3/23-007r1 clauses 12 and 13",
+      "features": [
+        "internal-file",
+        "internal-record-array",
+        "record-crossing",
+        "statement-restart"
+      ],
+      "compile_flags": [],
+      "observation_classification": {
+        "first_condition": "standard-defined",
+        "first": "standard-defined",
+        "second_condition": "standard-defined",
+        "second": "standard-defined"
+      }
+    },
+    {
+      "id": "all-internal-character-codes",
+      "program": "cases.f90",
+      "arguments": [
+        "all_codes"
+      ],
+      "source": {
+        "kind": "internal",
+        "kind_parameter": 1,
+        "record_length": 256,
+        "records_hex": [
+          "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff"
+        ],
+        "unit_bits": 8
+      },
+      "destinations": [
+        {
+          "name": "all_result",
+          "type": "character",
+          "kind": 1,
+          "length": 256
+        }
+      ],
+      "initial": {},
+      "connection": {
+        "form": "formatted",
+        "access": "sequential",
+        "advance": "yes",
+        "controls": "processor-default"
+      },
+      "operations": [
+        {
+          "operation": "read",
+          "format": "(A)",
+          "targets": [
+            "all_result"
+          ],
+          "expected_condition": "OK",
+          "definition_after": "defined",
+          "definition_basis": "J3/23-007r1 12.6 and 13"
+        }
+      ],
+      "expected": {
+        "observations": {
+          "condition": "OK",
+          "character_hex": "000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F303132333435363738393A3B3C3D3E3F404142434445464748494A4B4C4D4E4F505152535455565758595A5B5C5D5E5F606162636465666768696A6B6C6D6E6F707172737475767778797A7B7C7D7E7F808182838485868788898A8B8C8D8E8F909192939495969798999A9B9C9D9E9FA0A1A2A3A4A5A6A7A8A9AAABACADAEAFB0B1B2B3B4B5B6B7B8B9BABBBCBDBEBFC0C1C2C3C4C5C6C7C8C9CACBCCCDCECFD0D1D2D3D4D5D6D7D8D9DADBDCDDDEDFE0E1E2E3E4E5E6E7E8E9EAEBECEDEEEFF0F1F2F3F4F5F6F7F8F9FAFBFCFDFEFF"
+        }
+      },
+      "classification": "processor-dependent",
+      "semantic_reference": "GNU Fortran 15.1.0 x86_64-w64-mingw32 observation",
+      "features": [
+        "internal-file",
+        "character-units"
+      ],
+      "compile_flags": [],
+      "observation_classification": {
+        "condition": "processor-dependent",
+        "character_hex": "processor-dependent"
+      }
+    },
+    {
+      "id": "all-external-data-codes",
+      "program": "cases.f90",
+      "arguments": [
+        "external_codes"
+      ],
+      "source": {
+        "kind": "external_formatted",
+        "bytes_hex": "000102030405060708090b0c0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff0a"
+      },
+      "destinations": [
+        {
+          "name": "external_codes",
+          "type": "character",
+          "kind": 1,
+          "length": 254
+        }
+      ],
+      "initial": {},
+      "connection": {
+        "form": "formatted",
+        "access": "sequential",
+        "advance": "yes",
+        "controls": "processor-default"
+      },
+      "operations": [
+        {
+          "operation": "read",
+          "format": "(A)",
+          "targets": [
+            "external_codes"
+          ],
+          "expected_condition": "OK",
+          "definition_after": "defined",
+          "definition_basis": "J3/23-007r1 12.6 and 13"
+        }
+      ],
+      "expected": {
+        "observations": {
+          "condition": "OK",
+          "character_hex": "000102030405060708090B0C0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F303132333435363738393A3B3C3D3E3F404142434445464748494A4B4C4D4E4F505152535455565758595A5B5C5D5E5F606162636465666768696A6B6C6D6E6F707172737475767778797A7B7C7D7E7F808182838485868788898A8B8C8D8E8F909192939495969798999A9B9C9D9E9FA0A1A2A3A4A5A6A7A8A9AAABACADAEAFB0B1B2B3B4B5B6B7B8B9BABBBCBDBEBFC0C1C2C3C4C5C6C7C8C9CACBCCCDCECFD0D1D2D3D4D5D6D7D8D9DADBDCDDDEDFE0E1E2E3E4E5E6E7E8E9EAEBECEDEEEFF0F1F2F3F4F5F6F7F8F9FAFBFCFDFEFF"
+        }
+      },
+      "classification": "processor-dependent",
+      "semantic_reference": "GNU Fortran 15.1.0 x86_64-w64-mingw32 observation",
+      "features": [
+        "external-records",
+        "character-units"
+      ],
+      "compile_flags": [],
+      "observation_classification": {
+        "condition": "processor-dependent",
+        "character_hex": "processor-dependent"
+      }
+    },
+    {
+      "id": "character-field-width",
+      "program": "cases.f90",
+      "arguments": [
+        "fields"
+      ],
+      "source": {
+        "kind": "external_formatted",
+        "bytes_hex": "4142434445464748494a4b4c4d0a4142434445464748494a4b4c4d0a"
+      },
+      "destinations": [
+        {
+          "name": "text",
+          "type": "character",
+          "kind": 1,
+          "length": 6
+        }
+      ],
+      "initial": {},
+      "connection": {
+        "form": "formatted",
+        "access": "sequential",
+        "advance": "yes",
+        "controls": "processor-default"
+      },
+      "operations": [
+        {
+          "operation": "read",
+          "format": "(A13)",
+          "targets": [
+            "text"
+          ],
+          "expected_condition": "OK",
+          "definition_after": "defined",
+          "definition_basis": "J3/23-007r1 12.6 and 13"
+        },
+        {
+          "operation": "read",
+          "format": "(A3)",
+          "targets": [
+            "text"
+          ],
+          "expected_condition": "OK",
+          "definition_after": "defined",
+          "definition_basis": "J3/23-007r1 12.6 and 13"
+        }
+      ],
+      "expected": {
+        "observations": {
+          "wide_condition": "OK",
+          "wide_hex": "48494A4B4C4D",
+          "short_condition": "OK",
+          "short_hex": "414243202020"
+        }
+      },
+      "classification": "standard-defined",
+      "semantic_reference": "J3/23-007r1 clauses 12 and 13",
+      "features": [
+        "formatted",
+        "A-editing",
+        "character-padding",
+        "character-truncation"
+      ],
+      "compile_flags": [],
+      "observation_classification": {
+        "wide_condition": "standard-defined",
+        "wide_hex": "processor-dependent",
+        "short_condition": "standard-defined",
+        "short_hex": "processor-dependent"
+      }
+    },
+    {
+      "id": "default-connection-modes",
+      "program": "cases.f90",
+      "arguments": [
+        "modes"
+      ],
+      "source": {
+        "kind": "external_formatted",
+        "bytes_hex": ""
+      },
+      "destinations": [],
+      "initial": {},
+      "connection": {
+        "form": "formatted",
+        "access": "sequential",
+        "advance": "yes",
+        "controls": "processor-default"
+      },
+      "operations": [
+        {
+          "operation": "inquire",
+          "targets": []
+        }
+      ],
+      "expected": {
+        "observations": {
+          "decimal": "POINT",
+          "blank": "NULL",
+          "pad": "YES",
+          "round": "PROCESSOR_DEFINED",
+          "encoding": "UNKNOWN"
+        }
+      },
+      "classification": "processor-dependent",
+      "semantic_reference": "GNU Fortran 15.1.0 x86_64-w64-mingw32 observation",
+      "features": [
+        "connection-modes"
+      ],
+      "compile_flags": [],
+      "observation_classification": {
+        "decimal": "processor-dependent",
+        "blank": "processor-dependent",
+        "pad": "processor-dependent",
+        "round": "processor-dependent",
+        "encoding": "processor-dependent"
+      }
+    },
+    {
+      "id": "binary-records",
+      "program": "cases.f90",
+      "arguments": [
+        "binary"
+      ],
+      "source": {
+        "kind": "generated_binary"
+      },
+      "destinations": [
+        {
+          "name": "words",
+          "type": "integer",
+          "kind": 4,
+          "shape": [
+            3
+          ]
+        },
+        {
+          "name": "last_word",
+          "type": "integer",
+          "kind": 4
+        }
+      ],
+      "initial": {
+        "words": {
+          "state": "defined",
+          "value": [
+            1,
+            2,
+            3
+          ]
+        },
+        "last_word": {
+          "state": "defined",
+          "value": -7
+        }
+      },
+      "connection": {
+        "form": "unformatted",
+        "access": "sequential",
+        "advance": "yes",
+        "controls": "processor-default"
+      },
+      "operations": [
+        {
+          "operation": "write_fixture",
+          "targets": [
+            "words",
+            "last_word"
+          ]
+        },
+        {
+          "operation": "rewind",
+          "targets": []
+        },
+        {
+          "operation": "read",
+          "format": null,
+          "targets": [
+            "words(1)"
+          ],
+          "expected_condition": "OK",
+          "definition_after": "defined",
+          "definition_basis": "J3/23-007r1 12.6 and 13"
+        },
+        {
+          "operation": "read",
+          "format": null,
+          "targets": [
+            "last_word"
+          ],
+          "expected_condition": "OK",
+          "definition_after": "defined",
+          "definition_basis": "J3/23-007r1 12.6 and 13"
+        },
+        {
+          "operation": "backspace",
+          "targets": []
+        },
+        {
+          "operation": "backspace",
+          "targets": []
+        },
+        {
+          "operation": "read",
+          "format": null,
+          "targets": [
+            "words"
+          ],
+          "expected_condition": "OK",
+          "definition_after": "defined",
+          "definition_basis": "J3/23-007r1 12.6 and 13"
+        }
+      ],
+      "expected": {
+        "observations": {
+          "first_condition": "OK",
+          "first": "1",
+          "second_condition": "OK",
+          "second": "-7",
+          "backspace_condition": "OK",
+          "backspace_values": "1 2 3"
+        }
+      },
+      "classification": "processor-dependent",
+      "semantic_reference": "GNU Fortran 15.1.0 x86_64-w64-mingw32 observation",
+      "features": [
+        "sequential-unformatted",
+        "partial-record",
+        "backspace"
+      ],
+      "compile_flags": [],
+      "observation_classification": {
+        "first_condition": "processor-dependent",
+        "first": "processor-dependent",
+        "second_condition": "processor-dependent",
+        "second": "processor-dependent",
+        "backspace_condition": "processor-dependent",
+        "backspace_values": "processor-dependent"
+      }
+    },
+    {
+      "id": "binary-chained-records",
+      "program": "cases.f90",
+      "arguments": [
+        "binary"
+      ],
+      "source": {
+        "kind": "generated_binary"
+      },
+      "destinations": [
+        {
+          "name": "words",
+          "type": "integer",
+          "kind": 4,
+          "shape": [
+            3
+          ]
+        },
+        {
+          "name": "last_word",
+          "type": "integer",
+          "kind": 4
+        }
+      ],
+      "initial": {
+        "words": {
+          "state": "defined",
+          "value": [
+            1,
+            2,
+            3
+          ]
+        },
+        "last_word": {
+          "state": "defined",
+          "value": -7
+        }
+      },
+      "connection": {
+        "form": "unformatted",
+        "access": "sequential",
+        "advance": "yes",
+        "controls": "processor-default"
+      },
+      "operations": [
+        {
+          "operation": "write_fixture",
+          "targets": [
+            "words",
+            "last_word"
+          ]
+        },
+        {
+          "operation": "rewind",
+          "targets": []
+        },
+        {
+          "operation": "read",
+          "format": null,
+          "targets": [
+            "words(1)"
+          ],
+          "expected_condition": "OK",
+          "definition_after": "defined",
+          "definition_basis": "J3/23-007r1 12.6 and 13"
+        },
+        {
+          "operation": "read",
+          "format": null,
+          "targets": [
+            "last_word"
+          ],
+          "expected_condition": "OK",
+          "definition_after": "defined",
+          "definition_basis": "J3/23-007r1 12.6 and 13"
+        },
+        {
+          "operation": "backspace",
+          "targets": []
+        },
+        {
+          "operation": "backspace",
+          "targets": []
+        },
+        {
+          "operation": "read",
+          "format": null,
+          "targets": [
+            "words"
+          ],
+          "expected_condition": "OK",
+          "definition_after": "defined",
+          "definition_basis": "J3/23-007r1 12.6 and 13"
+        }
+      ],
+      "expected": {
+        "observations": {
+          "first_condition": "OK",
+          "first": "1",
+          "second_condition": "OK",
+          "second": "-7",
+          "backspace_condition": "OK",
+          "backspace_values": "1 2 3"
+        }
+      },
+      "classification": "processor-dependent",
+      "semantic_reference": "GNU Fortran 15.1.0 x86_64-w64-mingw32 observation",
+      "features": [
+        "sequential-unformatted",
+        "partial-record",
+        "backspace",
+        "chained-subrecords"
+      ],
+      "compile_flags": [
+        "-fmax-subrecord-length=8"
+      ],
+      "observation_classification": {
+        "first_condition": "processor-dependent",
+        "first": "processor-dependent",
+        "second_condition": "processor-dependent",
+        "second": "processor-dependent",
+        "backspace_condition": "processor-dependent",
+        "backspace_values": "processor-dependent"
+      }
+    }
+  ]
+}
