@@ -1,8 +1,8 @@
 # Test suite
 
 M1 tests cover compiler-reference infrastructure, data schemas, frozen
-observations and the operation catalogue. Runtime reader tests will accompany
-later milestones.
+observations and the operation catalogue. M2 tests cover the shared runtime
+contracts. Source traversal and input parsing tests accompany the later engines.
 
 ## Commands
 
@@ -37,11 +37,18 @@ precision, padding and byte units.
 
 ## Test layers
 
-- `tests/unit/` validates development contracts and frozen data without a
-  Fortran installation.
+- `tests/unit/` validates profiles, descriptors, initial values, result and
+  position state, dependent plan expansion, development tools and frozen data
+  without a Fortran installation.
 - `tests/reference/` contains the compiler runner, programs and opt-in live
   checks.
 - `tests/sequence/` will contain reader record, positioning and recovery tests
   when those operations are implemented.
 
 Generated compiler products stay in temporary directories or `build/`.
+
+The plan tests feed already converted target values. They verify the shared
+transfer protocol rather than simulating text parsing. Failure cases check
+both the resulting undefined destinations and the diagnostic observations;
+dependency termination tests ensure callbacks are never evaluated to invent
+unknown group extents.

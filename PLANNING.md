@@ -7,9 +7,10 @@ Implement the sequential-input scope defined in the
 formatted reads, internal files, sequential unformatted records, dependent
 input lists, positioning, and the resulting values and I/O state.
 
-The repository has the package scaffold, design, measured processor baseline,
-reference-test harness and compiler-resolved requirement catalogue. M1 is
-complete. Runtime reader functionality remains to be implemented in M2-M8.
+The repository has the measured processor baseline, reference-test harness,
+compiler-resolved requirement catalogue and shared runtime contracts. M1 and
+M2 are complete. Sources, conversion and reader functionality remain to be
+implemented in M3-M8.
 
 The design defines behavior. This plan defines the work, its dependencies and
 the evidence required to complete it. Milestone completion is recorded in the progress checklist below.
@@ -168,20 +169,20 @@ read plans, result states and errors.
 
 ### Work
 
-- [ ] Implement `Integer`, `Real`, `DoublePrecision`, `Logical` and
+- [x] Implement `Integer`, `Real`, `DoublePrecision`, `Logical` and
   `Character`, including profile-based default and explicit-kind resolution.
-- [ ] Implement profile loading and validation without invoking the compiler.
+- [x] Implement profile loading and validation without invoking the compiler.
   Package the measured data and advertise only supported kinds and operations.
-- [ ] Implement `UNCHANGED`, `UNDEFINED`, definition and assignment state,
+- [x] Implement `UNCHANGED`, `UNDEFINED`, definition and assignment state,
   `ReadResult`, normalized conditions, position snapshots and diagnostics.
-- [ ] Implement the documented read-error hierarchy and the distinct API,
+- [x] Implement the documented read-error hierarchy and the distinct API,
   unsupported-feature, reader-state and read-plan errors.
-- [ ] Implement `ReadPlan`, `Field` and `Repeat`: static validation,
+- [x] Implement `ReadPlan`, `Field` and `Repeat`: static validation,
   deterministic expansion, initial state, named earlier values and nested
   groups. Runtime count functions receive defined values only.
-- [ ] Define result shapes and scalar destination paths for nested groups,
+- [x] Define result shapes and scalar destination paths for nested groups,
   including groups whose extent is unknown when I/O terminates.
-- [ ] Export the supported contracts from `fortranread.__init__` as they become
+- [x] Export the supported contracts from `fortranread.__init__` as they become
   usable; preserve a clear distinction between available contracts and
   unimplemented reader operations.
 
@@ -198,6 +199,30 @@ that the read was atomic.
 
 M3-M7 can use these contracts without defining competing sentinels, exceptions
 or position structures.
+
+### Completion evidence
+
+- Immutable declarations resolve profile defaults and explicit kinds without
+  interpreting kind numbers as byte counts. Initial values are validated as
+  existing target values without rounding, padding or implicit defaults.
+- Runtime profiles load and validate using the standard library. Measured
+  availability and exact declaration contracts are separate from input-engine
+  support; advertised read operations remain empty.
+- The lazy transfer cursor handles fixed, zero-trip, dependent and nested
+  groups, earlier-value scope, retained counts and initial capacities. Failure
+  progress is diagnostic, and termination never invokes an unentered callback.
+- Result trees retain paths and known shapes. EOF/errors invalidate earlier
+  transfers, unknown extents use aggregate markers and input errors expose no
+  resumable result position.
+- Compiler-independent suite with a deliberately missing compiler: 172 passed,
+  four live-reference tests skipped as intended. Full named-compiler run:
+  176 passed, with M1 evidence unchanged.
+- Wheel and source distribution built without warnings. A clean wheel
+  installation ran the documented contract examples with an empty PATH and
+  without development dependencies.
+
+The [shared-contract documentation](docs/shared-contracts.md) and
+[runnable example](examples/shared_contracts.py) describe the delivered API.
 
 ## M3 — Implement sources, records and positioning
 
@@ -460,7 +485,7 @@ can affect several engines. Finish milestones with the full applicable gates.
 ## Progress checklist
 
 - [x] M1: Reference baseline and requirement catalogue verified.
-- [ ] M2: Shared contracts implemented and verified.
+- [x] M2: Shared contracts implemented and verified.
 - [ ] M3: Records, sources and positioning verified.
 - [ ] M4: Target conversion verified.
 - [ ] M5: List-directed public API verified.
@@ -468,6 +493,7 @@ can affect several engines. Finish milestones with the full applicable gates.
 - [ ] M7: Sequential unformatted input verified.
 - [ ] M8: Integration, coverage and distribution gates passed.
 
-Continue with M2. Later milestones may be prototyped to answer a concrete
+Continue with M3 and M4, which share M2 but have no ordering dependency.
+Later milestones may be prototyped to answer a concrete
 dependency question, but an intermediate prototype does not complete a
 milestone or reduce the Phase 1 acceptance criteria.

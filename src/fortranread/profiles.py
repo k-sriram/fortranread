@@ -1,0 +1,296 @@
+"""Compiler-independent loading of measured processor models.
+
+The frozen evidence's implementation section describes its M1 capture. Current
+contract capabilities are derived here, separately from input-engine support.
+"""
+
+from dataclasses import dataclass
+from importlib.resources import files
+import json
+import math
+from pathlib import Path
+import re
+import sys
+from types import MappingProxyType
+from collections.abc import Mapping
+from typing import Any
+
+from .errors import UnsupportedFeatureError
+
+DEFAULT_PROFILE = "gfortran-15.1.0-x86_64-w64-mingw32"
+FAMILIES = ("integer", "real", "logical", "character")
+
+
+def _freeze(value: Any) -> Any:
+    if isinstance(value, Mapping):
+        if any(type(key) is not str for key in value):
+            raise ValueError("profile object keys must be strings")
+        return MappingProxyType({key: _freeze(item) for key, item in value.items()})
+    if isinstance(value, (tuple, list)):
+        return tuple(_freeze(item) for item in value)
+    if type(value) is float and not math.isfinite(value):
+        raise ValueError("profile numbers must be finite")
+    if value is None or type(value) in (str, int, float, bool):
+        return value
+    raise ValueError("profile data must contain JSON-compatible values")
+
+
+def _thaw(value: Any) -> Any:
+    if isinstance(value, Mapping):
+        return {key: _thaw(item) for key, item in value.items()}
+    if isinstance(value, tuple):
+        return [_thaw(item) for item in value]
+    return value
+
+
+def _integer(value: Any, path: str, *, minimum: int = 1) -> int:
+    if type(value) is not int or value < minimum:
+        raise ValueError(f"{path}: expected an integer >= {minimum}")
+    return value
+
+
+def _mapping(value: Any, path: str) -> Mapping:
+    if not isinstance(value, Mapping) or any(type(key) is not str for key in value):
+        raise ValueError(f"{path}: expected an object with string keys")
+    return value
+
+
+def _strings(value: Any, path: str) -> None:
+    if not isinstance(value, (tuple, list)) or any(type(item) is not str for item in value):
+        raise ValueError(f"{path}: expected a list of strings")
+
+
+def _hash(value: Any, path: str) -> None:
+    if not isinstance(value, str) or not re.fullmatch("[0-9a-fA-F]{64}", value):
+        raise ValueError(f"{path}: expected a SHA-256 hex digest")
+
+
+def _metadata(data: Mapping) -> None:
+    if data["status"] != "measured-reference-not-runtime-support":
+        raise ValueError("status: expected measured-reference-not-runtime-support")
+    compiler = _mapping(data["compiler"], "compiler")
+    for key in ("executable", "version", "target", "banner"):
+        if not isinstance(compiler[key], str) or not compiler[key]:
+            raise ValueError(f"compiler.{key}: expected a nonempty string")
+    _hash(compiler["sha256"], "compiler.sha256")
+    environment = _mapping(compiler["environment"], "compiler.environment")
+    if any(value is not None and type(value) is not str for value in environment.values()):
+        raise ValueError("compiler.environment: expected strings or null")
+    runtime = compiler["runtime"]
+    if runtime is not None:
+        runtime = _mapping(runtime, "compiler.runtime")
+        if not isinstance(runtime["path"], str):
+            raise ValueError("compiler.runtime.path: expected a string")
+        _hash(runtime["sha256"], "compiler.runtime.sha256")
+    provenance = _mapping(data["provenance"], "provenance")
+    if not isinstance(provenance["observations_path"], str):
+        raise ValueError("provenance.observations_path: expected a string")
+    _hash(provenance["observations_sha256"], "provenance.observations_sha256")
+    hashes = _mapping(provenance["program_sha256"], "provenance.program_sha256")
+    for key, value in hashes.items():
+        _hash(value, f"provenance.program_sha256.{key}")
+    _strings(provenance["flags"], "provenance.flags")
+    implementation = _mapping(data["implementation"], "implementation")
+    if implementation["state"] != "unimplemented" or implementation["supported_operations"] != []:
+        raise ValueError("implementation: schema 1 records an unimplemented reference capture")
+    kinds = _mapping(implementation["supported_kinds"], "implementation.supported_kinds")
+    if set(kinds) != set(FAMILIES) or any(value != [] for value in kinds.values()):
+        raise ValueError("implementation.supported_kinds: reference capture kinds must be empty")
+
+
+def _validate(data: Mapping) -> None:
+    try:
+        if type(data["schema_version"]) is not int or data["schema_version"] != 1:
+            raise ValueError("schema_version: only version 1 is supported")
+        if not isinstance(data["id"], str) or not re.fullmatch(r"[A-Za-z0-9_.-]+", data["id"]):
+            raise ValueError("id: expected a profile identifier")
+        _metadata(data)
+        measured = _mapping(data["measured"], "measured")
+        catalogue = _mapping(measured["catalogue"], "measured.catalogue")
+        models = _mapping(measured["models"], "measured.models")
+        for family in FAMILIES:
+            path = f"measured.catalogue.{family}_kinds"
+            kinds = catalogue[f"{family}_kinds"]
+            if not isinstance(kinds, (list, tuple)) or not kinds:
+                raise ValueError(f"{path}: expected a nonempty kind list")
+            for kind in kinds:
+                _integer(kind, path)
+            if len(set(kinds)) != len(kinds):
+                raise ValueError(f"{path}: duplicate kinds")
+            if catalogue[f"default_{family}"] not in kinds or type(catalogue[f"default_{family}"]) is not int:
+                raise ValueError(f"default_{family}: must be an available kind")
+            family_models = _mapping(models[family], f"models.{family}")
+            if set(family_models) != {str(kind) for kind in kinds}:
+                raise ValueError(f"models.{family}: models must match catalogue kinds")
+            for kind in kinds:
+                model = _mapping(family_models[str(kind)], f"models.{family}.{kind}")
+                bits = _integer(model["unit_bits" if family == "character" else "storage_bits"], f"{family}.{kind}.bits")
+                if bits % 8:
+                    raise ValueError(f"{family}.{kind}: storage must contain whole bytes")
+                if family == "integer":
+                    bounds = []
+                    for key in ("minimum", "maximum"):
+                        if not isinstance(model[key], str) or not re.fullmatch(r"-?[0-9]+", model[key]):
+                            raise ValueError(f"integer.{kind}.{key}: expected a decimal integer string")
+                        bounds.append(int(model[key]))
+                    if not -(1 << (bits - 1)) <= bounds[0] < 0 < bounds[1] < (1 << (bits - 1)):
+                        raise ValueError(f"integer.{kind}: invalid signed range")
+                elif family == "real":
+                    for key in ("radix", "digits", "max_exponent", "decimal_precision", "decimal_range"):
+                        _integer(model[key], f"real.{kind}.{key}")
+                    if model["radix"] < 2 or type(model["min_exponent"]) is not int or model["min_exponent"] >= model["max_exponent"]:
+                        raise ValueError(f"real.{kind}: invalid model exponents or radix")
+                    if model["digits"] > bits:
+                        raise ValueError(f"real.{kind}: precision exceeds storage")
+                    if "one_bits" in model:
+                        _hex(model["one_bits"], bits, f"real.{kind}.one_bits")
+                elif family == "logical":
+                    for key in ("true_hex", "false_hex"):
+                        _hex(model[key], bits, f"logical.{kind}.{key}")
+                    if model["true_hex"].lower() == model["false_hex"].lower():
+                        raise ValueError(f"logical.{kind}: true and false encodings coincide")
+                else:
+                    _integer(model["A_code"], f"character.{kind}.A_code", minimum=0)
+                    if model["A_code"] >= 1 << bits:
+                        raise ValueError(f"character.{kind}: character code exceeds unit")
+        if type(catalogue["double_precision"]) is not int or catalogue["double_precision"] not in catalogue["real_kinds"]:
+            raise ValueError("double_precision: must be an available real kind")
+        for key in ("file_storage_size", "numeric_storage_size", "character_storage_size"):
+            _integer(catalogue[key], f"catalogue.{key}")
+        policy = _mapping(data["adapter_policy"], "adapter_policy")
+        if not isinstance(policy["lossless_codec"], str):
+            raise ValueError("adapter_policy.lossless_codec: expected a codec name")
+        codes = policy["allowed_codepoints"]
+        if not isinstance(codes, (list, tuple)) or len(codes) != 2:
+            raise ValueError("adapter_policy.allowed_codepoints: expected inclusive bounds")
+        for code in codes:
+            _integer(code, "adapter_policy.allowed_codepoints", minimum=0)
+        if codes[0] > codes[1]:
+            raise ValueError("adapter_policy.allowed_codepoints: reversed bounds")
+        modes = _mapping(measured["connection_modes"], "measured.connection_modes")
+        for key, allowed in (
+            ("decimal", ("POINT", "COMMA")), ("blank", ("NULL", "ZERO")),
+            ("pad", ("YES", "NO")), ("round", ("UP", "DOWN", "ZERO", "NEAREST",
+                                               "COMPATIBLE", "PROCESSOR_DEFINED")),
+        ):
+            if modes[key] not in allowed:
+                raise ValueError(f"connection_modes.{key}: invalid mode")
+        if not isinstance(modes["encoding"], str):
+            raise ValueError("connection_modes.encoding: expected a string")
+        characters = _mapping(measured["characters"], "measured.characters")
+        if type(characters["default_kind"]) is not int or characters["default_kind"] != catalogue["default_character"]:
+            raise ValueError("characters.default_kind disagrees with catalogue")
+        if characters["unit_bits"] != models["character"][str(catalogue["default_character"])]["unit_bits"]:
+            raise ValueError("characters.unit_bits disagrees with default model")
+        for key in ("all_internal_codes_preserved", "all_external_data_codes_preserved"):
+            if type(characters[key]) is not bool:
+                raise ValueError(f"characters.{key}: expected a boolean")
+        _mapping(measured["external_records"], "measured.external_records")
+        binary = _mapping(measured["binary_sequential"], "measured.binary_sequential")
+        if binary["byte_order"] not in ("little", "big"):
+            raise ValueError("binary_sequential.byte_order: expected little or big")
+        if type(binary["record_marker_bytes"]) is not int or binary["record_marker_bytes"] not in (4, 8):
+            raise ValueError("binary_sequential.record_marker_bytes: expected 4 or 8")
+        for key in ("default_hex", "chained_hex"):
+            value = binary[key]
+            if not isinstance(value, str) or not value or len(value) % 2 or not re.fullmatch("[0-9a-fA-F]+", value):
+                raise ValueError(f"binary_sequential.{key}: expected hex bytes")
+        _strings(binary["chained_fixture_flags"], "binary_sequential.chained_fixture_flags")
+    except KeyError as error:
+        raise ValueError(f"profile is missing {error.args[0]!r}") from error
+
+
+def _hex(value: Any, bits: int, path: str) -> None:
+    if not isinstance(value, str) or len(value) != bits // 4 or not re.fullmatch("[0-9a-fA-F]+", value):
+        raise ValueError(f"{path}: expected {bits // 4} hex digits")
+
+
+def real_layout(model: Mapping) -> str | None:
+    """Recognize exact carriers from measured models, never kind numbers."""
+    signature = tuple(model[key] for key in ("storage_bits", "radix", "digits", "min_exponent", "max_exponent"))
+    if signature == (32, 2, 24, -125, 128) and model.get("one_bits", "").upper() == "3F800000":
+        return "binary32"
+    if signature == (64, 2, 53, -1021, 1024) and model.get("one_bits", "").upper() == "3FF0000000000000":
+        return "binary64"
+    return None
+
+
+@dataclass(frozen=True, init=False)
+class ProcessorProfile:
+    """Validated, immutable measured data and current contract capabilities."""
+
+    data: Mapping[str, Any]
+
+    def __init__(self, data: Mapping[str, Any]):
+        try:
+            copied = _thaw(_freeze(_mapping(data, "profile")))
+        except RecursionError as error:
+            raise ValueError("profile data is cyclic or too deeply nested") from error
+        _validate(copied)
+        object.__setattr__(self, "data", _freeze(copied))
+
+    def __repr__(self) -> str:
+        return f"ProcessorProfile(id={self.id!r})"
+
+    @classmethod
+    def load(cls, profile_id: str = DEFAULT_PROFILE) -> "ProcessorProfile":
+        if not isinstance(profile_id, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+", profile_id):
+            raise ValueError("invalid packaged profile identifier")
+        resource = files("fortranread.data.profiles").joinpath(profile_id + ".json")
+        try:
+            return cls(json.loads(resource.read_text(encoding="utf-8")))
+        except FileNotFoundError as error:
+            raise UnsupportedFeatureError(f"unknown packaged profile {profile_id!r}") from error
+
+    @classmethod
+    def from_file(cls, path: str | Path) -> "ProcessorProfile":
+        return cls(json.loads(Path(path).read_text(encoding="utf-8")))
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> "ProcessorProfile":
+        return cls(data)
+
+    def to_dict(self) -> dict[str, Any]:
+        return _thaw(self.data)
+
+    @property
+    def id(self) -> str:
+        return self.data["id"]
+
+    @property
+    def catalogue(self) -> Mapping[str, Any]:
+        return self.data["measured"]["catalogue"]
+
+    def available_kinds(self, family: str) -> tuple[int, ...]:
+        self._family(family)
+        return self.catalogue[f"{family}_kinds"]
+
+    def declaration_kinds(self, family: str) -> tuple[int, ...]:
+        """Kinds with exact M2 value carriers; this does not advertise reads."""
+        kinds = self.available_kinds(family)
+        if family == "real":
+            if (sys.float_info.radix, sys.float_info.mant_dig, sys.float_info.max_exp) != (2, 53, 1024):
+                return ()
+            return tuple(kind for kind in kinds if real_layout(self.model(family, kind)) is not None)
+        if family == "character":
+            policy = self.data["adapter_policy"]
+            if policy["lossless_codec"] != "latin-1" or policy["allowed_codepoints"] != (0, 255):
+                return ()
+            return tuple(kind for kind in kinds if self.model(family, kind)["unit_bits"] == 8 and
+                         self.model(family, kind)["A_code"] == 65)
+        return kinds
+
+    @property
+    def supported_operations(self) -> frozenset[str]:
+        """No input engine is implemented in M2."""
+        return frozenset()
+
+    def model(self, family: str, kind: int) -> Mapping[str, Any]:
+        if type(kind) is not int or kind not in self.available_kinds(family):
+            raise UnsupportedFeatureError(f"{self.id}: unavailable {family} kind {kind!r}")
+        return self.data["measured"]["models"][family][str(kind)]
+
+    @staticmethod
+    def _family(family: str) -> None:
+        if family not in FAMILIES:
+            raise ValueError(f"unknown type family {family!r}")

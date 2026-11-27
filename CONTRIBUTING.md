@@ -8,8 +8,8 @@ interfaces and component responsibilities.
 Create a virtual environment and install the development extra using the README
 instructions. Build distributions with `python -m build` from that environment.
 Implementation tests belong under `tests/` and run with `python -m pytest`.
-The current suite verifies reference infrastructure and frozen evidence.
-Reader behavior tests are added with the later implementation milestones.
+The suite verifies reference infrastructure, frozen evidence and the shared
+runtime contracts. Reader behavior tests accompany the later input engines.
 
 ## Semantic changes
 
@@ -28,8 +28,8 @@ notes into the design.
 ## Implementation planning
 
 [PLANNING.md](PLANNING.md) defines the Phase 1 milestones, dependencies,
-implementation locations and acceptance criteria. Start with M1 and update
-its progress only after the relevant checks pass.
+implementation locations and acceptance criteria. Follow its dependency order
+and update progress only after the relevant checks pass.
 
 The [source inventory](docs/phase1-source-audit.md) provides representative cases
 and a coverage checklist for prioritizing implementation. Its statement IDs can

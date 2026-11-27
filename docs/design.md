@@ -5,9 +5,9 @@ A read operation combines an input source, destination declarations and the
 state of a file connection. Its result includes values, destination state and
 the position from which the next operation proceeds.
 
-This document specifies the proposed library design. The package currently
-contains its scaffold; the interfaces and behavior described here are the
-implementation contract, not a claim of implemented functionality.
+This document specifies the library's behavioral and interface contract.
+The [implementation plan](../PLANNING.md) and [compatibility documentation](compatibility.md)
+record delivery status and verified capabilities.
 
 ## 1. Motivation
 
@@ -103,6 +103,18 @@ The first reference profile targets GNU Fortran 15.1.0 on
 `x86_64-w64-mingw32`. A published profile is backed by recorded compiler probes
 and reference tests. Profile data are available at runtime without invoking a
 compiler. The compiler is required only for development and verification.
+
+`ProcessorProfile.load()` loads the packaged default profile. A profile can also
+be loaded with `from_file(path)` or constructed from a mapping with
+`from_dict(data)`. Loading validates the version, kind catalogue, models and
+connection/representation metadata without invoking a compiler or following
+provenance paths. Profile data are immutable; `to_dict()` returns a detached copy.
+
+Measured availability, destination contracts and input-engine support are
+separate capabilities. `available_kinds(family)` reports measured kinds;
+`declaration_kinds(family)` reports kinds with an exact value carrier.
+`supported_operations` reports implemented input operations. A usable
+descriptor alone does not establish that an input engine supports its kind.
 
 ### 3.3 Defined and indeterminate results
 
@@ -251,6 +263,15 @@ values = reader.read(
 Initial values are checked against their destination declarations. The library
 does not provide implicit zero, false or blank initialization.
 
+An initial value represents an already stored Fortran value. Validation does
+not apply assignment conversion: an integer must fit its declared range, a
+logical must be a Python boolean and a character string must have exactly the
+declared length in the supported character mapping. A real must be exactly
+representable in the target model. For example, Python's binary64 `0.1` is not
+an exact binary32 initial value; an explicitly supplied binary32 value expanded
+losslessly into a Python float is valid. Input conversion, including rounding,
+padding and truncation, belongs to the selected input operation.
+
 The result distinguishes three definition states:
 
 | Definition state | Meaning | Public value |
@@ -317,6 +338,14 @@ The simple value tuple follows destination order. A repeated group contributes
 a tuple of its iterations, preserving the shape of the read plan; destination
 paths identify the individual scalar transfers within that structure.
 
+`IOCondition`, `DefinitionState` and `AssignmentState` are separate enums.
+Assignment is `ASSIGNED`, `UNCHANGED` or `INDETERMINATE`; the last state
+expresses that a condition prevents a valid assignment conclusion.
+`ReadResult.items` is an immutable tree of `DestinationResult` and
+`GroupResult` objects. Its `values` and depth-first `destinations` properties
+are derived from that tree. `raise_for_condition()` raises the corresponding
+I/O exception with the same result.
+
 A group whose extent was not established before I/O terminated is represented
 by its applicable state marker. Its dependency is not evaluated after the
 condition, and the result does not invent individual scalar destinations for
@@ -375,6 +404,57 @@ The static structure and supported types are checked before the operation.
 A dependency failure after transfer begins leaves an aborted operation, with
 progress available for diagnosis. The reader requires explicit recovery before
 another operation; it does not roll back consumed input.
+
+`Field(name, type, initial=UNCHANGED)` declares one named scalar.
+`Repeat(name, body, count, initial=...)` accepts a destination descriptor or
+another `ReadPlan` as its body. Names are unique Python identifiers within
+each plan. Scalar paths append the field name; repeats append the group name
+and a zero-based iteration index. A mixed group appends its member names.
+For example, `("rows", 1, "samples", 0)` identifies the first sample in the
+second row. `ReadPlan.from_types(*types, initial=None)` normalizes a flat list
+with generated names `_0`, `_1`, and so on.
+
+A repeated body's field defaults apply unless the repeat supplies overriding
+initial state. A repeat accepts a state marker or a sequence of iteration
+values; a mixed iteration supplies values in member order, recursively.
+Sequences are frozen and all supplied values are checked before transfer.
+A sequence provides capacity for the effective repeat count; unused capacity
+is excluded from the result. An insufficient fixed capacity is a static error.
+An insufficient dependent capacity raises `ReadPlanError` when the count is
+established.
+
+Count callbacks receive an immutable `ReadContext` snapshot. It exposes only
+defined earlier names in the nearest enclosing scope. Local names shadow outer
+names even before becoming available. A completed earlier group is available
+as a tuple only if all its values are defined. Counts must be nonnegative
+Python integers, excluding booleans. Callback exceptions become
+`ReadPlanError` with diagnostic progress; each entered callback is evaluated
+once. Validation and result construction never invoke callbacks.
+
+### 6.4 Transfer protocol
+
+`plan.validate(profile)` performs static validation.
+`plan.start(profile)` returns a single-use `PlanExecution` for input engines.
+It consumes no source data. Each call to `next_destination()` returns a
+`PendingDestination` with a resolved type, path and initial state, or `None`
+after expansion is exhausted. The engine calls `assign(value)` with an already
+converted target value, or `retain()` for a null, before requesting another
+destination. A count callback cannot re-enter its execution.
+
+`finish(condition, position=..., diagnostic=...)` constructs the result
+without further expansion. Ordinary success requires exhaustion.
+`finish(terminated=True)` represents early successful termination, retaining
+initial state for the remaining known destinations. EOF and input errors
+make all effective destinations undefined, including earlier transfers.
+Statically known or already established extents retain their result shape.
+Unentered dependent groups use aggregate markers and contribute no invented
+scalar paths. The `progress` snapshot preserves observations and established
+extents for diagnosis only. A failed dependency aborts the execution; it cannot
+be continued or finalized as an I/O result.
+
+The EOR condition and exception are part of the result vocabulary. Automatic
+EOR finalization requires the deferred nonadvancing semantics and is rejected
+by this advancing transfer protocol.
 
 ## 7. Input interpretation
 
@@ -556,6 +636,21 @@ when known, expected destination, a bounded input excerpt and a reason category.
 The library does not read additional records merely to construct a message.
 A diagnostic coordinate records where a problem was detected; it is not a
 promise that execution may resume from that coordinate.
+
+`FilePosition` records `PositionKnowledge.KNOWN`, `INDETERMINATE` or
+`UNAVAILABLE`. Logical records and columns are one-based; a physical byte
+offset is zero-based and an attached text stream's cookie remains opaque.
+An unknown position exposes no coordinates or known endfile state.
+`EndfileState` distinguishes `BEFORE`, `AT`, `AFTER` and `UNKNOWN`.
+An input error's resulting position is indeterminate even if the diagnostic
+retains a detection coordinate.
+
+`ReaderState` is an immutable transition model. `begin()` enters execution,
+`complete(position)` returns to ready unless position is indeterminate, and
+`abort()` requires recovery. `recover(position)` must establish a known
+position; the source layer determines whether that recovery is available.
+`close()` prevents subsequent operations. These state transitions do not
+themselves read or reposition a source.
 
 ## 11. Validation
 

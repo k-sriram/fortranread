@@ -2,4 +2,5 @@ include README.md CONTRIBUTING.md PLANNING.md
 recursive-include docs *.md *.json
 recursive-include tests *.md *.py *.f90 *.json
 recursive-include tools *.py
+recursive-include examples *.py
 recursive-include src/fortranread py.typed *.json

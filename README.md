@@ -8,10 +8,11 @@ destination state, record consumption and I/O conditions.
 
 ## Project status
 
-The repository contains the design, package scaffold, a measured GNU Fortran
-reference baseline and development tools for compiler observations and source
-requirements. Reader functionality is not implemented. The design's API
-examples describe intended interfaces.
+M1 and M2 are complete: the package provides destination descriptors, validated
+processor profiles, immutable result and position states, errors and dependent
+read plans. These contracts work without a compiler or runtime dependencies.
+Source adapters, target input conversion and reader operations follow in M3-M7.
+The design's reader examples describe the intended interfaces.
 
 The initial scope covers sequential list-directed, explicitly formatted,
 internal-file and unformatted binary input, together with the destination
@@ -19,6 +20,7 @@ types, dependent input lists and positioning needed to support those operations.
 
 - [Design specification](docs/design.md)
 - [Phase 1 implementation plan](PLANNING.md)
+- [Implemented shared contracts and examples](docs/shared-contracts.md)
 - [Compatibility baseline](docs/compatibility.md)
 - [Reference cases and data schemas](docs/reference-cases.md)
 - [Resolved operation catalogue](docs/coverage/README.md)
@@ -64,6 +66,27 @@ or mismatched compiler is an error when reference execution is requested.
 
 GNU Fortran 15.1.0 is the first verification reference. A Fortran compiler is a
 development dependency for reference tests, not a package runtime requirement.
+
+## Available contracts
+
+```python
+from fortranread import Integer, Real, Character, ProcessorProfile
+
+profile = ProcessorProfile.load()
+assert Integer().resolve(profile).kind == 4
+assert Real(kind=8).resolve(profile).storage_bits == 64
+assert Character(length=80).resolve(profile).length == 80
+assert profile.supported_operations == frozenset()
+```
+
+Only library descriptor instances declare destinations; Python type objects
+such as `float` are rejected. Python scalar values remain the carriers for
+initial values and results. Initial values must already fit their target
+representation exactly.
+
+The [shared-contract example](examples/shared_contracts.py) demonstrates plan
+expansion and result states using already converted values. It performs no
+input parsing. Run it with `python examples/shared_contracts.py`.
 
 ## License
 

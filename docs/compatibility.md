@@ -1,8 +1,9 @@
 # Compatibility baseline
 
-M1 establishes a measured reference configuration, not a working Fortran input
-reader. The package contains processor evidence and development tools; its
-advertised runtime operations and supported runtime kinds are still empty.
+M1 establishes the measured reference configuration. M2 adds the shared runtime
+contracts: profile loading, destination descriptors, dependent plans, results,
+errors and position/lifecycle state. Input engines are not yet implemented;
+advertised read operations remain empty.
 
 ## Reference configuration
 
@@ -43,7 +44,23 @@ requires the numerical tests in M4.
 Real kind 10 occupies 128 storage bits on this build while providing 64
 significand bits. Kind 16 also occupies 128 bits and provides 113 significand
 bits. These measurements demonstrate why kind identifiers cannot be treated
-as universal byte counts. Extended kinds are measured, not implemented.
+as universal byte counts. Extended real and character kinds are measured,
+not implemented.
+
+M2 supports exact declaration/value contracts for integer and logical kinds
+1/2/4/8/16, real kinds 4/8 and character kind 1. Integer and logical carriers
+are Python integers and booleans; real carriers require an IEEE binary64 Python
+float; character carriers are strings preserving Latin-1 byte units. Initial
+values must already fit the declared target exactly. Text conversion and
+rounding are deferred to M4.
+
+`ProcessorProfile.available_kinds()` reports measurements and
+`declaration_kinds()` reports these M2 contracts.
+`supported_operations` remains empty. The frozen JSON's `implementation`
+section records M1's capture state and remains unchanged; runtime contract
+capabilities are resolved by the package rather than rewritten into historical
+evidence. Validation of custom profile data establishes structural/model
+consistency, not verification of a new processor.
 
 ## Character units and record boundaries
 
@@ -145,13 +162,14 @@ compare semantic results and fixture bytes rather than those incidental paths.
 
 ## Current support boundary
 
-| Capability | M1 state |
+| Capability | Current state |
 | --- | --- |
 | Compiler identity, probing and failure reporting | Implemented development tooling. |
 | Case/profile/observation schemas | Implemented and tested. |
 | Frozen reference observations | Captured on the named configuration. |
 | Source requirement catalogue | All 430 read locations resolved for types and character lengths. |
-| Runtime profile loader and destination descriptors | M2. |
+| Runtime profile loader and destination descriptors | Implemented and tested in M2; exact carriers only. |
+| Plans, result states, errors and lifecycle contracts | Implemented and tested in M2; no source I/O. |
 | Record/source adapters | M3. |
 | Target conversion | M4. |
 | Public reader and input engines | M5-M7. |
@@ -160,3 +178,17 @@ compare semantic results and fixture bytes rather than those incidental paths.
 The initial probes do not establish the full list-directed grammar, every edit
 descriptor or numerical boundary behavior. The [implementation plan](../PLANNING.md)
 defines the remaining verification work.
+
+## M2 validation
+
+The compiler-independent suite covers descriptor/default resolution, malformed
+profiles, immutable state, exact initial values, retained versus assigned
+destinations, nested and zero-trip groups, dependency scope, aborted expansion,
+unknown extents and result validity after EOF/errors. The complete reference
+suite also passes with the original observations unchanged.
+
+Distribution checks use Python 3.11 on Windows. A clean wheel installation
+loads the packaged profile and executes the shared-contract example with an
+empty PATH and no pytest or jsonschema installed. No additional Python
+platform has been validated yet. The implemented
+[contracts and examples](shared-contracts.md) describe the API boundary.
