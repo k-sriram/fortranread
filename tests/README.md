@@ -1,22 +1,32 @@
 # Test plan
 
-The project currently has no reader implementation or executable test suite.
-The packaging scaffold is verified by building distributions and importing the
-installed wheel.
+The package scaffold is checked through distribution builds and installed
+imports. An executable reader test suite will accompany implementation.
 
-As implementation begins, organize tests by behavior:
+## Test layers
 
-- Unit tests for destination descriptors, scanning, conversion and read state.
-- Sequence tests for record consumption, EOF and positioning.
-- Compiler-oracle tests for GNU Fortran 15.1.0 and its recorded configuration.
-- Coverage mappings from the 430 phase-one statement identifiers to test cases.
+- Unit tests cover destination descriptors, input scanning, conversion and
+  result state.
+- Sequence tests cover records, conditions, positioning and recovery.
+- Compiler reference tests establish behavior for a named processor profile.
+- Source-derived regression cases exercise representative combinations of
+  types, formats and destination plans.
 
-Test null and slash handling with both known initial values and unspecified
-initial state. Keep standard-guaranteed destination state separate from values
-observed in a particular runtime after failure.
+Tests compare initial and resulting destination state as well as assigned
+values. They distinguish a retained initial value, an unspecified value left
+unchanged and an undefined destination. Parser progress after failure is not
+treated as a valid result without the relevant semantic guarantee.
 
-Use the compiler only in the oracle suite. Python-only unit tests must remain
-runnable without it. An explicitly requested oracle run must report an unavailable
-compiler clearly; silently skipping it cannot satisfy a release gate.
+Positioning tests include subsequent reads. Real-value comparisons preserve
+the target precision and representation; character comparisons include padding
+and truncation.
 
-The oracle runner, fixture schema and coverage checker are planned work.
+## Compiler independence
+
+Python-only tests run without a Fortran compiler. The reference suite records
+the compiler version, target, flags and runtime settings used for each
+observation. An explicitly requested reference run reports an unavailable
+compiler clearly; a skipped run cannot establish profile compatibility.
+
+The initial reference is GNU Fortran 15.1.0. The reference runner, fixture
+format and feature-coverage checks will be implemented with the reader.

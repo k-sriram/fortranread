@@ -1,452 +1,628 @@
 # Fortran input reader design
 
-Status: working design, 2026-11-27.
+fortranread is a Python library for executing Fortran-compatible input operations.
+A read operation combines an input source, destination declarations and the
+state of a file connection. Its result includes values, destination state and
+the position from which the next operation proceeds.
 
-The project will provide a generic Python library for reproducing Fortran input
-operations. Its first phase is defined by the read operations in the supplied
-TLUSTY and SYNSPEC source versions. The current repository contains the design,
-the static source inventory and packaging scaffolding. Reader behavior has not
-been implemented or validated.
+This document specifies the proposed library design. The package currently
+contains its scaffold; the interfaces and behavior described here are the
+implementation contract, not a claim of implemented functionality.
 
-## 1. Confirmed decisions
+## 1. Motivation
 
-| Decision | Basis |
+Python wrappers around scientific software often need to inspect input before
+running a Fortran executable. They must interpret the input as the executable
+does. Splitting lines and applying Python conversions can produce different
+values, consume different records or lose the distinction between an assignment
+and a variable left unchanged.
+
+TLUSTY and SYNSPEC motivate this project and provide representative input
+operations for prioritizing the first implementation. Their
+[source inventory](phase1-source-audit.md) is a development planning resource.
+The library provides general input operations that can be used by any Python
+application.
+
+## 2. Scope
+
+The library interprets input according to a caller-supplied read operation.
+It manages records and file position, converts data to declared Fortran types,
+and reports the resulting values and I/O conditions.
+
+The initial scope covers sequential input:
+
+| Area | Initial capability |
 | --- | --- |
-| Behavioral compatibility is the primary objective. | Project brief and discussion. |
-| The library remains independent of TLUSTY and SYNSPEC. | Project brief and discussion. |
-| Callers supply explicit Fortran type descriptors. | User decision; Python built-in type objects are excluded from read arguments. |
-| Phase one covers all read operations in the two supplied source versions. | User decision; optional and scratch-file branches are included. |
-| GNU Fortran 15.1.0 is the first validation reference. | User-supplied version, also checked locally. |
-| Source parsing and application control flow are outside the runtime library. | Project brief and discussion. |
+| Sources | External files, existing streams and internal character records. |
+| List-directed input | Integer, real, logical and character destinations; separators, repetitions, nulls and slash termination. |
+| Explicit formats | A, Aw, I, F, E and X editing, repeated descriptors, nested groups, slash transitions and format reversion. |
+| Unformatted input | Sequential records in the selected processor representation. |
+| Destination lists | Scalars, mixed types, homogeneous arrays, nested repetitions and counts determined earlier in a read. |
+| Positioning | Advancing reads, REWIND and BACKSPACE on sources supporting those operations. |
+| State and conditions | Initial values, unchanged and undefined destinations, success, EOF and input errors. |
+| Types | Explicit descriptors and the kinds needed by the initial processor profile. |
 
-API names and signatures below remain proposals unless identified as confirmed.
-Scaffold choices such as Python 3.11+, the package name and setuptools are
-initial implementation choices, not a completed compatibility specification.
+The interfaces also distinguish end-of-record, although nonadvancing input is a
+later extension. Further extensions include namelist input, complex input,
+additional edit descriptors and kinds, direct and stream access, and
+nonadvancing operations. An unavailable operation produces an explicit
+unsupported-feature error.
 
-## 2. Compatibility contract
+The library receives operation descriptions from Python. It does not interpret
+Fortran source, execute a program's computations or infer destination
+declarations from input text. Its responsibility ends with the read result and
+the resulting input state.
 
-Given equivalent input, destination types, initial destination state, connection
-modes, file state and read operations, reproduce the observable Fortran behavior
-where it is defined. This includes assignments, unchanged destinations,
-conversion, fixed character lengths, records consumed, subsequent position and
-I/O conditions.
+## 3. Compatibility model
 
-Choose and document a language-standard baseline before implementing semantic
-rules. The publicly available Fortran 2023 working draft is a research reference,
-not an assertion that the library implements all of Fortran 2023.
+### 3.1 Observable behavior
 
-Keep three categories separate:
+For a supported operation, equivalent input, declarations, initial values and
+connection state produce equivalent observable results:
 
-1. Standard-defined requirements.
-2. Processor-dependent behavior resolved by a documented target profile.
-3. Explicitly supported compiler extensions.
+- Values assigned to destinations.
+- Destinations left unchanged and their resulting definition state.
+- Numeric range, precision and rounding.
+- Character padding, truncation and field consumption.
+- Records consumed and subsequent file position.
+- The I/O condition and the validity of resulting destinations.
 
-Some behavior cannot be represented as a portable value or position. The
-working draft specifies undefined input destinations following an input error
-and an indeterminate file position following an I/O error. Observed assignments
-before failure do not establish that those destinations remain usable.
-End-of-file and end-of-record have their own rules and must be handled
-separately. See reference [1], section 12.11.
-
-A profile does not authorize arbitrary emulation of undefined application
-behavior. The invalid substring storage in the motivating TLUSTY example is
-outside the reader's contract.
-
-## 3. First reference configuration
-
-The supplied TLUSTY build command is:
+A read is a state transition, rather than a conversion of an isolated string:
 
 ```text
-gfortran -fno-automatic -fno-align-commons -ffixed-form -fcheck=mem -O3 -Wall -o tlusty.exe tlusty205.f
+(source state, connection modes, destination state, read description)
+    -> (destination results, new source state, I/O condition)
 ```
 
-The compiler reports GNU Fortran (GCC) 15.1.0. The locally checked target triple
-is `x86_64-w64-mingw32`. The actual SYNSPEC build command has not been supplied;
-do not label the TLUSTY command as a verified SYNSPEC build configuration.
+Success does not imply that every destination was assigned. Failure does not
+imply that the operation was rolled back.
 
-The command has no default-kind promotion flags. Nevertheless, source
-declarations determine each destination. TLUSTY's `IMPLIC.FOR` starts with
-`IMPLICIT REAL*8 (A-H,O-Z), LOGICAL*1 (L)`; SYNSPEC's `PARAMS.FOR` establishes
-eight-byte implicit reals, and individual routines also declare logical types.
+### 3.2 Language rules and processor profiles
 
-A small compiler probe must establish supported kinds, storage sizes, integer
-ranges, real radix/precision/range and character properties. Record relevant
-runtime settings, external-file encoding and newline conventions. The profile
-must not assume that a kind number universally equals a byte count.
+The language baseline is Fortran 2023 for the supported intrinsic input
+operations. The input and formatting clauses of the public working draft
+provide the semantic reference [1]. Feature support is defined by this
+document's scope; selecting the baseline does not imply implementation of the
+entire language.
 
-Preserve the supplied flags in source-derived reference builds. Smaller oracle
-programs may use documented test-specific flags, including free source form,
-provided that the relevant types and runtime configuration are equivalent.
+A processor profile supplies the details that depend on a compiler and runtime.
+It describes:
 
-## 4. Phase one scope
+- Default kinds and the relationship between kind identifiers and types.
+- Integer ranges and real representations.
+- Character units, external encoding and record conventions.
+- Default connection modes that the language leaves to the processor.
+- The representation of sequential unformatted records.
+- Supported extensions and target-specific condition details.
 
-The initial fixed-form static audit found:
+Kind identifiers are interpreted within a profile. They are not universal byte
+counts. A profile explicitly declares its capabilities and extension policy;
+unsupported combinations are rejected rather than approximated.
 
-| Source | List-directed | Explicit format | Unformatted | Total |
-| --- | ---: | ---: | ---: | ---: |
-| TLUSTY | 208 | 24 | 15 | 247 |
-| SYNSPEC | 144 | 39 | 0 | 183 |
-| Total | 352 | 63 | 15 | 430 |
+The first reference profile targets GNU Fortran 15.1.0 on
+`x86_64-w64-mingw32`. A published profile is backed by recorded compiler probes
+and reference tests. Profile data are available at runtime without invoking a
+compiler. The compiler is required only for development and verification.
 
-Counts refer to statement locations, including conditional branches. Their
-presence is not proof of reachability, a valid connection at runtime or correct
-behavior. The audit preserves the destination expressions but has not resolved
-every destination's type and kind.
+### 3.3 Defined and indeterminate results
 
-Required behavior includes:
+The result model preserves what the language guarantees. When an input error
+makes destinations undefined, values observed before the error are diagnostic
+observations, not valid destination results. When file position becomes
+indeterminate, the reader reports that state instead of advertising a recovery
+offset. EOF and EOR have their own destination and positioning rules [1,
+section 12.11].
 
-- External advancing sequential list-directed input.
-- Internal character-file input, including formatted extraction from buffers.
-- The explicit formats used in these sources, including A, I, F, E, X,
-  repetitions, nested groups, record transitions and format reversion.
-- Empty input lists and their record effects.
-- Scalars, mixed lists, arrays and nested implied-DO destination sequences.
-- Destination counts that depend on earlier values in the same statement.
-- Sequential unformatted input in the GNU reference representation.
-- REWIND and BACKSPACE where required, including unformatted records.
-- The required intrinsic destination kinds and fixed character lengths.
-- END and ERR conditions, null values, slash termination, EOF state and
-  the relevant recovery and position effects.
+Processor observations are used to resolve documented processor choices and
+extensions. They do not turn undefined behavior into a portable guarantee.
 
-Namelist, nonadvancing input, direct access and stream access were not found in
-the audited sources and includes. They remain later-phase features unless the
-source audit changes. Complex kinds or character kinds absent from the resolved
-read destinations need not be implemented merely to complete a type hierarchy.
+## 4. Sources, connections and records
 
-All 430 sites must be accounted for. If a site operates on invalid state or a
-nonconforming input path, record the evidence and its applicable condition or
-undefined state. Do not silently drop it from coverage or invent a successful
-result.
+### 4.1 Source construction
 
-## 5. Application boundary
+The source construction determines how input is interpreted:
 
-The library owns input interpretation and state transitions. The caller owns:
+| Constructor | Meaning |
+| --- | --- |
+| `FortranReader(path, profile=..., form="formatted")` | Open an external file owned by the reader. |
+| `FortranReader.from_stream(stream, profile=..., form=...)` | Attach to an existing external stream. |
+| `FortranReader.internal(records, profile=...)` | Use fixed-length character data as an internal file. |
 
-- Parameter names, default parameter values and scientific constraints.
-- GETWRD and other application-specific string processing.
-- Computations and application branches following a read.
-- The loop bounds and destination descriptions supplied to the reader.
-- Producing or supplying data written to an application's scratch files.
+An external stream in memory retains external-file semantics. It is distinct
+from an internal character file.
 
-Reading TLUSTY's binary scratch records is in phase one. Recreating its solver
-to produce those records is not necessary. Tests can use synthetic records
-written by a small Fortran reference program.
+An internally opened file is closed when the reader leaves its context or
+`close()` is called. An attached stream remains open by default; ownership can
+be transferred explicitly. Closing a reader prevents further reads through it.
 
-A public Fortran writer is not part of the current scope. Reference programs
-may write test fixtures. File state supplied after external writes must be
-explicit, and source buffering must not hide newly supplied data.
+A connection stores the file form, access method, applicable decimal, blank,
+padding and rounding modes, and the source's positioning capabilities.
+Statement-level overrides apply to that operation without silently changing
+connection defaults. Initially, access is sequential and reads are advancing;
+the connection model retains these properties so later access modes fit the
+same operation model.
 
-## 6. Public API direction
+### 4.2 External records
 
-### 6.1 Explicit destinations
+Formatted external input is a sequence of records. Record boundaries are
+preserved independently of the parser's current position within a record.
+The record layer retains both the logical character position and any source
+offset needed for supported positioning operations.
 
-Only library-defined destination descriptors are accepted. Tentative names are:
+For example, given:
+
+```text
+1 2
+3 4 5 6
+7 8 9
+```
+
+one advancing list-directed read of three integers returns `(1, 2, 3)`.
+The next read of two integers returns `(7, 8)`: the unused suffix of the second
+record was discarded when the first statement completed.
+
+Blank records, records with no final newline, reads spanning records and an
+empty input list are represented explicitly. Completion of a statement is
+handled by the input executor, including any remaining format-control actions;
+it is not implemented as a blanket call to Python's `readline()`.
+
+### 4.3 Internal records
+
+An internal scalar character object is one record. A sequence of character
+objects represents an internal array file, with equal record lengths and
+Fortran element order. A newline inside a scalar character object does not
+automatically create another internal record.
+
+Every internal data-transfer operation starts at the beginning of the internal
+file. Reusing an internal reader for another read therefore restarts the
+operation; it does not continue an external-style cursor [1, section 12.4].
+
+The constructor validates record lengths and character representation. It does
+not silently pad, truncate or split supplied records to make them fit.
+
+### 4.4 Positioning and source capabilities
+
+`rewind()` and `backspace()` operate on Fortran records and endfile state.
+They do not expose a byte-seek operation as an equivalent record operation.
+
+Forward reads do not require a seekable source. Repositioning requires the
+relevant source capability. The library does not buffer an unbounded history
+merely to make a nonseekable stream appear seekable.
+
+Buffered input belongs to the reader while it is attached. External changes to
+the underlying stream require a new or explicitly resynchronized connection;
+they must not be hidden behind stale buffered records.
+
+## 5. Destination types and values
+
+### 5.1 Type descriptors
+
+Callers declare destinations using immutable library-defined descriptors:
+
+| Descriptor | Meaning |
+| --- | --- |
+| `Integer()` | The profile's default integer kind. |
+| `Integer(kind=k)` | Integer kind `k` in the selected profile. |
+| `Real()` | The profile's default real kind. |
+| `Real(kind=k)` | Real kind `k` in the selected profile. |
+| `DoublePrecision()` | The profile's double-precision real type. |
+| `Logical(kind=k)` | Logical kind `k`; omission selects the default. |
+| `Character(length=n, kind=k)` | A fixed-length character destination; omission of kind selects the default. |
+
+Python type objects are not accepted as destination declarations. Invalid
+descriptor objects, lengths and unsupported kinds are detected before input is
+consumed.
+
+A character destination's length is independent of the input field width.
+A real destination's kind is independent of the exponent letter appearing in
+its input. Declarations, rather than inferred token types, determine conversion.
+
+### 5.2 Returned values
+
+The public value carriers are Python integers, booleans and strings, and Python
+floats where they represent the converted target real value without loss.
+Integer range checks and real rounding occur before selecting the returned
+carrier. A Python float carrying a binary32 value does not change that
+destination into binary64.
+
+A kind is supported only when its range, representation and conversion can be
+preserved by the implementation. Wider kinds require a suitable exact value
+carrier and conversion backend before the profile advertises support.
+
+Character lengths are measured in the profile's Fortran character units.
+A source adapter must preserve those units; Python Unicode length or a text
+stream's newline translation cannot be assumed equivalent. The profile defines
+the mapping between stored characters and returned strings.
+
+### 5.3 Initial and resulting state
+
+Initial values are optional. For a simple read they are supplied in destination
+order:
 
 ```python
-Integer()
-Integer(kind=4)
-Real()
-Real(kind=8)
-DoublePrecision()
-Logical(kind=1)
-Character(length=80)
+reader = FortranReader.internal("1,,3", profile=profile)
+values = reader.read(
+    Integer(), Integer(), Integer(),
+    initial=(0, 20, 0),
+)
+# values == (1, 20, 3)
 ```
 
-Default descriptors resolve through the chosen target profile. An explicit kind
-resolves through that profile's mapping. Character length and input field width
-are independent. Unsupported kinds must be reported rather than approximated.
+Initial values are checked against their destination declarations. The library
+does not provide implicit zero, false or blank initialization.
 
-Python integer, float, boolean or string type objects are not aliases for these
-descriptors. The representation of returned values is a separate decision:
-Python scalar values may carry an appropriately checked and rounded Fortran
-value without becoming destination declarations.
+The result distinguishes three definition states:
 
-### 6.2 One call per statement
+| Definition state | Meaning | Public value |
+| --- | --- | --- |
+| Defined | A usable value was assigned or retained. | The converted or retained value. |
+| Unspecified initial state | No assignment occurred and the caller supplied no prior state. | `UNCHANGED`. |
+| Undefined | The initial state was explicitly undefined or the I/O rules made it undefined. | `UNDEFINED`. |
 
-A proposed convenience surface is:
+Assignment is tracked separately from definition state. A retained known value
+and a newly assigned equal value are distinguishable. A null or slash does not
+make an initially undefined destination defined.
+
+## 6. Read operations and public results
+
+### 6.1 Simple reads
+
+Each call represents one complete read statement:
 
 ```python
 with FortranReader("input.dat", profile=profile) as reader:
-    teff, grav = reader.read(Real(kind=8), Real(kind=8))
-    lte, ltgrey = reader.read(Logical(kind=1), Logical(kind=1))
-    text, = reader.read(Character(length=80), format="(A)")
+    identifier, scale = reader.read(Integer(), Real(kind=8))
+    enabled, = reader.read(Logical())
+    title, = reader.read(Character(length=80), format="(A)")
 ```
 
-The default operation is list-directed. A supplied format selects formatted
-execution. Each call preserves the complete statement boundary and its record
-effects. An empty destination list is valid where the equivalent Fortran read
-is valid.
+The `format` argument selects interpretation:
 
-The exact constructors and status interface remain open. A tuple-returning
-convenience method and a detailed result method should use the same engine.
-Neither interface may expose invalid partial results as successful values.
+| Value | Interpretation |
+| --- | --- |
+| `"*"`, the default | List-directed input. |
+| A format string such as `"(I4,F12.5)"` | Explicitly formatted input. |
+| `None` | Unformatted input on a suitable external connection. |
 
-### 6.3 Dependent destination lists
+The optional `initial` sequence supplies prior destination values. The
+`decimal`, `blank`, `pad` and `rounding` keywords override applicable modes for
+the statement; omission inherits the connection's mode. The input engine
+applies each mode according to the chosen input style. Invalid controls and
+unsupported modes are detected before transfer.
 
-SYNSPEC contains:
+`reader.read()` has an empty input list. It still executes the corresponding
+statement and its record effects. It is not a Python no-op.
+
+`read_array(type, count=n, ...)` is a convenience operation for one read of a
+homogeneous scalar sequence. It returns a flat tuple in transfer order. Shape
+interpretation remains explicit: a caller reading a multidimensional Fortran
+array uses Fortran element order, rather than an implicit row-major reshape.
+NumPy adapters can be added without becoming a core dependency.
+
+### 6.2 Detailed results and exceptions
+
+`read_result()` accepts the same simple-read arguments and returns a
+`ReadResult`. `read()` uses the same engine and returns its values on success;
+on an I/O condition it raises an exception carrying that result.
+
+| Result field | Meaning |
+| --- | --- |
+| `condition` | `OK`, `EOF`, `EOR` or `ERROR`. |
+| `values` | Ordered values with `UNCHANGED` or `UNDEFINED` where applicable. |
+| `destinations` | Per-scalar definition and assignment states, identified by destination path. |
+| `position` | Resulting logical position and whether it is known or indeterminate. |
+| `diagnostic` | Condition details and bounded source context, when present. |
+
+The simple value tuple follows destination order. A repeated group contributes
+a tuple of its iterations, preserving the shape of the read plan; destination
+paths identify the individual scalar transfers within that structure.
+
+A group whose extent was not established before I/O terminated is represented
+by its applicable state marker. Its dependency is not evaluated after the
+condition, and the result does not invent individual scalar destinations for
+an unknown extent. Assignment history after a condition is diagnostic; the
+definition state determines whether a destination value is usable.
+
+`EndOfFileError`, `EndOfRecordError` and `InputError` derive from
+`FortranReadError`, whose `result` attribute contains the detailed outcome.
+A caller reproducing condition-based control flow uses `read_result()` and
+examines `condition`.
+
+The detailed interface returns Fortran I/O conditions without raising them.
+Incorrect Python API use and unsupported features still raise library errors.
+Numeric IOSTAT codes and exact runtime message text are not portable result
+fields; target-specific details belong to the selected profile's diagnostics.
+
+### 6.3 Dependent input lists
+
+The destination sequence can depend on a value read earlier in the same
+statement:
 
 ```fortran
-read(55,*,err=8,end=8) nmlist,(iunitm(ilist),ilist=1,nmlist)
+READ(unit,*) N, (X(I), I=1,N)
 ```
 
-A static destination sequence fully expanded before the operation starts is
-insufficient. The input-list execution mechanism must be able to resolve a
-subsequent count using the value already assigned earlier in that statement.
-Formatted examples in the source have this dependency too.
+The equivalent operation must retain one statement boundary. The library
+represents it as a read plan:
 
-Investigate a small declarative read plan or a controlled callback/generator
-interface. Callers provide the dependence in Python; the library does not
-interpret Fortran expressions. Do not split the operation into two advancing
-reads. Define behavior when the count is null, initially unspecified, invalid
-or made undefined by a failed operation before freezing this API.
+```python
+plan = ReadPlan(
+    Field("count", Integer()),
+    Repeat(
+        "samples",
+        Real(kind=8),
+        count=lambda values: max(0, values["count"]),
+    ),
+)
+result = reader.execute(plan)
+```
 
-### 6.4 Arrays
+`execute(plan, format="*")` returns a `ReadResult`. Its successful `values` are
+`(count, samples)`, with `samples` a tuple. The nonnegative count in this
+example models the zero-trip case when the upper bound is less than one.
 
-Array requests must resolve to an ordered sequence of scalar destinations.
-Preserve Fortran element order and the explicitly requested implied-DO order.
-A multidimensional Python shape must not silently impose row-major ordering.
+A plan consists of fields and repeated types or groups. Nested repeats express
+nested input lists and mixed-type groups. Counts are fixed integers or Python
+functions evaluated against defined earlier field values. Each repeat expands
+in transfer order. No Fortran expression evaluation is required.
 
-NumPy integration is optional and undecided. The core must not require NumPy
-solely to describe a destination or return a small scalar result.
+Named fields can supply initial values. A count retained by a null input can
+therefore remain usable. A dependency cannot read an unspecified or undefined
+value. Such an access raises `ReadPlanError`; it does not invent a count
+or convert that error into a Fortran EOF or ERR condition.
 
-## 7. Architecture
+The static structure and supported types are checked before the operation.
+A dependency failure after transfer begins leaves an aborted operation, with
+progress available for diagnosis. The reader requires explicit recovery before
+another operation; it does not roll back consumed input.
 
-Start with a small number of cooperating components:
+## 7. Input interpretation
 
-| Responsibility | Required state or behavior |
+### 7.1 List-directed input
+
+The parser consumes input with knowledge of the next destination. Its state
+includes separators, repeat counts, character delimiters and statement
+termination. A reusable scanner supplies lexical primitives without assigning
+a universal Python type to every token.
+
+Supported syntax includes applicable whitespace and comma separators,
+repetitions such as `5*1.0`, repeated nulls such as `3*`, adjacent separators,
+slash termination, numeric exponents, logical forms and character values.
+Character parsing handles quoted values, permitted unquoted values, doubled
+delimiters, embedded separators and continuation across records.
+
+A repetition is retained only within its statement. Nulls preserve destination
+state. Slash terminates assignment to the remaining list while the statement
+still performs its required record completion. Decimal and separator modes
+come from the connection and statement controls.
+
+The parser does not apply conventions from other text formats, such as
+treating arbitrary comment prefixes or escape sequences as valid input.
+Extensions are accepted only through the profile's declared policy.
+
+### 7.2 Explicitly formatted input
+
+A format parser produces a reusable representation of data and control edit
+descriptors. The formatted executor combines that representation with the
+destination sequence and record state.
+
+The executor owns repetition, nested groups, field widths, positioning, record
+transitions and format reversion. Reversion resumes the appropriate format
+group when destinations remain; it cannot be replaced by repeatedly parsing
+the first record.
+
+Data editing delegates numeric and character conversion to the same target
+conversion layer used by other input engines. Control editing updates the
+operation's modes and cursor. Trailing controls that remain effective after the
+last destination are executed before statement completion.
+
+For a six-character destination and input beginning `ABCDEFGHIJKLM`:
+
+| Operation | Result |
 | --- | --- |
-| Source and connection | External or internal source, access/form modes, capabilities, encoding and ownership. |
-| Record position | Record boundaries, cursor, EOF/endfile state and supported repositioning. |
-| Destination description | Type, kind, length, initial state and ordered or dependent input list. |
-| Read execution | Per-statement format state, repetition, destination progress and completion. |
-| Interpretation and conversion | Destination-aware list parsing or format execution, followed by target conversion. |
-| Result reporting | Values, definition state, normalized condition, position knowledge and diagnostics. |
-| Target profile | Processor-dependent mappings, supported extensions and reference configuration. |
+| List-directed character input | `"ABCDEF"` |
+| `(A)` | `"ABCDEF"` |
+| `(A13)` | `"HIJKLM"` |
+| `(A3)` | `"ABC   "` |
 
-These are responsibilities, not a requirement for seven frameworks or classes.
-Introduce modules as implementation needs become concrete.
+The result illustrates why destination length, field width and record
+consumption are separate properties. A field wider than its destination is
+still consumed at its full width [1, sections 13.7.4 and 13.10.3].
 
-A source/record layer must be shared by the text input executors. Unformatted
-input uses its own record decoding path while preserving the same statement and
-result model where applicable.
+The format-parser boundary permits use of an existing parsing component, but
+record state, destination conversion and result semantics remain owned by the
+library.
 
-List-directed parsing must be destination-aware. Repetition state, complex
-syntax, character delimiters, nulls and mode-dependent separators rule out a
-design in which every token is first interpreted without knowing its
-destination. A low-level scanner may still supply lexical primitives.
+### 7.3 Sequential unformatted input
 
-Do not flatten the file into one global token stream. Statement completion
-must perform the appropriate record transition and discard any unused suffix
-where required.
+The unformatted engine decodes logical records using the processor profile's
+record framing, byte order and primitive type representations. It operates on
+typed fields and arrays supplied by the caller.
 
-## 8. Source and position model
+Reading fewer values than a record contains consumes the record as required
+by the operation; unread payload does not become input to the next statement.
+A request exceeding a record's available data follows the applicable input
+error rules.
 
-Use distinct construction paths for external text streams, external binary
-streams and internal character files. An in-memory external stream is not
-automatically an internal Fortran file.
+The engine distinguishes logical records from physical subrecords. A logical
+record split across several subrecords is still one record for read completion
+and BACKSPACE. GNU's framing is documented separately from the language's
+abstract record model [2].
 
-For internal files, model a scalar character object as one fixed-length record,
-or an array of character objects as fixed-length records with a common element
-length. Do not silently split a scalar string into records at newline
-characters. Each internal data-transfer statement starts at the beginning of
-the internal file; it is not an ordinary persistent external-file cursor.
-Confirm these details against reference [1], section 12.4, and the oracle cases.
+Binary decoding does not infer destination types from the payload and does not
+require emulation of general Fortran storage association or memory layout.
 
-Sequential forward input should work with nonseekable sources. REWIND and
-BACKSPACE require a capability check; do not require every source to seek or
-buffer an unbounded history. Backspacing across EOF/endfile needs separate
-tests from backspacing an ordinary record.
+## 8. Conversion
 
-Track record/column diagnostics separately from physical byte positions.
-External encoding and newline translation must not change Fortran character
-widths accidentally. Decide text decoding and default-character representation
-through target probes before claiming compatibility for that repertoire.
+Conversion is performed for the declared target type before exposing a Python
+value. The conversion layer is independent of record management.
 
-A file position may be known, indeterminate or unavailable as a physical byte
-offset. Diagnostic coordinates must not be advertised as a portable recovery
-position after an error. Define which explicit repositioning operations can
-restore usable state.
+Integer conversion parses the accepted input form and checks the profile's
+representable range. Real conversion interprets the significand and exponent
+without first rounding to an unrelated intermediate real type. For binary
+formats, an exact decimal representation is rounded to the destination format
+using its active input rounding mode.
 
-## 9. Values and destination state
+This order avoids relying on a Python float conversion followed by narrowing
+as the definition of target rounding. The conversion backend supplies target
+classification and representation information for verification.
 
-A successful read can leave destinations unchanged. Provide an unambiguous
-UNCHANGED marker when initial values were not supplied, and investigate a
-separate interface accepting initial values.
+Overflow, underflow, signed zero and special real values follow the supported
+language rules and declared processor behavior. A Python exception from a
+conversion primitive is translated into the applicable I/O condition; it is
+not itself the public condition model.
 
-Keep these concepts distinct:
+Logical conversion follows accepted Fortran input forms rather than Python
+truth testing. Character conversion preserves spaces and applies the selected
+input operation's padding and truncation rules. It does not normalize strings
+or strip their delimiters' contents.
 
-- Assignment occurred and produced a defined value.
-- No assignment occurred; known initial value and state are retained.
-- No assignment occurred; the caller did not specify the initial value/state.
-- The applicable Fortran semantics make the destination undefined.
+## 9. Execution architecture
 
-Lack of a supplied initial value is not automatically evidence of Fortran
-undefinition. A single UNCHANGED or None value must not erase these distinctions
-in the detailed result.
+The facade normalizes a read request into an input-list plan, selects an input
+engine and returns the engine's result. Source state and conversion are shared
+services, so different input styles cannot acquire inconsistent file or type
+semantics.
 
-Python input values supplied as initial state must be validated against their
-destination descriptors. No implicit zero, false or blank initialization is
-allowed.
+```mermaid
+flowchart LR
+    S["Input source"] --> R["Records and position"]
+    R --> E["Read executor"]
+    D["Destination plan"] --> E
+    P["Processor profile"] --> E
+    E --> C["Target conversion"]
+    P --> C
+    C --> O["Read result"]
+    E --> O
+```
 
-Partial parser progress can be recorded for diagnostics, but only values
-guaranteed usable by the relevant semantics belong in the ordinary result.
-State changes and record consumption must not be rolled back merely because
-the Python implementation raises an exception.
+| Component | Responsibility |
+| --- | --- |
+| Reader facade | Public construction, lifecycle, request normalization and convenience exceptions. |
+| Source and record layer | Record access, character units, source capabilities and physical offsets. |
+| Position state | Logical cursor, endfile state, repositioning and position validity. |
+| Destination plan | Declarations, initial state, ordered expansion and dependencies. |
+| Input engines | List-directed parsing, format execution or unformatted record decoding. |
+| Conversion layer | Kind-specific conversion, range, rounding and character rules. |
+| Result model | Values, definition state, conditions and diagnostics. |
+| Processor profile | Declared processor-dependent behavior and capabilities. |
 
-## 10. Numeric and character conversion
+These components define ownership boundaries; they do not require a separate
+public class or extensibility framework for every responsibility.
 
-List-directed syntax must cover the applicable separators, repetitions, nulls,
-slash termination, E and D exponents, logical values, quoted and permitted
-unquoted character values, doubled delimiters and character data continued
-across records. Establish decimal, blank, padding and rounding defaults from
-the selected connection semantics and profile. Compiler-specific spellings,
-including accepted special real values, need separately identified tests.
+An operation proceeds through five stages:
 
-Integer conversion must enforce the target destination range. Real conversion
-must honor the target representation and applicable input rounding mode.
-Do not treat converting through Python float and then narrowing as a fidelity
-guarantee. Establish a tested conversion strategy before implementing it.
+1. Validate the static request, resolve descriptors and parse any format.
+2. Establish the statement's starting state, including internal-file restart.
+3. Expand destinations in order, obtain input and perform target conversion.
+4. Execute the required statement-completion actions or condition handling.
+5. Publish destination state, resulting position and the I/O condition.
 
-Retain signed zero where required; characterize underflow, overflow and special
-values. Unsupported extended real formats must fail explicitly. Separate
-standard requirements from GNU-specific accepted spellings and diagnostics.
+All public read interfaces use this path. A detailed result and an exception
+are two presentations of the same completed operation, not separate parsers.
 
-For character input, apply the rules of the input operation, not generic string
-assignment. In particular, A editing can select the rightmost characters of a
-field wider than the destination, while list-directed character input retains
-the leftmost characters when truncation applies. See reference [1], sections
-13.7.4 and 13.10.3.
+## 10. Failure, recovery and diagnostics
 
-Validate field consumption, padding, short records and destination length
-independently. Do not strip strings or normalize embedded separators.
+Static Python API errors are reported before consuming input. A supported
+Fortran operation that encounters an input or connection error produces an I/O
+result. An unsupported operation is identified as a library capability error
+rather than simulated with different semantics.
 
-## 11. Sequential unformatted input
+An invalid descriptor argument raises `TypeError` or `ValueError`.
+`UnsupportedFeatureError` identifies an unavailable operation, kind, mode or
+source capability. `ReaderStateError` identifies an operation forbidden by the
+reader lifecycle. `ReadPlanError` identifies an invalid plan or a dependency
+that cannot be evaluated; its `progress` attribute holds diagnostic transfer
+information when execution had already begun.
 
-Characterize the GNU reference format with generated files: record markers,
-endianness, chained subrecords, primitive representations and record-length
-failures. Reference [3] describes GNU's layout; observations must still be tied
-to the selected toolchain and runtime settings.
+Once transfer has started, input consumption and destination progress are not
+transactional. On an I/O condition, the executor applies the definition and
+position rules for that condition before producing the result. It does not
+expose earlier observed assignments as defined values when those rules
+invalidate them.
 
-TLUSTY reads both complete matrices and a single element from larger records.
-A successful short read must position the source as the equivalent Fortran
-statement does. BACKSPACE must operate on logical records, including a logical
-record split into subrecords.
+A reader's lifecycle distinguishes ready, executing, recovery-required and
+closed states. A ready reader may also be positioned at or after endfile;
+endfile position is not equivalent to closing the reader. A legal explicit
+positioning operation can restore a usable position. Recovery is unavailable
+when the source lacks the required capability.
 
-This is typed decoding of a selected binary I/O representation, not general
-Fortran memory-layout emulation. Do not infer a binary file's type layout from
-its contents without destination descriptions.
+EOF is not converted into a permanent synthetic response for all subsequent
+reads. Each request is evaluated from the resulting endfile and connection
+state, subject to the selected language and processor rules.
 
-## 12. Conditions and diagnostics
+Diagnostics contain the source identity, logical record and character position
+when known, expected destination, a bounded input excerpt and a reason category.
+The library does not read additional records merely to construct a message.
+A diagnostic coordinate records where a problem was detected; it is not a
+promise that execution may resume from that coordinate.
 
-Normalize success, end-of-file, end-of-record and I/O errors. Distinguish syntax,
-conversion and range details when justified by the selected semantics and
-target behavior.
+## 11. Validation
 
-Invalid Python API use, an unsupported feature and invalid reader state are
-separate library errors. They must not masquerade as a Fortran END or ERR
-condition.
+The verification suite combines language-based expectations with small Fortran
+reference programs. Reference observations are classified as standard behavior,
+processor choice or extension before they become expectations.
 
-The supplied sources use END and ERR specifiers; the audit found no IOSTAT or
-EOR specifiers. Preserve distinct normalized EOF and error conditions even
-where an application branches to the same label for both.
+Every fixture specifies input bytes or internal records, destination
+declarations, initial state, connection modes and the complete sequence of
+operations. A compiler observation also records compiler version, target,
+flags and relevant runtime settings.
 
-Do not promise universal numeric IOSTAT values or exact compiler message text.
-Any raw target-specific status codes exposed later need explicit profile and
-test coverage.
+Verification compares values and destination state together with conditions
+and subsequent position. Real-value checks use exact representations where
+available. Character checks preserve spaces and lengths. Sequences include
+the next read or positioning operation, rather than stopping after a matching
+first result.
 
-Diagnostics should identify the source, routine or statement ID where provided,
-record, column, expected destination, relevant input span and failure reason.
-Offer bounded source excerpts; consuming the rest of a stream merely to build
-an error message is unacceptable.
+Coverage includes:
 
-## 13. Existing libraries
+- Record crossing, blank records, unused suffixes and empty input lists.
+- Nulls, repetitions, slash termination and initial-state retention.
+- Character fields, delimiters, continuation, padding and truncation.
+- Numeric boundaries, rounding and every advertised kind.
+- Formats, nested repetition, trailing controls and reversion.
+- Internal-file restarts and exhaustion.
+- Dependent counts and nested destination groups.
+- Complete and partial binary records, subrecords and BACKSPACE.
+- EOF, EOR, errors, destination validity and recovery.
 
-Evaluate existing components before selecting a dependency:
+Behavioral coverage applies to advertised capabilities. Deferred operations
+have explicit unsupported-operation checks until their implementation is added.
 
-- fortranformat provides explicit-format record reading and compiler-generated
-  tests, but documents an Intel compiler compatibility target [4].
-- f90nml reads and writes namelist data and documents ambiguities when type and
-  bounds information are absent [5].
+Feature tests establish the generic contract. Source-derived regression cases
+provide additional examples; a finite collection of application files cannot
+by itself establish a grammar or a compatibility guarantee.
 
-Neither has been adopted. Evaluation must test destination kinds, character
-lengths, record transitions, format reversion, positioning and conditions
-against this project's contract. A component may be useful for format parsing
-without owning the library's read state or conversion policy.
+A feature is supported only when its semantics, profile requirements, tests and
+limitations are documented together. A release profile must pass its reference
+suite. Python-only tests and normal package use remain independent of a Fortran
+installation.
 
-## 14. Validation and acceptance
+## 12. Implementation sequence
 
-Use small Fortran reference programs as executable observations, with the
-language reference determining whether an observation is a requirement, a
-processor choice, an extension or behavior outside the contract. A compiler
-observation alone does not redefine the standard.
+Implementation follows the dependencies in the execution model:
 
-Each oracle fixture should record input bytes or internal records, destination
-declarations, initial states, connection/read operations, compiler identity,
-flags, runtime settings, expected condition and the valid observable results.
-Record floating-point bit representations or an equivalent exact encoding
-where feasible, not merely formatted decimal output.
+1. **Foundation:** destination descriptors, result states, the first processor
+   profile, record sources and reference-test infrastructure.
+2. **Sequential text input:** target conversion, list-directed execution,
+   initial values, empty lists and dependent destination plans.
+3. **Formatted and internal input:** format parsing and execution, internal
+   records, character fields, reversion and sequential positioning.
+4. **Sequential binary input:** processor record framing, primitive decoding,
+   partial-record behavior and binary positioning.
+5. **Integration:** cross-engine sequence tests, profile verification,
+   capability documentation and installation checks.
 
-Test read sequences and subsequent positioning, including:
+These are stages of the initial scope, not separate definitions of the finished
+library. Later access modes and input styles extend the same destination,
+record, conversion and result model.
 
-- Reads spanning records and unused record suffixes.
-- Empty lists, blank records, repetitions, nulls and slash termination.
-- Character padding, truncation, delimiters and continued character data.
-- Numeric boundaries and conversion modes for every required kind.
-- Explicit formats, nested repetition, reversion and record transitions.
-- Internal-file statement restarts and internal EOF.
-- Defined failure state, EOF/endfile transitions and recovery operations.
-- Binary complete and partial record reads, subrecords and backspacing.
-- Input-list counts resolved earlier in the same operation.
-
-Maintain a coverage mapping for every inventory statement ID, containing its
-resolved destinations, source state requirements, equivalent Python operation,
-fixture references and support status. Group equivalent statement patterns in
-tests, but do not omit sites with distinct kinds, formats or dependencies.
-
-Phase one is complete only when all 430 sites are accounted for, required
-semantics are implemented, the source coverage mapping has no unexplained
-gaps, reference tests pass on the recorded toolchain, and installation works
-without a Fortran compiler.
-
-A list-directed-only milestone is intermediate work, not phase-one completion.
-
-## 15. Delivery sequence
-
-1. Design, source baseline and package scaffold. This repository starts here.
-2. Resolve destination declarations and target properties; implement the oracle
-   harness and coverage mapping.
-3. Implement shared record/read state, explicit types, conversion and
-   list-directed operations, including dependent input lists.
-4. Implement the required explicit formats, internal files and positioning.
-5. Implement sequential binary input and complete source-site validation.
-
-Each stage remains reviewable. Do not create application-specific parsing or
-premature performance infrastructure to complete a reader milestone.
-
-## 16. Open decisions
-
-- The language-standard baseline and precise GNU extension policy.
-- The profile construction and persistence interface.
-- Tuple results, detailed status results, exceptions and initial-value syntax.
-- The dependent-destination API.
-- Returned scalar representations and optional NumPy integration.
-- The real conversion backend and supported character repertoire.
-- The format-parser implementation or dependency choice.
-- Public distribution name availability and a project license.
-
-## 17. References
+## References
 
 1. [J3/23-007r1, Fortran 2023 working draft](https://j3-fortran.org/doc/year/23/23-007r1.pdf),
-   especially sections 12 and 13.
-2. [GNU Fortran 15.1 dialect options](https://gcc.gnu.org/onlinedocs/gcc-15.1.0/gfortran/Fortran-Dialect-Options.html),
-   [kind parameters](https://gcc.gnu.org/onlinedocs/gfortran/KIND-Type-Parameters.html)
-   and [code-generation options](https://gcc.gnu.org/onlinedocs/gfortran/Code-Gen-Options.html).
-3. [GNU sequential unformatted file layout](https://gcc.gnu.org/onlinedocs/gfortran/File-format-of-unformatted-sequential-files.html).
-4. [fortranformat project](https://github.com/brendanarnold/py-fortranformat).
-5. [f90nml type and indexing notes](https://f90nml.readthedocs.io/en/latest/notes.html).
+   clauses 12 and 13.
+2. [GNU Fortran sequential unformatted file representation](https://gcc.gnu.org/onlinedocs/gfortran/File-format-of-unformatted-sequential-files.html).
+3. [GNU Fortran kind parameters](https://gcc.gnu.org/onlinedocs/gfortran/KIND-Type-Parameters.html).
 
-The GNU links without a versioned path are living documentation. Use recorded
-15.1.0 probes to establish the actual reference behavior.
-
-The exact local scientific sources, hashes, inventory method and limitations
-are recorded in [the phase-one source audit](phase1-source-audit.md).
+The GNU references describe compiler characteristics; versioned profile tests
+establish which of those characteristics apply to a supported runtime.

@@ -1,48 +1,45 @@
 # Development workflow
 
-Read [the design](docs/design.md) and [the source audit](docs/phase1-source-audit.md)
-before implementing reader behavior.
+[The design specification](docs/design.md) defines the library's behavior,
+interfaces and component responsibilities.
 
-## Local work
+## Local development
 
-Create the virtual environment and install the development extra using the
-commands in the README. Build distributions with `python -m build` from that
-environment.
+Create a virtual environment and install the development extra using the README
+instructions. Build distributions with `python -m build` from that environment.
+Implementation tests belong under `tests/` and run with `python -m pytest`.
+The current scaffold has no executable reader test suite.
 
-Implementation tests will live under `tests/`. Once tests exist, run them with
-`python -m pytest`. An empty test directory is not evidence of compatibility.
+## Semantic changes
 
-## Changes to semantics
+A change to input behavior needs a stated language rule or a documented
+processor choice, together with appropriate verification. Compiler observations
+must record compiler identity, target, flags and relevant runtime settings.
 
-Tie each behavior to a language reference and, where applicable, a small Fortran
-reference program. Preserve the source statement identifiers in the phase-one
-inventory when linking tests to the source coverage matrix.
+Tests cover complete operation sequences: values, destination state,
+conditions and subsequent position. Real-value checks use the target
+representation where possible; character checks preserve lengths and spaces.
 
-Test complete read sequences. Check the next read as well as the values from
-the current operation. For real input, compare the target representation rather
-than only rounded decimal output.
+Update the design when an interface or behavior changes. Keep implementation
+status in the README and release documentation, rather than mixing progress
+notes into the design.
 
-Record compiler version, target triple, flags and relevant runtime settings
-alongside compiler observations. Distinguish standard guarantees from target
-extensions and from undefined or indeterminate states.
+## Implementation planning
 
-A confirmed user decision takes precedence over a proposal in the design.
-Revise the design when a discussion changes scope or an API choice is settled.
+The [source inventory](docs/phase1-source-audit.md) provides representative cases
+and a coverage checklist for prioritizing implementation. Its statement IDs can
+link regression fixtures to their origin. Language rules define the general
+behavior beyond those examples.
 
-## Project boundaries
+Source auditing is a development activity. The runtime library receives
+operation descriptions from Python and does not parse Fortran source.
 
-Keep TLUSTY and SYNSPEC parameter handling, defaults and scientific calculations
-in their calling applications. Source auditing is a development activity; the
-library does not parse or execute Fortran source.
+## Fixtures
 
-Keep unsupported operations explicit. Do not silently approximate a kind,
-format, character operation or file access mode.
+Prefer small synthetic fixtures that isolate a semantic rule. Record provenance
+for imported source excerpts and data. Keep generated compiler products in
+`build/` or temporary directories.
 
-## Fixtures and source material
-
-The original scientific sources and data files remain outside this repository.
-The audit records their paths, hashes and read statements. Use small synthetic
-fixtures for public tests where possible. Record provenance and redistribution
-permission before copying application data or larger source extracts into tests.
-
-Keep generated compiler products in `build/` or temporary directories.
+Unsupported kinds, formats and source capabilities must remain explicit.
+A fallback that changes values or positioning is not a compatible
+implementation of the requested operation.
