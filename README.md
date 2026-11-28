@@ -1,5 +1,6 @@
 # fortranread
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Built with ChatGPT-6.1](built-with-gpt-6.1.svg)](https://chatgpt.com/)
 
 A Python library for reproducing Fortran input operations.
