@@ -4,7 +4,8 @@ M1 establishes the measured reference configuration. M2 adds the shared runtime
 contracts. M3 adds sequential formatted record sources, ownership, positioning
 and recovery. M4 adds target conversion and explicit processor policy.
 M5 adds complete sequential advancing list-directed input and the public
-`FortranReader` facade. Explicit formats and binary input remain deferred.
+`FortranReader` facade. M6 adds explicit formats, nested reversion and complete
+internal-file execution. Binary input remains deferred to M7.
 
 ## Reference configuration
 
@@ -57,7 +58,7 @@ exact mathematical rounding and the measured processor's conversion policy.
 
 `ProcessorProfile.available_kinds()` reports measurements and
 `declaration_kinds()` reports these M2 contracts.
-`supported_operations` advertises `"list-directed"` for the verified build and
+`supported_operations` advertises `"list-directed"` and `"explicit-formatted"` for the verified build and
 measured model. The frozen JSON's `implementation`
 section records M1's capture state and remains unchanged; runtime contract
 capabilities are resolved by the package rather than rewritten into historical
@@ -175,7 +176,8 @@ compare semantic results and fixture bytes rather than those incidental paths.
 | Formatted records, adapters and positioning | Implemented and verified in M3. |
 | Target conversion | Implemented and verified in M4; exact backend and explicit processor deviations. |
 | Public reader and list-directed engine | Implemented and verified in M5. |
-| Explicit formats and unformatted engine | M6-M7. |
+| Explicit formats and internal-file execution | Implemented and verified in M6. |
+| Sequential unformatted engine | M7. |
 | Complete compatibility claim | Requires M8 integration and release gates. |
 
 The initial probes do not establish the full list-directed grammar, every edit
@@ -229,7 +231,7 @@ The [source API](sources.md) and [example](../examples/record_sources.py)
 describe the delivered boundary. `supported_operations` continues to list
 complete typed-read engines; M5 now advertises list-directed input. Source
 capabilities are exposed separately. M4 supplies numeric/logical/character conversion;
-format traversal and binary records remain for M6-M7.
+M6 supplies format traversal, and binary records remain for M7.
 
 ## M4 conversion support
 
@@ -255,8 +257,8 @@ semantics, not a claim of conforming IEEE I/O for those cases.
 The [conversion evidence](../tests/fixtures/reference/conversion.json) covers
 1,287 cases, with 1,278 scalar cases replayed against Python. Equivalent
 spellings and nearby values constrain the subnormal exception. Three scanner
-observations now execute through M5; six record-padding observations remain
-for M6, where the appropriate source context is available.
+observations now execute through M5; M6 executes the six record-padding
+observations with their source context.
 
 At M4 completion, full named-compiler validation passed 1,577 tests. The compiler-independent
 suite passes 1,571 tests and skips six live tests. Distributions and examples
@@ -287,3 +289,26 @@ M5's compiler-independent suite passes 2,324 tests with seven live checks
 skipped; the full named-compiler suite passes 2,331 tests. Original M1, M3
 and M4 evidence remains unchanged. Wheel/source builds and clean-install
 examples/documentation require no compiler or development dependencies.
+
+## M6 explicit-format and internal-file support
+
+The [format engine](formats.md) supports A/Aw, I/Iw.m, F/E, X, finite repeated
+and nested groups, slash, reversion and blank/decimal/round controls. Immutable
+`Format` instances are reusable across readers. Syntax and unsupported
+features are rejected before input consumption. A type/edit mismatch is an
+I/O error; raw A editing into noncharacter storage is outside the typed scope.
+
+Scalar and array internal files retain their distinct transition behavior.
+The profile records short-field and zero-length padding, early external
+numeric comma termination, PAD=NO conditions and X positioning. Logical
+virtual columns have no fabricated physical offset; the source layer still
+returns only actual records. Ordinary internal statements restart after
+success, EOF or error; Python aborts require explicit recovery.
+
+The [684-case evidence](../tests/fixtures/reference/formatted.json) checks
+complete statements and following A6 reads. The executor also replays all
+535 M4 formatted observations, including the six deferred padding cases.
+M6 completion validation passes 4,344 compiler-independent tests with eight
+live checks skipped, and 4,352 tests with the named compiler. Original
+M1/M3/M4/M5 evidence remains unchanged. Builds and clean-install examples
+require no runtime dependencies or compiler. Binary execution remains for M7.

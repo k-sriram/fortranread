@@ -46,7 +46,7 @@ objects are rejected. Omitted profiles select the packaged reference.
 With no width, numeric fields use the supplied field's length and A uses the
 destination length. A complete formatted field must have exactly that width;
 its construction and any virtual record padding belong to the executor.
-M6 will apply PAD according to the source and connection. The converter
+The [formatted executor](formats.md) applies PAD according to the source and connection. The converter
 cannot decide record exhaustion from a string fragment.
 
 Character LIST inputs are already decoded content. Literal quotes in that
@@ -171,7 +171,7 @@ implemented text conversion. `conversion_kinds(family)` reports this support,
 separately from measured availability and declaration carriers. An unverified
 processor build does not acquire these text policies by copying the kind
 catalogue. `supported_operations` continues to describe complete typed read
-engines and advertises list-directed input as of M5.
+engines and advertises list-directed and explicit-format input as of M6.
 
 ## Character conversion and engine boundaries
 
@@ -185,7 +185,7 @@ The reference artifact also preserves observations belonging to input
 engines: quoted FF-byte scanning and short internal-record PAD handling.
 Those cases are classified as `list-lexing` and `record-padding`, rather
 than scalar conversion. M5 replays the three list-lexing cases through its
-scanner; M6 will address the six record-padding observations. They do not change conversion of
+scanner; M6 executes the six record-padding observations. They do not change conversion of
 already decoded content or complete fields.
 
 ## Evidence and reproduction
@@ -208,5 +208,6 @@ python -m pytest tests --run-reference --fortran-compiler gfortran
 The capture writes a candidate without replacing reviewed evidence. Ordinary
 tests replay the frozen scalar cases with no compiler. The
 [runnable example](../examples/target_conversion.py) demonstrates the public
-functions. [Typed list-directed execution](reader.md) is implemented in M5; binary framing and
+functions. [Typed list-directed execution](reader.md) and
+[explicit formats](formats.md) are implemented; binary framing and
 primitive record decoding follow in M7.

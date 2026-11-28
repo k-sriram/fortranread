@@ -1,9 +1,11 @@
-# List-directed reader
+# Formatted reader
 
-`FortranReader` executes sequential advancing list-directed READ statements.
+`FortranReader` executes sequential advancing list-directed and explicitly
+formatted READ statements.
 It uses the shared destination types, read plans, source positioning,
 conversion and result model. Normal use needs only Python 3.11 and its standard
-library. Explicit formats and unformatted input remain unsupported.
+library. [Explicit formats](formats.md) also accept reusable `Format` objects.
+Unformatted input remains unsupported.
 
 ## Connections
 
@@ -73,9 +75,10 @@ requested rounding modes; see [conversion](conversion.md).
 Connection encoding is `UNKNOWN` or `DEFAULT`; UTF-8 character decoding is
 not implemented. It is separate from a text stream's declared byte mapping.
 
-Only `format="*"` is implemented. A format string, `format=None`, an unsupported
-kind, or an unsupported profile raises `UnsupportedFeatureError` before input
-consumption. Static declarations and initial capacities are checked throughout
+`format="*"` selects list-directed input. A supported format string or `Format`
+selects explicit formatting. `format=None`, an unsupported edit family, kind
+or profile raises `UnsupportedFeatureError` before input consumption. Invalid
+format syntax raises `ValueError` before consumption. Static declarations and initial capacities are checked throughout
 a plan, including zero-trip and unentered groups. A dynamic count is evaluated
 only when expansion reaches it.
 
@@ -179,7 +182,8 @@ The [346-case catalogue](../tests/reference/list_cases.py) and
 the first statement and a following READ, using scalar/array internal files
 and external files. Ordinary tests replay these through binary and decoded
 text streams without a compiler. The three M4 `list-lexing` observations are
-now executed by this scanner; record-padding observations remain for M6.
+now executed by this scanner; the six record-padding observations are executed
+by the [explicit-format engine](formats.md).
 
 ```powershell
 python tools/probe_list_directed.py --compiler gfortran --output-dir build/list-reference

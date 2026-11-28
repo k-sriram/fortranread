@@ -38,8 +38,9 @@ units, including embedded NUL, CR and LF. Character length may be zero.
 
 `available_kinds(family)` exposes measurements.
 `declaration_kinds(family)` exposes current exact value contracts.
-`supported_operations` advertises `"list-directed"` for the verified build and
-measured model; [reader execution](reader.md) is implemented in M5.
+`supported_operations` advertises `"list-directed"` and `"explicit-formatted"`
+for the verified build and measured model. [Reader execution](reader.md)
+and [explicit formats](formats.md) use these contracts.
 The frozen profile's M1 implementation metadata is historical evidence and
 is preserved unchanged; it is not the current contract capability list.
 

@@ -9,6 +9,8 @@ from typing import Any
 
 from .errors import ReaderStateError, UnsupportedFeatureError
 from .list_directed import execute_list
+from .formats import Format
+from .formatted import execute_formatted
 from .plans import ReadPlan
 from .profiles import ProcessorProfile
 from .results import ReadResult
@@ -89,19 +91,19 @@ class FortranReader:
             raise ReaderStateError("a dependency cannot re-enter its reader")
 
     def read(self, *types: DestinationType, initial: Sequence[Any] | None = None,
-             format: str | None = "*", **controls: Any) -> tuple[Any, ...]:
+             format: str | Format | None = "*", **controls: Any) -> tuple[Any, ...]:
         """Return statement values or raise an I/O exception carrying its result."""
         result = self.read_result(*types, initial=initial, format=format, **controls)
         result.raise_for_condition()
         return result.values
 
     def read_result(self, *types: DestinationType, initial: Sequence[Any] | None = None,
-                    format: str | None = "*", **controls: Any) -> ReadResult:
+                    format: str | Format | None = "*", **controls: Any) -> ReadResult:
         """Return conditions, values and state using the same engine as read."""
         return self.execute(ReadPlan.from_types(*types, initial=initial), format=format, **controls)
 
     def read_array(self, descriptor: DestinationType, *, count: int, initial: Sequence[Any] | None = None,
-                   format: str | None = "*", **controls: Any) -> tuple[Any, ...]:
+                   format: str | Format | None = "*", **controls: Any) -> tuple[Any, ...]:
         """Read a homogeneous flat tuple in one statement, including count zero."""
         if type(count) is not int:
             raise TypeError("array count must be an integer, excluding bool")
@@ -115,18 +117,20 @@ class FortranReader:
             TextConverter(descriptor, profile=self.profile)
         return self.read(*((descriptor,) * count), initial=initial, format=format, **controls)
 
-    def execute(self, plan: ReadPlan, *, format: str | None = "*", decimal: str | None = None,
+    def execute(self, plan: ReadPlan, *, format: str | Format | None = "*", decimal: str | None = None,
                 blank: str | None = None, pad: str | None = None, rounding: str | None = None) -> ReadResult:
         """Execute a lazy destination plan without adding statement boundaries."""
         self._idle()
         if not isinstance(plan, ReadPlan):
             raise TypeError("plan must be a ReadPlan")
-        if format is not None and not isinstance(format, str):
-            raise TypeError("format must be a string or None")
-        if format != "*":
-            raise UnsupportedFeatureError("explicit formats and unformatted input are not implemented")
-        if "list-directed" not in self.profile.supported_operations:
-            raise UnsupportedFeatureError("this processor build has no verified list-directed engine")
+        if format is None:
+            raise UnsupportedFeatureError("unformatted input is not implemented")
+        if not isinstance(format, (str, Format)):
+            raise TypeError("format must be a string, Format or None")
+        parsed = None if format == "*" else Format(format) if isinstance(format, str) else format
+        operation = "list-directed" if parsed is None else "explicit-formatted"
+        if operation not in self.profile.supported_operations:
+            raise UnsupportedFeatureError(f"this processor build has no verified {operation} engine")
         if self.modes.encoding.upper() not in ("UNKNOWN", "DEFAULT"):
             raise UnsupportedFeatureError("only default-character encoding is implemented")
         overrides = {key: value for key, value in (
@@ -134,7 +138,9 @@ class FortranReader:
         modes = replace(self.modes, **overrides)
         self._busy = True
         try:
-            return execute_list(self._source, plan, modes)
+            if parsed is None:
+                return execute_list(self._source, plan, modes)
+            return execute_formatted(self._source, plan, parsed, modes)
         finally:
             self._busy = False
 

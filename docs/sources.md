@@ -6,8 +6,11 @@ and connection ownership. It does not interpret list-directed tokens, format
 descriptors, destination values or padding.
 
 The [public reader](reader.md) uses this service for complete list-directed
-statements. `record_count` reports the immutable internal snapshot size;
-it is `None` for an external source whose record count is unknown.
+statements and [explicit formats](formats.md). `record_count` reports the
+immutable internal snapshot size; it is `None` for an external source whose
+record count is unknown. `internal_scalar` preserves scalar/array internal
+form; `record_length` reports its fixed length (zero for an empty array).
+Both are `None` externally.
 
 ## Construction and lifetime
 
@@ -92,7 +95,23 @@ with FormattedSource.from_stream(BytesIO(b"ABC\r\nDEF")) as source:
 `next_record()` obtains one complete record, replacing any current record
 and unused suffix. `take(count)` consumes at most that many available units
 from the current record. It neither crosses a record nor invents padding.
-Explicit-format field widths and virtual padding belong to the later engine.
+Explicit-format field widths and virtual padding belong to the formatted engine.
+
+`skip(count)` moves forward within the logical record, including virtual
+columns beyond its actual suffix. It returns no padding and crosses no record.
+Virtual columns have no byte offset or cookie. On internal files it can
+position a boundary before acquisition; explicitly acquiring the actual
+record with `next_record()` starts at column one. The engine reapplies any
+desired position. External skip requires an acquired record.
+
+`finish_internal_record(count=1)` ends that many logical internal records
+without fetching the following record or checking its existence. No record
+objects are fabricated. Scalar format controls use this operation; array
+transitions instead acquire the next actual record and check their bounds.
+`internal_endfile()` records a data-engine-detected internal EOF without
+fetching other records. The named build's zero-length PAD=NO fields need this
+distinction. Both operations require an executing internal source without a
+pending condition, and remain unavailable on external connections.
 
 A `SourceRecord` contains its index, text, terminator and start/after position
 snapshots. `RecordEvent` describes a single acquisition using the shared

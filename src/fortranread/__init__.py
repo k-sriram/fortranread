@@ -1,4 +1,4 @@
-"""Typed Fortran input: advancing list reads, source services and conversion."""
+"""Typed Fortran input: advancing formatted reads, sources and conversion."""
 
 from ._sentinels import UNCHANGED, UNDEFINED
 from .errors import (
@@ -21,11 +21,12 @@ from .conversion import (
     TextConverter, convert_text, round_decimal,
 )
 from .reader import FortranReader
+from .formats import Format
 
 __version__ = "0.1.0.dev0"
 
 __all__ = [
-    "FortranReader", "UNCHANGED", "UNDEFINED", "Integer", "Real", "DoublePrecision", "Logical",
+    "FortranReader", "Format", "UNCHANGED", "UNDEFINED", "Integer", "Real", "DoublePrecision", "Logical",
     "Character", "ResolvedType", "ProcessorProfile", "DEFAULT_PROFILE",
     "Field", "Repeat", "ReadPlan", "ReadContext", "PlanExecution", "PlanProgress",
     "PendingDestination", "IOCondition", "DefinitionState", "AssignmentState",

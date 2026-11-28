@@ -66,7 +66,7 @@ def test_conversion_evidence_provenance_and_scope(frozen, profile):
     assert all(item["classification"].startswith("processor-") for item in deferred)
     for family in ("integer", "real", "logical", "character"):
         assert set(profile.conversion_kinds(family)) == {item["kind"] for item in SCALARS if item["family"] == family}
-    assert profile.supported_operations == frozenset({"list-directed"})
+    assert profile.supported_operations == frozenset({"list-directed", "explicit-formatted"})
 
 
 def test_real_status_is_mathematical_not_a_host_floating_exception_flag(profile):

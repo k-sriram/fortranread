@@ -237,6 +237,8 @@ condition, diagnostic and position types. They contain no destination values.
 The engine combines them with the read plan to construct the final result.
 `record_count` exposes an internal file's immutable snapshot size; external
 sources report `None` rather than scanning ahead to count records.
+The source also retains scalar versus array internal form and the fixed
+record length; format controls can depend on that distinction.
 
 Record acquisition replaces any current record suffix. Completion discards
 the remaining suffix but fetches no additional record on its own. An empty
@@ -353,6 +355,7 @@ The `format` argument selects interpretation:
 | --- | --- |
 | `"*"`, the default | List-directed input. |
 | A format string such as `"(I4,F12.5)"` | Explicitly formatted input. |
+| An immutable `Format("(I4,F12.5)")` | A parsed format reusable across statements and readers. |
 | `None` | Unformatted input on a suitable external connection. |
 
 The optional `initial` sequence supplies prior destination values. The
@@ -573,6 +576,19 @@ still consumed at its full width [1, sections 13.7.4 and 13.10.3].
 The format-parser boundary permits use of an existing parsing component, but
 record state, destination conversion and result semantics remain owned by the
 library.
+
+`Format(specification)` validates a parenthesized input specification and
+retains finite repeats and nested groups without expanding them. Invalid
+syntax and unsupported families fail before source consumption. Blank,
+decimal and round controls apply to that statement and persist across
+reversion. A type/edit mismatch is a formatted I/O error; A editing is limited
+to character destinations rather than enabling raw storage reinterpretation.
+
+The source service provides forward logical positioning without fabricating
+bytes, internal record completion without acquiring a following record, and
+engine-detected internal EOF. The format engine distinguishes virtual fields
+from actual source records and applies the selected profile's scalar/array
+exhaustion and short-field policies.
 
 ### 7.3 Sequential unformatted input
 

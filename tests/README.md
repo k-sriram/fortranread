@@ -5,6 +5,8 @@ observations and the operation catalogue. M2 tests cover the shared runtime
 contracts. M3 adds source/position sequences and compiler comparisons.
 M4 adds exact target conversion and classified processor deviations. M5 adds
 whole list-directed statements, the public reader and following-read checks.
+M6 adds explicit formats, nested reversion, internal-file edge cases and a
+shared statement-completion path for both formatted engines.
 
 ## Commands
 
@@ -94,3 +96,25 @@ Reproduce a candidate with
 `python tools/probe_list_directed.py --compiler gfortran --output-dir build/list-reference`.
 The reference-marked live test verifies source/catalogue hashes, compiler
 identity and all semantic observations against the reviewed artifact.
+
+## Explicit formats and internal files
+
+M6 adds 684 compiler cases, recording the first statement's normalized
+condition, raw IOSTAT/IOMSG evidence, defined values and a following A6 read.
+They cover supported editing families, nested reversion, initial/trailing
+controls, empty lists, connection/format modes, short fields, scalar versus
+array internal files, zero-length/empty files, dependent lists and recovery.
+`tests/sequence/test_formatted_evidence.py` replays them through binary streams
+with string formats and lossless text streams with reusable `Format` objects.
+
+All 535 M4 formatted observations also execute through the public reader.
+This integrates the six `record-padding` cases while retaining the original
+evidence unchanged. Parser tests check syntax and unsupported features before
+consumption; integration tests cover virtual cursor positions, lazy counts,
+mode persistence, large compact repetitions, metadata and shared error state.
+
+Reproduce a candidate with
+`python tools/probe_formatted.py --compiler gfortran --output-dir build/formatted-reference`.
+The live reference test compares the reviewed compiler build, source/catalogue
+hashes and semantic observations. Compiler-free suite: 4,344 passed and eight
+live checks skipped; full named-compiler suite: 4,352 passed at M6 completion.

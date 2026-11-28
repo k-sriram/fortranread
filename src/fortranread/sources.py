@@ -134,7 +134,7 @@ class FormattedSource:
     form = "formatted"
     access = "sequential"
     advancing = True
-    __slots__ = ("_profile", "_modes", "_identity", "_adapter", "_records", "_owned",
+    __slots__ = ("_profile", "_modes", "_identity", "_adapter", "_records", "_internal_scalar", "_owned",
                  "_capabilities", "_current", "_column", "_next_index", "_endfile",
                  "_condition", "_aborted", "_state", "_scan_position", "_scan_excerpt")
 
@@ -153,6 +153,7 @@ class FormattedSource:
         obj._identity = identity
         obj._adapter = adapter
         obj._records = records
+        obj._internal_scalar = None
         obj._owned = owned
         internal = records is not None
         seekable = adapter is not None and adapter.seekable
@@ -210,7 +211,9 @@ class FormattedSource:
                 raise TypeError("internal records must be strings")
             if len(record) != length or any(ord(char) > 255 for char in record):
                 raise ValueError("internal records must have equal lengths in Latin-1 units")
-        return cls._create(selected, modes, identity, None, frozen, False)
+        obj = cls._create(selected, modes, identity, None, frozen, False)
+        obj._internal_scalar = isinstance(records, str)
+        return obj
 
     @property
     def profile(self) -> ProcessorProfile:
@@ -224,6 +227,16 @@ class FormattedSource:
     def record_count(self) -> int | None:
         """Snapshot size for an internal file; unknown for external streams."""
         return len(self._records) if self._records is not None else None
+
+    @property
+    def internal_scalar(self) -> bool | None:
+        """Scalar versus array internal file; None for an external connection."""
+        return self._internal_scalar
+
+    @property
+    def record_length(self) -> int | None:
+        """Fixed internal record length, zero for an empty array, or None externally."""
+        return len(self._records[0]) if self._records else 0 if self._records is not None else None
 
     @property
     def identity(self) -> str | None:
@@ -364,12 +377,82 @@ class FormattedSource:
         self._column += len(text)
         start = self._current.start
         checkpoint = _Checkpoint(
-            offset=start.byte_offset + self._column if start.byte_offset is not None else None,
+            offset=(start.byte_offset + self._column if start.byte_offset is not None and
+                    self._column <= len(self._current.text) else None),
             cookie=start.cookie if self._column == 0 else None,
         )
         self._state = ReaderState(ReaderLifecycle.EXECUTING,
                                  self._position(self._current.index, self._column + 1, checkpoint))
         return text
+
+    def skip(self, count: int) -> FilePosition:
+        """Move forward within one logical record, including virtual columns.
+
+        No record is crossed and no padding is returned. An internal boundary
+        can be positioned before its record is acquired by an input engine.
+        """
+        if type(count) is not int or count < 0:
+            raise ValueError("position count must be a nonnegative integer")
+        self._require(ReaderLifecycle.EXECUTING)
+        if self._condition is not IOCondition.OK:
+            raise ReaderStateError("complete the current condition before positioning")
+        if self._current is None and self._records is None:
+            raise ReaderStateError("acquire an external record before positioning")
+        self._check_stream()
+        self._column += count
+        if self._current is None:
+            position = self._position(self._next_index, self._column + 1, _Checkpoint())
+        else:
+            start = self._current.start
+            checkpoint = _Checkpoint(
+                offset=(start.byte_offset + self._column if start.byte_offset is not None and
+                        self._column <= len(self._current.text) else None),
+                cookie=start.cookie if self._column == 0 else None)
+            position = self._position(self._current.index, self._column + 1, checkpoint)
+        self._state = ReaderState(ReaderLifecycle.EXECUTING, position)
+        return position
+
+    def finish_internal_record(self, count: int = 1) -> FilePosition:
+        """End a logical internal record without requiring a following one.
+
+        Format controls can advance beyond the snapshot without performing a
+        data transfer. A subsequent next_record still diagnoses exhaustion.
+        """
+        if type(count) is not int or count < 0:
+            raise ValueError("record count must be a nonnegative integer")
+        self._require(ReaderLifecycle.EXECUTING)
+        if self._records is None:
+            raise UnsupportedFeatureError("this operation requires an internal file")
+        if self._condition is not IOCondition.OK:
+            raise ReaderStateError("complete the current condition before positioning")
+        if not count:
+            return self.position
+        self._next_index += count if self._current is None else count - 1
+        self._current = None
+        self._column = 0
+        self._state = ReaderState(ReaderLifecycle.EXECUTING, self._boundary_position())
+        return self.position
+
+    def internal_endfile(self) -> RecordEvent:
+        """Record an internal EOF detected by the input engine, without reading.
+
+        The named processor's PAD=NO transfer from a zero-length internal
+        record is one such condition. This does not create a data record.
+        """
+        self._require(ReaderLifecycle.EXECUTING)
+        if self._records is None:
+            raise UnsupportedFeatureError("this operation requires an internal file")
+        if self._condition is not IOCondition.OK:
+            raise ReaderStateError("complete the current condition first")
+        if self._current is not None:
+            self._next_index = self._current.index
+        self._current = None
+        self._column = 0
+        self._condition = IOCondition.EOF
+        self._state = ReaderState(ReaderLifecycle.EXECUTING, self._boundary_position())
+        return RecordEvent(IOCondition.EOF, self.position,
+                           diagnostic=Diagnostic("end of internal file", position=self.position,
+                                                 source=self.identity, category="endfile"))
 
     def complete(self, condition: IOCondition | None = None) -> FilePosition:
         self._require(ReaderLifecycle.EXECUTING)

@@ -9,9 +9,9 @@ input lists, positioning, and the resulting values and I/O state.
 
 The repository has the measured processor baseline, reference-test harness,
 compiler-resolved requirement catalogue, shared runtime contracts, formatted
-record sources, target conversion and typed list-directed execution. M1-M5 are
-complete. Explicit formats, unformatted input and final integration remain
-for M6-M8.
+record sources, target conversion and typed list-directed/explicit-format
+execution. M1-M6 are complete. Unformatted input and final integration remain
+for M7-M8.
 
 The design defines behavior. This plan defines the work, its dependencies and
 the evidence required to complete it. Milestone completion is recorded in the progress checklist below.
@@ -443,18 +443,18 @@ records and result handling as list-directed execution.
 
 ### Work
 
-- [ ] Evaluate an existing format parser against the required descriptors,
+- [x] Evaluate an existing format parser against the required descriptors,
   nested groups and reversion. Select either a suitable component behind an
   adapter or a small owned parser; record the dependency and packaging impact.
-- [ ] Implement a reusable format representation for A/Aw, I, F, E, X, repeat
+- [x] Implement a reusable format representation for A/Aw, I, F, E, X, repeat
   counts, nested groups and slash transitions.
-- [ ] Execute field widths, positioning, implied decimal interpretation,
+- [x] Execute field widths, positioning, implied decimal interpretation,
   applicable blank/decimal/padding controls, record transitions and reversion.
-- [ ] Execute effective trailing control descriptors and empty-list formats
+- [x] Execute effective trailing control descriptors and empty-list formats
   before completing the statement.
-- [ ] Complete internal scalar and equal-length record-array execution,
+- [x] Complete internal scalar and equal-length record-array execution,
   including repeated statements, exhaustion and failures.
-- [ ] Validate format syntax and reject unsupported edit descriptors before
+- [x] Validate format syntax and reject unsupported edit descriptors before
   consuming source data.
 
 ### Acceptance
@@ -476,6 +476,45 @@ of observed format strings.
 
 Integrate the M4 catalogue's `record-padding` observations when establishing
 internal and external PAD behavior.
+
+### Completion evidence
+
+- Evaluated the published fortranformat 2.0.3 parser's descriptor handling,
+  repeated parentheses and separate reversion edit list. Its eager group
+  expansion would require a representation adapter. Selected an owned compact
+  parser; no dependency or vendored third-party code was added. The
+  [parser decision](docs/formats.md#parser-decision-and-dependencies) records
+  the source distribution hash and tradeoff.
+- Immutable `Format` objects and strings execute A/Aw, I/Iw.m, F/E including
+  optional exponent width, X, finite nested repeats, slash transitions,
+  BN/BZ, DC/DP and ROUND controls. Reversion retains the last applicable
+  group's count and trailing items. Effective controls run after the final
+  destination and for empty input lists.
+- Both formatted engines now share statement preflight, condition handling,
+  result publication and Python-abort recovery in `_execution.py`. Plans,
+  converters and result types remain shared; one dependent plan is tested
+  under both styles, including nested and zero-trip cases.
+- Source state preserves scalar versus array internal form and fixed length.
+  Logical positioning supports virtual columns without inventing physical
+  offsets or records. Internal controls, zero-length fields, empty arrays,
+  ordinary restart, exhaustion and explicit abort recovery match the profile.
+- Processor policy records edit-specific short fields, external comma
+  termination, PAD=NO raw -2 versus EOF, X positioning, and scalar/array
+  internal exhaustion. Unsupported syntax/features fail before consumption;
+  type/edit mismatches use the typed formatted I/O error contract.
+- The 684-case compiler catalogue compares complete statements and a following
+  A6 read through binary/string-format and decoded-text/reusable-format paths.
+  All 535 M4 formatted observations now execute through the reader, including
+  all six `record-padding` observations and 256-unit character transport.
+- Compiler-independent suite: 4,344 passed, eight live checks skipped.
+  Named-compiler suite: 4,352 passed. Original M1/M3/M4/M5 evidence is unchanged.
+- Wheel and source distribution build without warnings; clean-install
+  examples and documented Python blocks run without a compiler or development
+  dependencies.
+
+The [format API](docs/formats.md), [runnable example](examples/explicit_formats.py)
+and [reference artifact](tests/fixtures/reference/formatted.json) describe the
+delivered boundary. Sequential unformatted execution remains for M7.
 
 ## M7 — Implement sequential unformatted input
 
@@ -583,11 +622,11 @@ can affect several engines. Finish milestones with the full applicable gates.
 - [x] M3: Records, sources and positioning verified.
 - [x] M4: Target conversion verified.
 - [x] M5: List-directed public API verified.
-- [ ] M6: Explicit formats and internal input verified.
+- [x] M6: Explicit formats and internal input verified.
 - [ ] M7: Sequential unformatted input verified.
 - [ ] M8: Integration, coverage and distribution gates passed.
 
-Continue with M6's explicitly formatted reader.
+Continue with M7's sequential unformatted reader.
 Later milestones may be prototyped to answer a concrete
 dependency question, but an intermediate prototype does not complete a
 milestone or reduce the Phase 1 acceptance criteria.

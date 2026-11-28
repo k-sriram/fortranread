@@ -8,7 +8,7 @@ from fortranread import (
 
 def main() -> None:
     profile = ProcessorProfile.load()
-    assert profile.supported_operations == frozenset({"list-directed"})
+    assert profile.supported_operations == frozenset({"list-directed", "explicit-formatted"})
     plan = ReadPlan(
         Field("count", Integer(), initial=2),
         Repeat("samples", Real(kind=8), count=lambda values: values["count"]),

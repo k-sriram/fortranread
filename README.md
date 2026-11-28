@@ -8,12 +8,13 @@ destination state, record consumption and I/O conditions.
 
 ## Project status
 
-M1-M5 are complete: the package provides a typed list-directed reader,
+M1-M6 are complete: the package provides typed list-directed and explicitly
+formatted reads,
 destination descriptors, validated
 processor profiles, result and position states, dependent read plans and
 sequential formatted record sources, positioning and target conversion. Normal use
 requires no compiler or runtime dependencies.
-Explicit formats and sequential unformatted reads follow in M6-M7.
+Sequential unformatted reads follow in M7.
 The design specifies the complete Phase 1 target; the compatibility document
 records the delivered boundary.
 
@@ -24,6 +25,7 @@ types, dependent input lists and positioning needed to support those operations.
 - [Design specification](docs/design.md)
 - [Phase 1 implementation plan](PLANNING.md)
 - [List-directed reader and examples](docs/reader.md)
+- [Explicit formats and internal input](docs/formats.md)
 - [Implemented shared contracts and examples](docs/shared-contracts.md)
 - [Record sources, positioning and recovery](docs/sources.md)
 - [Target conversion and processor policy](docs/conversion.md)
@@ -97,7 +99,7 @@ profile = ProcessorProfile.load()
 assert Integer().resolve(profile).kind == 4
 assert Real(kind=8).resolve(profile).storage_bits == 64
 assert Character(length=80).resolve(profile).length == 80
-assert profile.supported_operations == frozenset({"list-directed"})
+assert profile.supported_operations == frozenset({"list-directed", "explicit-formatted"})
 ```
 
 Only library descriptor instances declare destinations; Python type objects
@@ -119,6 +121,11 @@ fields using explicit descriptors. The exact `round_decimal()` backend also
 provides mathematical rounding modes. The named processor's measured I/O
 deviations are recorded separately and exposed in conversion metadata.
 Run `python examples/target_conversion.py` for an example.
+
+`Format` parses reusable A/I/F/E/X formats, nested groups, slash transitions
+and mode controls. Explicit reads share the same result and recovery protocol
+as list-directed input. Run `python examples/explicit_formats.py` or see the
+[format API and parser decision](docs/formats.md).
 
 ## License
 

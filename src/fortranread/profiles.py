@@ -315,7 +315,7 @@ class ProcessorProfile:
         """Delivered statement engines for this verified processor build."""
         identity = tuple(self.data["compiler"][key] for key in ("version", "target", "sha256"))
         verified = identity == _conversion_build() and self.data["measured"] == _list_measured()
-        return frozenset({"list-directed"}) if verified else frozenset()
+        return frozenset({"list-directed", "explicit-formatted"}) if verified else frozenset()
 
     @property
     def list_directed_policy(self) -> Mapping[str, Any]:
@@ -325,6 +325,22 @@ class ProcessorProfile:
                                  "repeat_requires_same_type_and_kind": True,
                                  "internal_ff_terminates_character": True,
                                  "final_unterminated_slash_requires_lookahead": True})
+
+    @property
+    def formatted_policy(self) -> Mapping[str, Any]:
+        if "explicit-formatted" not in self.supported_operations:
+            raise UnsupportedFeatureError("this processor build has no verified explicit-format policy")
+        return MappingProxyType({"external_point_comma_terminates_numeric_field": True,
+                                 "integer_virtual_blanks": True,
+                                 "real_and_character_use_available_field": True,
+                                 "internal_nonempty_record_ignores_pad_no": True,
+                                 "internal_zero_length_pad_no_is_eof": True,
+                                 "scalar_internal_slash_checks_on_transfer": True,
+                                 "array_internal_slash_checks_immediately": True,
+                                 "zero_extent_internal_pad_yes_virtual_fields": True,
+                                 "advancing_pad_no_eor_condition": "ERROR",
+                                 "pad_no_x_reaches_unterminated_end_is_eof": True,
+                                 "bare_x_count": 1})
 
     def model(self, family: str, kind: int) -> Mapping[str, Any]:
         if type(kind) is not int or kind not in self.available_kinds(family):

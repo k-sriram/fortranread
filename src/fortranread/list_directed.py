@@ -5,15 +5,9 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 
 from .conversion import ConversionContext, TextConverter
-from .plans import Field, ReadPlan
+from ._execution import _Statement, _Stop
 from .results import Diagnostic, IOCondition
-from .state import ReaderLifecycle
 from .state import FilePosition
-
-
-class _Stop(Exception):
-    def __init__(self, condition, diagnostic):
-        self.condition, self.diagnostic = condition, diagnostic
 
 
 @dataclass(frozen=True)
@@ -202,26 +196,16 @@ class _Scanner:
 
 
 def execute_list(source, plan, modes):
-    """Preflight every declaration before beginning one shared statement."""
-    execution = plan.start(source.profile)
+    """Execute list input through the shared statement protocol."""
+    statement = _Statement(source, plan)
     context = ConversionContext(decimal=modes.decimal, blank=modes.blank, rounding=modes.rounding)
-    converters = {}
-
-    def prepare(body):
-        for item in body.items:
-            descriptor = item.type if isinstance(item, Field) else item.body
-            if isinstance(descriptor, ReadPlan):
-                prepare(descriptor)
-            elif descriptor not in converters:
-                converter = TextConverter(descriptor, profile=source.profile, context=context)
-                converters[descriptor] = converter
-    prepare(plan)
+    converters = {descriptor: TextConverter(resolved, context=context)
+                  for descriptor, resolved in statement.types.items()}
     scanner = _Scanner(source, modes.decimal)
-    pending = None
-    source.begin()
-    try:
+
+    def transfer():
         while not scanner.terminated:
-            pending = execution.next_destination()
+            pending = statement.next_destination()
             if pending is None:
                 # Even an empty input list skips one record.
                 if source.current_record is None:
@@ -231,23 +215,10 @@ def execute_list(source, plan, modes):
             if token is None:
                 break
             if token.text is None:
-                execution.retain()
+                statement.retain()
             else:
-                converted = converters[pending.type.declaration].convert(token.text, path=pending.path)
-                if converted.condition is not IOCondition.OK:
-                    raise _Stop(converted.condition, replace(converted.diagnostic,
-                        position=token.position, source=source.identity))
-                execution.assign(converted.value, real=converted.real)
+                statement.convert(converters[pending.type.declaration], token.text, token.position)
             scanner.accepted()
-        position = source.complete()
-        return execution.finish(position=position, terminated=scanner.terminated)
-    except _Stop as stop:
-        diagnostic = stop.diagnostic
-        if pending is not None and diagnostic is not None:
-            diagnostic = replace(diagnostic, path=pending.path, expected=pending.type)
-        position = source.complete(stop.condition)
-        return execution.finish(stop.condition, position=position, diagnostic=diagnostic)
-    except BaseException:
-        if source.state.lifecycle is ReaderLifecycle.EXECUTING:
-            source.abort()
-        raise
+        return scanner.terminated
+
+    return statement.run(transfer)
