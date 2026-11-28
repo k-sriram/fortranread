@@ -1,14 +1,14 @@
 # Complex values and processor-policy extensions
 
-This document records the extension contracts settled in M9. Processor-policy
-selection for the existing baseline is implemented. Complex destinations,
-their additional metadata and measurement supplements are specified for M11;
-another native processor profile is scheduled for M12. Planned names below are
-not current exports or supported-operation claims.
+This document records the extension contracts settled in M9 and implemented
+for complex input in M11. Complex destinations, component metadata and the
+approved measurement supplement are delivered; the [complex guide](complex.md)
+records their behavior and evidence. Another native processor profile remains
+scheduled for M12.
 
 ## Complex declaration and value contract
 
-M11 will add `Complex(kind=None)` as a library destination descriptor. Its
+M11 provides `Complex(kind=None)` as a library destination descriptor. Its
 kind identifies a complex kind in the selected profile. A verified model
 explicitly maps that identifier to a real component kind, total storage and
 component storage order. The default is the measured default complex kind;
@@ -17,7 +17,7 @@ storage is described by the same numeric kind as a real declaration. Initial
 support is limited to binary32 and binary64 components with verified models.
 Python's `complex` class does not become a destination declaration.
 
-Every defined result will use immutable `ComplexValue(real, imag)`, where each
+Every defined result uses immutable `ComplexValue(real, imag)`, where each
 component is a Python float or exact `RealNaN`. The constructor requires both
 components and does not parse strings or accept integer/bool components.
 It validates the carrier forms; declaration resolution separately checks that
@@ -42,9 +42,9 @@ are engine transfer state, not child plan destinations or independent nulls.
 
 ## Representation metadata and assignment
 
-The following are additive M11 interfaces; they are not implemented in M9:
+The following additive M11 interfaces are implemented:
 
-| Planned interface | Contract |
+| Interface | Contract |
 | --- | --- |
 | `ComplexInfo(real, imag)` | Immutable pair of `RealInfo`, one for each component and its exact target bits. |
 | `DestinationResult.complex` | Optional `ComplexInfo`, appended with default None; `real` remains None for complex destinations. |
@@ -52,7 +52,7 @@ The following are additive M11 interfaces; they are not implemented in M9:
 | `Diagnostic.component` | Optional `"real"` or `"imag"`, appended with default None; `path` still identifies the complex destination. |
 | `PlanExecution.assign(value, real=None, complex=None)` | Accept a complete `ComplexValue` and matching metadata once both components have converted. |
 
-The value aliases will then include `ComplexValue`. Text input records the
+The value aliases include `ComplexValue`. Text input records the
 effective rounding and conversion flags separately for each component;
 binary input reports storage with rounding None. Metadata must agree with both
 component representations and the resolved model. Noncomplex destinations
@@ -86,18 +86,18 @@ sections 13.7.2.3.7 and 13.10.3, and the compiler documentation for
 | `round_decimal` | Remains real-only; callers can round components separately before explicitly constructing a complex carrier. |
 
 No complex A-storage extension is implied by the existing A-to-real policy.
-Malformed pairs, missing components, record transitions, nulls, special values
-and processor exceptions need native sequence evidence before M11 advertises
-support. The acceptance corpus must include signed zeros, exact rounding ties,
-both component widths, independent NaN payloads/signaling bits, colon/reversion
-between components, dependent plans, error invalidation and the following read.
+The [native sequence corpus](../tests/fixtures/reference/complex.json) covers
+malformed/missing components, record transitions, nulls, special values,
+signed zeros, rounding ties, independent NaN payloads/signaling bits,
+colon/reversion between components, dependent plans, invalidation and the
+following read. Unchecked component-storage extensions and damaged native
+timeouts are explicitly classified.
 
-M11 will capture a separate complex measurement supplement bound to the
-reviewed processor policy. It must measure default/available complex kinds,
-component-kind relationships, total size and storage order, rather than infer
-them from kind numbers. Original schema-1 profile JSON and M1-M10 evidence
+M11 packages a separate complex measurement supplement bound to the
+reviewed processor policy. It measures default/available complex kinds,
+component-kind relationships, total size and storage order directly. Original schema-1 profile JSON and M1-M10 evidence
 remain frozen. `ProcessorProfile.data` continues to expose its original capture;
-effective `catalogue`, `model()` and kind capability queries can additionally
+effective `catalogue`, `model()` and kind capability queries additionally
 expose the verified supplement. Loading a bare capture without an approved
 supplement does not invent complex availability.
 

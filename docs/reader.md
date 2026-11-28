@@ -58,13 +58,13 @@ Each of these operations executes one statement:
 
 | Operation | Return value |
 | --- | --- |
-| `read(*types, initial=None, format="*", **controls)` | Tuple of values; raises on an I/O condition. |
-| `read_result(*types, initial=None, format="*", **controls)` | Detailed `ReadResult`, including I/O conditions. |
-| `read_array(type, count=n, initial=None, format="*", **controls)` | Flat tuple of `n` homogeneous destinations. |
-| `execute(plan, format="*", **controls)` | Detailed `ReadResult` preserving plan groups. |
+| `read(*types, initial=None, format="*", decimal=None, blank=None, pad=None, rounding=None)` | Tuple of values; raises on an I/O condition. |
+| `read_result(*types, initial=None, format="*", decimal=None, blank=None, pad=None, rounding=None)` | Detailed `ReadResult`, including I/O conditions. |
+| `read_array(type, count=n, initial=None, format="*", decimal=None, blank=None, pad=None, rounding=None)` | Flat tuple of `n` homogeneous destinations. |
+| `execute(plan, format="*", decimal=None, blank=None, pad=None, rounding=None)` | Detailed `ReadResult` preserving plan groups. |
 
 Only library descriptor instances declare destinations. The supported kinds
-are integer/logical 1/2/4/8/16, real 4/8 and character 1. Counts exclude bool
+are integer/logical 1/2/4/8/16, real/complex 4/8 and character 1. Counts exclude bool
 and must be nonnegative. Initial values are already stored target values;
 they must fit exactly and are never implicitly rounded or initialized.
 
@@ -197,3 +197,14 @@ Capture writes a candidate artifact and never replaces reviewed evidence.
 Compiler identity, flags, source/catalogue hashes and command records accompany
 the observations. Successful oracle reads alone expose destination values.
 The [runnable example](../examples/list_directed.py) exercises the public API.
+
+## Complex destinations
+
+`Complex(kind=None)` declares one value, returned as immutable
+`ComplexValue(real, imag)`. List-directed input consumes a parenthesized pair;
+explicit input consumes two real edits, including controls/reversion between
+parts. Sequential binary input follows the verified component layout. Whole-value
+nulls and slash retain initial state. Failure in either component invalidates
+the complete destination and clears paired `.complex` metadata, with an optional
+`Diagnostic.component` tag. See [complex input](complex.md) and the
+[runnable typed example](../examples/complex_reads.py) for all three engines.

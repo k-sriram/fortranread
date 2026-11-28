@@ -3,11 +3,12 @@
 from dataclasses import dataclass
 
 from ._real import RealClass, RealNaN, classification, info, value_from_bits
+from ._complex import ComplexInfo, ComplexValue
 from .conversion import ConversionResult, _resolve
 from .errors import UnsupportedFeatureError
 from .results import DestinationPath, Diagnostic, IOCondition, validate_path
 from ._execution import _Statement, _Stop
-from .types import DestinationType, ResolvedType
+from .types import DestinationType, ResolvedType, _component_type
 from .profiles import ProcessorProfile
 
 
@@ -34,6 +35,13 @@ class BinaryConverter:
             validate_path(path)
         destination = self.type
         order = destination.profile.binary_policy["byte_order"]
+        if destination.family == "complex":
+            converter = BinaryConverter(_component_type(destination))
+            size = converter.byte_count
+            real = converter.convert(data[:size], path=path)
+            imag = converter.convert(data[size:], path=path)
+            return ConversionResult(IOCondition.OK, destination, ComplexValue(real.value, imag.value),
+                                    complex=ComplexInfo(real.real, imag.real))
         if destination.family == "integer":
             value = int.from_bytes(data, order, signed=True)
         elif destination.family == "character":
@@ -68,10 +76,22 @@ def execute_unformatted(source, plan):
         while pending is not None:
             converter = converters[pending.type.declaration]
             position = source.position
-            event = source.take(converter.byte_count)
-            if event.condition is not IOCondition.OK:
-                raise _Stop(event.condition, event.diagnostic)
-            statement.convert(converter, event.data, event.start or position)
+            if pending.type.family == "complex":
+                component_size = pending.type.model["component_storage_bits"] // 8
+                payload = []
+                for component in ("real", "imag"):
+                    statement.component = component
+                    event = source.take(component_size)
+                    if event.condition is not IOCondition.OK:
+                        raise _Stop(event.condition, event.diagnostic)
+                    payload.append(event.data)
+                statement.convert(converter, b"".join(payload), position)
+                statement.component = None
+            else:
+                event = source.take(converter.byte_count)
+                if event.condition is not IOCondition.OK:
+                    raise _Stop(event.condition, event.diagnostic)
+                statement.convert(converter, event.data, event.start or position)
             pending = statement.next_destination()
         event = source.finish_record()
         if event.condition is not IOCondition.OK:

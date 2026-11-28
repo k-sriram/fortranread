@@ -8,7 +8,8 @@ their own input engines. The reader remains the entry point for ordinary use.
 
 The package is a development release. This review establishes the interface to
 carry into the 1.0 qualification; it does not declare 1.0 released or advertise
-the [planned complex and profile extensions](extensions.md) as implemented.
+additional native profiles as implemented. The [complex extension](complex.md)
+is delivered; [further profile bindings](extensions.md) remain planned.
 The [compatibility matrix](compatibility.md) states the verified operations,
 kinds and environments independently of the API's availability.
 
@@ -17,7 +18,7 @@ kinds and environments independently of the API's availability.
 | Interface | Public names | Contract and usage |
 | --- | --- | --- |
 | Reader and reusable syntax | `FortranReader`, `Format` | [Reader](reader.md), [formats](formats.md), [typed example](../examples/typed_api.py). |
-| Destination declarations | `Integer`, `Real`, `DoublePrecision`, `Logical`, `Character`, `DestinationType`, `ResolvedType` | Explicit library declarations and profile resolution; [shared contracts](shared-contracts.md). |
+| Destination declarations | `Integer`, `Real`, `DoublePrecision`, `Logical`, `Character`, `Complex`, `DestinationType`, `ResolvedType` | Explicit library declarations and profile resolution; [shared contracts](shared-contracts.md). |
 | Profiles | `ProcessorProfile`, `DEFAULT_PROFILE` | Immutable measured data and separately verified policies; [binding rules](extensions.md#processor-policy-selection). |
 | Values and stream annotations | `ScalarValue`, `ReadValue`, `InitialValue`, `StateMarker`, `StreamCookie`, `BinaryStream`, `TextStream` | Python carriers and blocking stream protocols, described below. They are not destination declarations. |
 | Input lists | `Field`, `Repeat`, `ReadPlan`, `ReadContext` | Immutable plans and defined earlier values for dependent counts; [plans](shared-contracts.md#plans-and-transfer-order). |
@@ -27,7 +28,7 @@ kinds and environments independently of the API's availability.
 | Connection state | `FilePosition`, `PositionKnowledge`, `EndfileState`, `ReaderState`, `ReaderLifecycle` | Position snapshots and pure lifecycle transitions; [state](shared-contracts.md#positions-lifecycle-and-errors). |
 | Formatted record service | `FormattedSource`, `SourceRecord`, `RecordEvent`, `SourceCapabilities`, `TextStreamPolicy`, `ConnectionModes` | Supported extension service with ownership, record and recovery semantics; [sources](sources.md). |
 | Conversion | `TextConverter`, `BinaryConverter`, `ConversionContext`, `ConversionResult`, `convert_text`, `round_decimal` | Source-independent scalar conversion; [text](conversion.md) and [binary](binary.md). |
-| Real representation | `RealInfo`, `RealClass`, `RealNaN`, `RoundingMode` | Exact bits, classifications, requested/effective rounding and exact NaN storage. |
+| Representation | `RealInfo`, `RealClass`, `RealNaN`, `RoundingMode`, `ComplexValue`, `ComplexInfo` | Exact bits, classifications, requested/effective rounding and exact NaN storage. |
 | Unformatted record service | `UnformattedSource`, `UnformattedEvent` | Supported extension service for primitive byte transfers and logical records; [binary sources](binary.md). |
 | I/O exceptions | `FortranReadError`, `EndOfFileError`, `EndOfRecordError`, `InputError` | Carry the same completed `ReadResult` as the detailed API. |
 | API/dependency exceptions | `UnsupportedFeatureError`, `ReaderStateError`, `ReadPlanError` | Capability, lifecycle and dependency failures; distinct from Fortran conditions. |
@@ -98,7 +99,7 @@ with FortranReader.internal("1 1.25") as reader:
 
 | Annotation | Meaning |
 | --- | --- |
-| `ScalarValue` | `int`, `float`, `bool`, `str`, `RealNaN`, or a `StateMarker` for one destination. |
+| `ScalarValue` | `int`, `float`, `bool`, `str`, `RealNaN`, `ComplexValue`, or a `StateMarker` for one destination. |
 | `StateMarker` | The literal identities `UNCHANGED` and `UNDEFINED`; neither has a truth value. |
 | `ReadValue` | A scalar value or recursively nested immutable tuple of read values. |
 | `InitialValue` | A scalar value or recursively nested list/tuple of initial values; plans snapshot lists to tuples. |
@@ -106,7 +107,8 @@ with FortranReader.internal("1 1.25") as reader:
 | `StreamCookie` | An opaque integer, string or bytes checkpoint; arithmetic is invalid. |
 
 Descriptor constructors are `Integer(kind=None)`, `Real(kind=None)`,
-`Logical(kind=None)`, `DoublePrecision()` and `Character(length, kind=None)`.
+`Logical(kind=None)`, `DoublePrecision()`, `Character(length, kind=None)` and
+`Complex(kind=None)`.
 `DestinationType` is their common annotation base, not a user-defined-type
 extension point. Each descriptor's `resolve(profile)` returns a `ResolvedType`
 with `declaration`, `profile`, `family`, `kind`, optional character `length`,
@@ -130,9 +132,9 @@ does not replace runtime rejection of bool counts and kind identifiers.
 a flat plan with `_0`, `_1`, ... names. `validate(profile)` checks static
 structure without input or callback execution; `start(profile)` creates a
 single-use `PlanExecution`. Request a `PendingDestination(path, type, initial)`
-with `next_destination()`, then `assign(value, real=None)` or `retain()` it
+with `next_destination()`, then `assign(value, real=None, complex=None)` or `retain()` it
 before requesting another. Assignment requires a defined, already converted
-carrier and matching optional real metadata. `progress` is a `PlanProgress`
+carrier and matching optional real or complex metadata. `progress` is a `PlanProgress`
 snapshot of `destinations`, pending path, established `extents` and `aborted`.
 `finish(condition=OK, position=None, diagnostic=None, terminated=False)`
 publishes the result; ordinary success requires exhaustion, while
@@ -150,7 +152,7 @@ completed: ReadResult = execution.finish(IOCondition.OK)
 assert completed.values == (2,)
 ```
 
-`DestinationResult(path, type, value=UNCHANGED, assignment=UNCHANGED, real=None)`
+`DestinationResult(path, type, value=UNCHANGED, assignment=UNCHANGED, real=None, complex=None)`
 adds derived `definition`. Its assignment default is the `AssignmentState`
 member, not the value marker. `GroupResult(path, items=None, marker=UNCHANGED)`
 has either known child `items` or one aggregate marker; its `value` reflects
@@ -166,9 +168,10 @@ describe separate axes; `UNCHANGED` is not an implicit zero. Unknown dependent
 groups retain one aggregate marker rather than invented extents or paths.
 
 `Diagnostic(message, path=None, expected=None, position=None, source=None,
-excerpt=None, category=None)` describes detection context. Its excerpt is
+excerpt=None, category=None, component=None)` describes detection context. Its excerpt is
 bounded to 256 units. Wording and excerpts are descriptive, not a parsing
-protocol. Paths, expected type and available coordinates are structured data.
+protocol. Paths, expected type and available coordinates are structured data. Complex failures can identify the optional
+component `"real"` or `"imag"` while retaining the whole destination's path/type.
 
 ## Source, conversion and state services
 
@@ -213,7 +216,7 @@ rounding="PROCESSOR_DEFINED", encoding="UNKNOWN")` stores defaults;
 and expose resolved `type`. Text also exposes `context`/`effective_rounding`;
 binary exposes `byte_count`. Their `convert(text_or_bytes, path=None)` methods
 return `ConversionResult(condition, type, value=UNDEFINED, real=None,
-diagnostic=None)`. Text contexts select edit, width, digits, decimal, blank,
+diagnostic=None, complex=None)`. Text contexts select edit, width, digits, decimal, blank,
 rounding and signed scale; defaults and applicability are in [conversion](conversion.md).
 `convert_text()` is prepare-and-convert convenience.
 `round_decimal(significand, exponent, destination, rounding=NEAREST,
@@ -228,6 +231,14 @@ preserves a binary32/64 NaN's bits, with `storage_bits`, `signaling`, `negative`
 and `payload` properties. `as_float()` explicitly permits the representation
 loss that conversion can cause. Binary/storage transfers have `rounding=None`;
 text results retain the effective processor rounding policy.
+
+`ComplexValue(real, imag)` stores two float/RealNaN components, with explicit
+`as_complex()` conversion. Exact initial validation requires both parts to
+fit the measured component model. `ComplexInfo(real, imag)` holds two
+`RealInfo` objects. Complex results use `.complex` metadata and `.real=None`;
+failure/retention follow the same state rules as other scalar destinations.
+See [complex reads](complex.md) for two-edit formatting, isolated LIST
+conversion, whole-value nulls and exact binary NaNs.
 
 `FilePosition(knowledge=UNAVAILABLE, record=None, column=None, byte_offset=None,
 cookie=None, endfile=UNKNOWN)` separates logical positions, byte offsets and
@@ -250,7 +261,9 @@ resource. `to_dict()` detaches a mutable copy. Properties `data`, `id`,
 `available_kinds(family)`, `declaration_kinds(family)`,
 `conversion_kinds(family)`, `binary_kinds(family)`, `model(family, kind)` and
 `supported_operations` separate measurements, exact carriers and executable
-support. Unknown families are invalid arguments; unverified policies cannot
+support. Effective catalogue/models include approved measurement supplements;
+`data` remains the original capture. Complex availability includes measured
+wide kinds whose exact carriers are unimplemented. Unknown families are invalid arguments; unverified policies cannot
 grant conversion/engine capabilities. Serialized profile mappings deliberately
 use `Mapping[str, Any]`: their content is governed by schema validation, not
 an untyped destination/value interface.
@@ -279,9 +292,9 @@ the type checker does not infer a heterogeneous tuple shape from a runtime
 descriptor list. Semantic checks still enforce exact kinds, field syntax,
 storage lengths, range, bool exclusion and capability combinations.
 
-`python tools/check_typing.py` checks the runnable typed example and
+`python tools/check_typing.py` checks the runnable typed and complex examples and
 [extension consumer examples](../tests/typing/contracts.py) in strict mypy
-mode, then requires all 16 intentionally invalid calls to produce their
+mode, then requires all 24 intentionally invalid calls to produce their
 expected diagnostic codes. Imported implementation modules retain their
 annotations with `follow_imports="silent"`; their internal bodies are not an
 all-package strict-typing claim. The distinction from replacing imports with

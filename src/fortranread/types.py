@@ -10,6 +10,7 @@ from typing import Any
 from ._sentinels import is_marker
 from .typing import ScalarValue
 from ._real import RealNaN
+from ._complex import ComplexValue
 from .errors import UnsupportedFeatureError
 from .profiles import ProcessorProfile, real_layout
 
@@ -29,7 +30,7 @@ class ResolvedType:
         family = _FAMILIES[type(self.declaration)]
         expected_kind = (self.profile.catalogue["double_precision"] if type(self.declaration) is DoublePrecision
                          else self.declaration.kind if self.declaration.kind is not None
-                         else self.profile.catalogue[f"default_{family}"])
+                         else self.profile.catalogue.get(f"default_{family}"))
         expected_length = self.declaration.length if family == "character" else None
         if (self.family, self.kind, self.length) != (family, expected_kind, expected_length) or type(self.kind) is not int:
             raise ValueError("resolved type disagrees with its declaration")
@@ -60,6 +61,12 @@ class ResolvedType:
         elif self.family == "logical":
             if type(value) is not bool:
                 raise TypeError("logical initial value must be a Python bool")
+        elif self.family == "complex":
+            if not isinstance(value, ComplexValue):
+                raise TypeError("complex initial value must be ComplexValue or a whole-destination marker")
+            component = _component_type(self)
+            component.validate_initial(value.real)
+            component.validate_initial(value.imag)
         elif self.family == "character":
             if type(value) is not str:
                 raise TypeError("character initial value must be a string")
@@ -100,7 +107,7 @@ class DestinationType:
         if type(self) is DoublePrecision:
             kind = profile.catalogue["double_precision"]
         else:
-            kind = self.kind if self.kind is not None else profile.catalogue[f"default_{family}"]
+            kind = self.kind if self.kind is not None else profile.catalogue.get(f"default_{family}")
         if kind not in profile.declaration_kinds(family):
             raise UnsupportedFeatureError(f"{profile.id}: no exact value contract for {family} kind {kind}")
         return ResolvedType(self, profile, family, kind, self.length if type(self) is Character else None)
@@ -121,6 +128,14 @@ class Integer(DestinationType):
 
 @dataclass(frozen=True)
 class Real(DestinationType):
+    kind: int | None = None
+
+    def __post_init__(self) -> None:
+        _kind(self.kind)
+
+
+@dataclass(frozen=True)
+class Complex(DestinationType):
     kind: int | None = None
 
     def __post_init__(self) -> None:
@@ -151,12 +166,16 @@ class Character(DestinationType):
             raise ValueError("character length must be a nonnegative integer")
 
 
-_DESCRIPTORS = (Integer, Real, DoublePrecision, Logical, Character)
+_DESCRIPTORS = (Integer, Real, DoublePrecision, Logical, Character, Complex)
 _FAMILIES = {Integer: "integer", Real: "real", DoublePrecision: "real",
-             Logical: "logical", Character: "character"}
+             Logical: "logical", Character: "character", Complex: "complex"}
 
 
 def require_descriptor(value: Any) -> DestinationType:
     if type(value) not in _DESCRIPTORS:
-        raise TypeError("destination must be an Integer, Real, DoublePrecision, Logical or Character instance")
+        raise TypeError("destination must be a library Integer, Real, DoublePrecision, Logical, Character or Complex instance")
     return value
+
+
+def _component_type(resolved: ResolvedType) -> ResolvedType:
+    return Real(resolved.model["component_kind"]).resolve(resolved.profile)

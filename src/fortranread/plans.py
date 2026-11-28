@@ -16,6 +16,7 @@ from ._sentinels import _Marker
 
 from ._sentinels import INHERIT, UNCHANGED, UNDEFINED, is_marker
 from ._real import RealInfo, RealNaN
+from ._complex import ComplexInfo, ComplexValue
 from .errors import ReadPlanError, ReaderStateError, UnsupportedFeatureError
 from .profiles import ProcessorProfile
 from .results import (AssignmentState, DestinationPath, DestinationResult, Diagnostic,
@@ -31,7 +32,7 @@ def _name(name: str) -> None:
 
 def _initial(value: Any, active: set[int] | None = None) -> Any:
     """Freeze nested initial capacities and reject mutable/arbitrary values."""
-    if is_marker(value) or value is INHERIT or type(value) in (int, float, bool, str, RealNaN):
+    if is_marker(value) or value is INHERIT or type(value) in (int, float, bool, str, RealNaN, ComplexValue):
         return value
     if isinstance(value, (list, tuple)):
         active = set() if active is None else active
@@ -53,7 +54,7 @@ class Field:
     def __post_init__(self) -> None:
         _name(self.name)
         require_descriptor(self.type)
-        if type(self.initial) not in (int, float, bool, str, RealNaN) and not is_marker(self.initial):
+        if type(self.initial) not in (int, float, bool, str, RealNaN, ComplexValue) and not is_marker(self.initial):
             raise TypeError("field initial value must be a scalar carrier or state marker")
 
 
@@ -227,7 +228,7 @@ class PlanProgress:
 
 
 def _defined(value: Any) -> bool:
-    return (type(value) in (int, float, bool, str, RealNaN) or
+    return (type(value) in (int, float, bool, str, RealNaN, ComplexValue) or
             type(value) is tuple and all(_defined(item) for item in value))
 
 
@@ -280,14 +281,15 @@ class PlanExecution:
             self._advancing = False
         return self._pending
 
-    def assign(self, value: int | float | bool | str | RealNaN, *, real: RealInfo | None = None) -> None:
+    def assign(self, value: int | float | bool | str | RealNaN | ComplexValue, *,
+               real: RealInfo | None = None, complex: ComplexInfo | None = None) -> None:
         self._active()
         if self._pending is None:
             raise ReaderStateError("there is no pending destination")
         if is_marker(value):
             raise ValueError("assign needs a defined value; use retain for a null")
         pending = self._pending
-        result = DestinationResult(pending.path, pending.type, value, AssignmentState.ASSIGNED, real)
+        result = DestinationResult(pending.path, pending.type, value, AssignmentState.ASSIGNED, real, complex)
         self._observed[pending.path] = result
         self._pending = None
 

@@ -7,11 +7,12 @@ validation still checks kinds, exact initial representations and stream modes.
 from typing import Literal, Protocol, TypeAlias
 
 from ._real import RealNaN
+from ._complex import ComplexValue
 from ._sentinels import _Marker
 
 
 StateMarker: TypeAlias = Literal[_Marker.UNCHANGED, _Marker.UNDEFINED]
-ScalarValue: TypeAlias = int | float | bool | str | RealNaN | StateMarker
+ScalarValue: TypeAlias = int | float | bool | str | RealNaN | ComplexValue | StateMarker
 ReadValue: TypeAlias = ScalarValue | tuple["ReadValue", ...]
 InitialValue: TypeAlias = ScalarValue | list["InitialValue"] | tuple["InitialValue", ...]
 StreamCookie: TypeAlias = int | str | bytes

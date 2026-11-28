@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import re
 from .typing import ScalarValue
+from ._complex import ComplexInfo, ComplexValue, _validate_metadata
 
 from ._real import (RealClass, RealInfo, RoundingMode, info, int_to_digits, mode,
                     round_digits, value_from_bits, representation_bits)
@@ -16,7 +17,7 @@ from ._sentinels import UNDEFINED, is_marker
 from .errors import UnsupportedFeatureError
 from .profiles import ProcessorProfile
 from .results import Diagnostic, DestinationPath, IOCondition, validate_path
-from .types import DestinationType, ResolvedType, require_descriptor
+from .types import DestinationType, ResolvedType, require_descriptor, _component_type
 
 _ASCII_UPPER = str.maketrans("abcdefghijklmnopqrstuvwxyz", "ABCDEFGHIJKLMNOPQRSTUVWXYZ")
 
@@ -66,6 +67,7 @@ class ConversionResult:
     value: ScalarValue = UNDEFINED
     real: RealInfo | None = None
     diagnostic: Diagnostic | None = None
+    complex: ComplexInfo | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.type, ResolvedType):
@@ -75,7 +77,7 @@ class ConversionResult:
         if self.diagnostic is not None and not isinstance(self.diagnostic, Diagnostic):
             raise TypeError("diagnostic must be a Diagnostic")
         if self.condition is IOCondition.ERROR:
-            if self.value is not UNDEFINED or self.real is not None:
+            if self.value is not UNDEFINED or self.real is not None or self.complex is not None:
                 raise ValueError("a failed conversion has no usable value or representation")
             if self.diagnostic is None:
                 raise ValueError("a failed conversion needs a diagnostic")
@@ -92,6 +94,10 @@ class ConversionResult:
                     raise ValueError("real value and representation disagree")
             elif self.real is not None:
                 raise ValueError("only real destinations have real representation information")
+            if self.type.family == "complex":
+                _validate_metadata(self.value, self.complex, self.type.model["component_storage_bits"])
+            elif self.complex is not None:
+                raise ValueError("only complex destinations have complex representation metadata")
 
 
 def _resolve(destination, profile):
@@ -247,7 +253,8 @@ class TextConverter:
         if not isinstance(context, ConversionContext):
             raise TypeError("context must be a ConversionContext")
         allowed = {"integer": ("LIST", "I", "G"), "real": ("LIST", "F", "E", "D", "EN", "ES", "G"),
-                   "logical": ("LIST", "L", "G"), "character": ("LIST", "A", "G")}
+                   "logical": ("LIST", "L", "G"), "character": ("LIST", "A", "G"),
+                   "complex": ("LIST",)}
         if context.edit not in allowed[resolved.family]:
             raise ValueError("edit descriptor and destination type disagree")
         if resolved.kind not in resolved.profile.conversion_kinds(resolved.family):
@@ -263,6 +270,8 @@ class TextConverter:
         if path is not None:
             validate_path(path)
         context, resolved = self.context, self.type
+        if resolved.family == "complex":
+            return _convert_complex(text, resolved, context, path)
         if context.edit != "LIST":
             width = context.width
             if width is None:
@@ -296,6 +305,38 @@ def convert_text(text: str, destination: DestinationType | ResolvedType, *,
                  profile: ProcessorProfile | None = None, context: ConversionContext | None = None,
                  path: DestinationPath | None = None) -> ConversionResult:
     return TextConverter(destination, profile=profile, context=context).convert(text, path=path)
+
+
+def _convert_complex(text, resolved, context, path):
+    token = text.strip(" \t\r\n")
+    separator = ";" if context.decimal == "COMMA" else ","
+    boundaries = []
+    depth = 0
+    if token.startswith("(") and token.endswith(")"):
+        for index, char in enumerate(token[1:-1], 1):
+            if char == "(":
+                depth += 1
+            elif char == ")":
+                depth -= 1
+            elif char == separator and depth == 0:
+                boundaries.append(index)
+    if len(boundaries) != 1 or depth:
+        return ConversionResult(IOCondition.ERROR, resolved, diagnostic=Diagnostic(
+            "complex input requires a parenthesized pair of real values", path=path,
+            expected=resolved, excerpt=text, category="complex-pair"))
+    boundary = boundaries[0]
+    parts = token[1:boundary], token[boundary + 1:-1]
+    converter = TextConverter(_component_type(resolved), context=context)
+    converted = []
+    for name, part in zip(("real", "imag"), parts):
+        result = converter.convert(part, path=path)
+        if result.condition is not IOCondition.OK:
+            from dataclasses import replace
+            return ConversionResult(IOCondition.ERROR, resolved, diagnostic=replace(
+                result.diagnostic, expected=resolved, component=name))
+        converted.append(result)
+    return ConversionResult(IOCondition.OK, resolved, ComplexValue(converted[0].value, converted[1].value),
+                            complex=ComplexInfo(converted[0].real, converted[1].real))
 
 
 def round_decimal(significand: int, exponent: int, destination: DestinationType | ResolvedType, *,

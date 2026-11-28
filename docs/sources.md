@@ -245,3 +245,12 @@ The [runnable example](../examples/record_sources.py) exercises the delivered
 source API. [Target conversion](conversion.md) is implemented separately.
 The [reader facade](reader.md), [format interpretation](formats.md) and
 [binary record decoding](binary.md) build on these source contracts.
+
+M11 adds native complex sequences and distinguishes GNU advancing discard
+from record acquisition at a lone CR. When transfer has not already detected
+EOR, completing a READ can discard through the next LF, including later
+CR-delimited data. The shared engines apply this measured rule using buffered
+units, without seeking or arithmetic on text cookies. Physical EOF encountered
+only during that discard does not manufacture an EOF condition for the current
+successful statement; the following acquisition detects it. Direct record
+service acquisition/completion retains its documented logical-record protocol.

@@ -228,3 +228,36 @@ tests pass with eleven live checks skipped; 9,802 pass with the named compiler.
 The static consumer checks pass with mypy 1.20.2. Clean-install distribution
 checks run nine examples and 21 public Python blocks without a compiler or
 development dependencies. Existing reference bytes remain unchanged.
+
+## Complex models and three-engine sequences
+
+`tests/reference/complex_cases.py` defines 1,698 native cases for both supported
+component models. The owned `programs/complex.f90` separately measures default/
+available complex kinds, component kinds and storage, uses TRANSFER to print
+successful component bits without evaluating NaNs, and verifies internal-array
+transport by writing its prepared records back for byte comparison. Following
+reads/recovery are part of every applicable sequence. The capture includes
+eighteen native binary files under default/eight-/three-byte payload limits.
+
+`tests/sequence/test_complex_evidence.py` verifies catalogue/program/resource
+provenance and replays 2,888 binary, decoded-text and forward-only executions.
+Twelve native unchecked component-storage extensions are explicitly outside the
+typed contract; five truncated chained-record cases have bounded native-timeout
+observations and require bounded Python failure. An unentered dependent group
+after slash keeps the public lazy plan's unknown extent; native backing-array
+inspection is not used to fabricate scalar paths.
+
+`tests/unit/test_complex.py` and `tests/sequence/test_complex.py` add 52 generic
+checks for kind/layout resolution, exact initial values, independent NaNs and
+zeros, metadata validation, whole-value states, atomic assignment, dependencies,
+pending-imaginary colon, reversion, modes, positioning and recovery. The live
+reference test reproduces models, files, cases and classifications. Capture
+candidates and a derived runtime supplement with
+`python tools/probe_complex.py --compiler gfortran --output-dir build/complex-reference`.
+
+M11 gates on CPython 3.11.0 Windows x86-64: 12,732 compiler-independent tests,
+twelve live checks skipped; 12,744 full named-compiler tests. Static checks cover
+three consumer files and 24 invalid calls. Distribution gates run ten examples
+and 24 public Python blocks in a clean install without a compiler, checker or
+runtime dependencies. Earlier native evidence and the original profile/audit
+remain unchanged.

@@ -85,7 +85,7 @@ def test_missing_and_unavailable_profile_data(profile):
     with pytest.raises(ValueError, match="match catalogue"):
         fr.ProcessorProfile(data)
     with pytest.raises(ValueError, match="unknown type family"):
-        profile.available_kinds("complex")
+        profile.available_kinds("derived")
     with pytest.raises(fr.UnsupportedFeatureError):
         profile.model("integer", True)
     with pytest.raises(ValueError):

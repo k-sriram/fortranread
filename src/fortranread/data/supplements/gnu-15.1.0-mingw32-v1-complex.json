@@ -1,0 +1,89 @@
+{
+  "catalogue": {
+    "complex_kinds": [
+      4,
+      8,
+      10,
+      16
+    ],
+    "default_complex": 4
+  },
+  "models": {
+    "10": {
+      "component_kind": 10,
+      "component_order": null,
+      "component_storage_bits": 128,
+      "sample_hex": null,
+      "storage_bits": 256
+    },
+    "16": {
+      "component_kind": 16,
+      "component_order": null,
+      "component_storage_bits": 128,
+      "sample_hex": null,
+      "storage_bits": 256
+    },
+    "4": {
+      "component_kind": 4,
+      "component_order": [
+        "real",
+        "imag"
+      ],
+      "component_storage_bits": 32,
+      "sample_hex": "0000A03F000020C0",
+      "storage_bits": 64
+    },
+    "8": {
+      "component_kind": 8,
+      "component_order": [
+        "real",
+        "imag"
+      ],
+      "component_storage_bits": 64,
+      "sample_hex": "000000000000F43F00000000000004C0",
+      "storage_bits": 128
+    }
+  },
+  "policy_id": "gnu-15.1.0-mingw32-v1",
+  "profile_id": "gfortran-15.1.0-x86_64-w64-mingw32",
+  "provenance": {
+    "captured_utc": "2026-11-28T16:18:48.163331+00:00",
+    "compiler": {
+      "banner": "GNU Fortran (GCC) 15.1.0\r\nCopyright (C) 2025 Free Software Foundation, Inc.\r\nThis is free software; see the source for copying conditions.  There is NO\r\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+      "environment": {
+        "GFORTRAN_CONVERT_UNIT": null,
+        "GFORTRAN_DEFAULT_RECL": null,
+        "GFORTRAN_FORMATTED_BUFFER_SIZE": null,
+        "GFORTRAN_LIST_SEPARATOR": null,
+        "GFORTRAN_OPTIONAL_PLUS": null,
+        "GFORTRAN_STDERR_UNIT": null,
+        "GFORTRAN_STDIN_UNIT": null,
+        "GFORTRAN_STDOUT_UNIT": null,
+        "GFORTRAN_UNBUFFERED_ALL": null,
+        "GFORTRAN_UNBUFFERED_PRECONNECTED": null,
+        "GFORTRAN_UNFORMATTED_BUFFER_SIZE": null,
+        "LANG": "C.UTF-8",
+        "LC_ALL": "C.UTF-8",
+        "LC_NUMERIC": null
+      },
+      "executable": "C:\\Users\\ksri9\\gcc\\bin\\gfortran.exe",
+      "runtime": null,
+      "sha256": "f1acdb438d3ba6109391e697879e39c5358cfa31dd0b6256b089e1e0f6c99948",
+      "target": "x86_64-w64-mingw32",
+      "version": "15.1.0"
+    },
+    "evidence_path": "tests/fixtures/reference/complex.json",
+    "evidence_sha256": "57d5cabacda8397fd96df5032aa0a66870441006343581b87f17a5c7136bd5da",
+    "flags": [
+      "-ffree-form",
+      "-std=f2023",
+      "-fno-automatic",
+      "-fno-align-commons",
+      "-fcheck=mem",
+      "-O3",
+      "-Wall"
+    ],
+    "program_sha256": "1b70a8c80ff3eaddf2c4d7f6f52eb1527e15e1d222d494379044a9a7ac5e9eb3"
+  },
+  "schema_version": 1
+}

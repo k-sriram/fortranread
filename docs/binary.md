@@ -41,8 +41,8 @@ stream access and nonadvancing input are outside the initial scope.
 
 ## Primitive values
 
-The profile supports integer/logical kinds 1/2/4/8/16, real kinds 4/8 and
-character kind 1. Kinds 10/16 for real and kind 4 for character remain
+The profile supports integer/logical kinds 1/2/4/8/16, real/complex kinds 4/8
+and character kind 1. Kinds 10/16 for real/complex and kind 4 for character remain
 unavailable because their exact value contracts are not implemented.
 `profile.binary_kinds(family)` reports the implemented binary kinds.
 
@@ -203,3 +203,21 @@ Capture writes a candidate artifact and never replaces reviewed evidence.
 Only successful native reads expose values; TRANSFER reports real/logical
 storage bits without evaluating NaNs or noncanonical logical truth. There is
 no public binary writer.
+
+## Complex storage
+
+Complex kinds 4/8 use the approved supplement's component kinds, widths and
+real-then-imaginary order. Each component decodes through the same exact real
+storage service, including independent NaN sign/signaling/payload bits and
+signed zeros. One `ComplexValue` and paired `.complex` metadata are published
+atomically; `.real` remains None. A requested component can cross chained
+subrecords. Failure halfway through a value invalidates the whole destination
+and earlier effective assignments; `Diagnostic.component` identifies its part.
+
+The [complex corpus](../tests/fixtures/reference/complex.json) includes eighteen
+native binary files across default/eight-/three-byte payload limits, mixed and
+dependent plans, partial records and positioning/recovery. Five truncated
+chained-record cases hang in the native runtime and are captured with a
+three-second limit. The Python reader reports bounded requested-data failure;
+no native condition or defined value is fabricated for a timeout. This extends
+the existing distinction between valid framing and damaged-input limitations.

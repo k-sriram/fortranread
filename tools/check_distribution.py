@@ -16,7 +16,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_DOCS = ("README.md", "docs/reader.md", "docs/formats.md", "docs/binary.md",
                "docs/shared-contracts.md", "docs/conversion.md", "docs/sources.md", "docs/integration.md",
-               "docs/api.md", "docs/extensions.md")
+               "docs/api.md", "docs/extensions.md", "docs/complex.md")
 
 
 def check(directory):
@@ -29,7 +29,8 @@ def check(directory):
         names = package.namelist()
         for name in ("fortranread/reader.py", "fortranread/formatted.py", "fortranread/unformatted.py",
                      "fortranread/binary.py", "fortranread/py.typed",
-                     "fortranread/data/profiles/gfortran-15.1.0-x86_64-w64-mingw32.json"):
+                     "fortranread/data/profiles/gfortran-15.1.0-x86_64-w64-mingw32.json",
+                     "fortranread/data/supplements/gnu-15.1.0-mingw32-v1-complex.json"):
             if name not in names:
                 raise ValueError(f"wheel resource missing: {name}")
         if any(name.startswith(("tests/", "tools/", "examples/")) for name in names):
@@ -44,7 +45,9 @@ def check(directory):
             "tests/fixtures/reference/extended-formats.json", "tests/reference/extended_formats_cases.py",
             "tests/reference/programs/extended_formats.f90", "tools/probe_extended_formats.py",
             "examples/format_families.py", "examples/typed_api.py", "tools/check_typing.py",
-            "tests/typing/contracts.py", "tests/typing/invalid.py"]
+            "tests/typing/contracts.py", "tests/typing/invalid.py", "examples/complex_reads.py",
+            "tests/fixtures/reference/complex.json", "tests/reference/complex_cases.py",
+            "tests/reference/programs/complex.f90", "tools/probe_complex.py"]
         for name in required:
             if not any(entry.endswith("/" + name) for entry in names):
                 raise ValueError(f"source archive resource missing: {name}")

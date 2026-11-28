@@ -8,6 +8,7 @@ from .conversion import ConversionContext, TextConverter
 from ._execution import _Statement, _Stop
 from .results import Diagnostic, IOCondition
 from .state import FilePosition
+from .types import _component_type
 
 
 @dataclass(frozen=True)
@@ -17,7 +18,7 @@ class _Value:
 
 
 class _Scanner:
-    def __init__(self, source, decimal):
+    def __init__(self, source, decimal, rounding):
         self.source = source
         self.separator = ";" if decimal == "COMMA" else ","
         self.after_value = False
@@ -28,6 +29,8 @@ class _Scanner:
         self.internal_ff = False
         self.policy = source.profile.list_directed_policy
         self.needs_finish = False
+        self.context = ConversionContext(decimal=decimal, rounding=rounding)
+        self.complex_component = None
 
     def peek(self):
         record = self.source.current_record
@@ -42,13 +45,14 @@ class _Scanner:
     def record(self):
         event = self.source.next_record()
         if event.condition is not IOCondition.OK:
-            diagnostic = replace(event.diagnostic, position=event.position) if event.diagnostic else None
+            diagnostic = (replace(event.diagnostic, position=event.position, component=self.complex_component)
+                          if event.diagnostic else None)
             raise _Stop(event.condition, diagnostic)
 
     def fail(self, message, position=None, excerpt=None):
         raise _Stop(IOCondition.ERROR, Diagnostic(
             message, position=position or self.source.position,
-            source=self.source.identity, excerpt=excerpt, category="list-directed"))
+            source=self.source.identity, excerpt=excerpt, category="list-directed", component=self.complex_component))
 
     def space(self, cross_records):
         while True:
@@ -84,6 +88,12 @@ class _Scanner:
             self.record()  # The measured scanner requests one unit beyond slash.
         self.terminated = True
 
+    def internal_ff_endfile(self):
+        position = self.source.position
+        event = self.source.internal_endfile()
+        raise _Stop(event.condition, replace(event.diagnostic, position=position,
+                                             component=self.complex_component))
+
     def next(self, destination):
         if self.repeat_left:
             if self.repeated.text is not None and self.repeat_type != (destination.family, destination.kind):
@@ -103,6 +113,8 @@ class _Scanner:
         self.after_value = False
         position = self.source.position
         char = self.peek()
+        if char == "\xff" and self.source.capabilities.internal and destination.family == "complex":
+            self.internal_ff_endfile()
         if char == "/":
             self.slash()
             return None
@@ -152,6 +164,8 @@ class _Scanner:
 
     def literal(self, destination, prefix):
         char = self.peek()
+        if not prefix and destination.family == "complex" and char == "(":
+            return self.complex_literal(destination)
         if not prefix and destination.family == "character" and char in ("'", '"'):
             quote = self.take()
             content = []
@@ -194,6 +208,80 @@ class _Scanner:
             content.append(self.take())
         return "".join(content)
 
+    def complex_literal(self, destination):
+        content = [self.take()]
+        part = []
+        converter = TextConverter(_component_type(destination), context=self.context)
+        component = "real"
+        self.complex_component = component
+        depth = 1
+        validated = False
+        start = self.source.position
+
+        def validate():
+            # GNU diagnoses a completed bad component before requesting the
+            # next record. Deferring all conversion until ')' would report a
+            # later EOF in place of that error.
+            nonlocal validated
+            if not validated:
+                result = converter.convert("".join(part))
+                if result.condition is not IOCondition.OK:
+                    raise _Stop(result.condition, replace(result.diagnostic, position=start,
+                                source=self.source.identity, component=component))
+                validated = True
+
+        while True:
+            char = self.peek()
+            if char == "\xff" and self.source.capabilities.internal:
+                if part:
+                    validate()
+                self.internal_ff_endfile()
+            if char is None:
+                if part:
+                    validate()
+                content.append("\n")
+                self.record()
+                continue
+            if depth == 1 and char in " \t\r\n":
+                if part:
+                    validate()
+                content.append(self.take())
+                continue
+            if depth == 1 and char == self.separator:
+                if component != "real":
+                    self.fail("complex value has more than two components", excerpt="".join(content[:256]))
+                validate()
+                content.append(self.take())
+                component = "imag"
+                self.complex_component = component
+                part = []
+                validated = False
+                start = self.source.position
+                continue
+            if depth == 1 and char == ")":
+                if component != "imag":
+                    self.fail("complex value requires a component separator", excerpt="".join(content[:256]))
+                validate()
+                content.append(self.take())
+                self.complex_component = None
+                following = self.peek()
+                if following == "\xff" and self.source.capabilities.internal:
+                    self.take()  # GNU consumes its EOF sentinel as a pair boundary here.
+                    return "".join(content)
+                if following is not None and following not in " \t\r\n/" and following != self.separator:
+                    self.fail("complex value is followed by a nonseparator", excerpt="".join(content[:256]))
+                return "".join(content)
+            if char == "/" or depth == 1 and validated:
+                self.fail("invalid character after a complex component", excerpt="".join(content[:256]))
+            if not part:
+                start = self.source.position
+            part.append(self.take())
+            content.append(part[-1])
+            if char == "(":
+                depth += 1
+            elif char == ")":
+                depth -= 1
+
 
 def execute_list(source, plan, modes):
     """Execute list input through the shared statement protocol."""
@@ -201,7 +289,7 @@ def execute_list(source, plan, modes):
     context = ConversionContext(decimal=modes.decimal, blank=modes.blank, rounding=modes.rounding)
     converters = {descriptor: TextConverter(resolved, context=context)
                   for descriptor, resolved in statement.types.items()}
-    scanner = _Scanner(source, modes.decimal)
+    scanner = _Scanner(source, modes.decimal, modes.rounding)
 
     def transfer():
         while not scanner.terminated:
@@ -219,6 +307,10 @@ def execute_list(source, plan, modes):
             else:
                 statement.convert(converters[pending.type.declaration], token.text, token.position)
             scanner.accepted()
+        if not source.capabilities.internal and source.current_record.terminator == "\r":
+            diagnostic = source._discard_to_lf()
+            if diagnostic is not None:
+                raise _Stop(IOCondition.ERROR, diagnostic)
         return scanner.terminated
 
     return statement.run(transfer)

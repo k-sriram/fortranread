@@ -15,7 +15,8 @@ from .state import EndfileState, FilePosition, PositionKnowledge, ReaderLifecycl
 from .sources import (
     ConnectionModes, FormattedSource, RecordEvent, SourceCapabilities, SourceRecord, TextStreamPolicy,
 )
-from .types import Character, DestinationType, DoublePrecision, Integer, Logical, Real, ResolvedType
+from ._complex import ComplexInfo, ComplexValue
+from .types import Complex, Character, DestinationType, DoublePrecision, Integer, Logical, Real, ResolvedType
 from .typing import BinaryStream, InitialValue, ReadValue, ScalarValue, StateMarker, StreamCookie, TextStream
 from .conversion import (
     ConversionContext, ConversionResult, RealClass, RealInfo, RoundingMode,
@@ -31,7 +32,7 @@ __version__ = "0.1.0.dev0"
 
 __all__ = [
     "FortranReader", "Format", "UNCHANGED", "UNDEFINED", "Integer", "Real", "DoublePrecision", "Logical",
-    "Character", "DestinationType", "ResolvedType", "ProcessorProfile", "DEFAULT_PROFILE",
+    "Complex", "ComplexValue", "ComplexInfo", "Character", "DestinationType", "ResolvedType", "ProcessorProfile", "DEFAULT_PROFILE",
     "ScalarValue", "ReadValue", "InitialValue", "StateMarker", "StreamCookie", "BinaryStream", "TextStream",
     "Field", "Repeat", "ReadPlan", "ReadContext", "PlanExecution", "PlanProgress",
     "PendingDestination", "IOCondition", "DefinitionState", "AssignmentState",

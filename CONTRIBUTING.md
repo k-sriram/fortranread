@@ -73,7 +73,8 @@ per-component metadata contract for M11, and reviewed policy binding for M12.
 Keep future interfaces clearly separate from current exports and capabilities.
 
 After installing `.[dev]`, run `python tools/check_typing.py`. It checks
-`examples/typed_api.py` and `tests/typing/contracts.py` in strict consumer mode,
+`examples/typed_api.py`, `examples/complex_reads.py` and
+`tests/typing/contracts.py` in strict consumer mode,
 then verifies the exact diagnostic codes for all marked negative examples in
 `tests/typing/invalid.py`. Do not suppress consumer errors or replace imported
 interfaces with Any. Internal imported implementation diagnostics are outside
@@ -87,3 +88,11 @@ A new recorded build needs its own reviewed policy binding and evidence;
 copying a compiler name, kind catalogue or hash must not grant that policy.
 Keep original captured profile/fixture bytes frozen and put new measurements
 in separately reviewed artifacts.
+
+Complex measurements are separate from the original schema-1 profile capture.
+`python tools/probe_complex.py --compiler gfortran` writes candidate evidence
+and a derived supplement. Review its native models, array transport checks,
+binary files, explicit scope/timeout classifications and provenance before
+updating the fixture or packaged supplement. Valid native observations never
+evaluate failed destinations. Damaged chained-record probes use a bounded
+subprocess timeout; do not turn a timeout into a synthetic native condition.

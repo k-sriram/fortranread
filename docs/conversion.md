@@ -244,3 +244,19 @@ measurements, runtime identity, environment, flags or adapter representation
 cannot retain conversion support merely by preserving the compiler hash.
 Exact mathematical real conversion remains available for supported declared
 models without a processor text policy.
+
+## Complex conversion
+
+`TextConverter(Complex(...))` and `convert_text()` accept one complete isolated
+list-directed pair. They compose two real conversions under the active decimal
+and rounding policy and publish one `ComplexValue` only after both succeed.
+Real edit contexts for a whole complex value are rejected; the formatted
+executor applies its two edits separately. `round_decimal()` remains real-only.
+
+`ConversionResult.complex` is optional `ComplexInfo(real, imag)`; scalar `.real`
+remains None for a complex destination. Each component has independent exact
+bits, rounding and flags. Errors publish UNDEFINED with neither metadata field;
+`Diagnostic.component` can identify real/imag while its expected type/path
+identify the complete destination. `BinaryConverter` decodes a complete complex
+primitive using measured component layout, retaining exact `RealNaN` values.
+See [the complex guide](complex.md) and [typed example](../examples/complex_reads.py).

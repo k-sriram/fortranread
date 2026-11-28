@@ -4,9 +4,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum
+from typing import Literal
 from .typing import ReadValue, ScalarValue, StateMarker
 
 from ._real import RealInfo, representation_bits
+from ._complex import ComplexInfo, _validate_metadata
 from ._sentinels import UNCHANGED, UNDEFINED, is_marker
 from .state import FilePosition, PositionKnowledge
 from .types import ResolvedType
@@ -46,6 +48,7 @@ class DestinationResult:
     value: ScalarValue = UNCHANGED
     assignment: AssignmentState = AssignmentState.UNCHANGED
     real: RealInfo | None = None
+    complex: ComplexInfo | None = None
 
     def __post_init__(self) -> None:
         validate_path(self.path)
@@ -64,6 +67,11 @@ class DestinationResult:
             bits = representation_bits(self.value, self.type.storage_bits)
             if self.real.bits != bits:
                 raise ValueError("real metadata disagrees with the destination representation")
+
+        if self.complex is not None:
+            if self.type.family != "complex" or self.assignment is not AssignmentState.ASSIGNED:
+                raise ValueError("complex metadata requires an assigned complex destination")
+            _validate_metadata(self.value, self.complex, self.type.model["component_storage_bits"])
 
     @property
     def definition(self) -> DefinitionState:
@@ -117,6 +125,7 @@ class Diagnostic:
     source: str | None = None
     excerpt: str | None = None
     category: str | None = None
+    component: Literal["real", "imag"] | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.message, str):
@@ -131,6 +140,8 @@ class Diagnostic:
             value = getattr(self, key)
             if value is not None and not isinstance(value, str):
                 raise TypeError(f"{key} must be a string")
+        if self.component is not None and self.component not in ("real", "imag"):
+            raise ValueError("diagnostic component must be real, imag or None")
         if self.excerpt is not None:
             object.__setattr__(self, "excerpt", self.excerpt[:256])
 

@@ -185,6 +185,7 @@ compare semantic results and fixture bytes rather than those incidental paths.
 | Target conversion | Implemented and verified in M4; exact backend and explicit processor deviations. |
 | Public reader and list-directed engine | Implemented and verified in M5. |
 | Explicit formats and internal-file execution | Implemented and verified in M6. |
+| Complex input | Kinds 4/8 across all three engines, exact paired metadata and measured component layout in M11. |
 | Sequential unformatted engine | Implemented and verified in M7. |
 | Mixed-engine and recovery sequences | Implemented and verified in M8. |
 | Common format families and controls | L/D/ES/EN/G, P, T/TL/TR and colon implemented and verified in M10. |
@@ -202,9 +203,9 @@ verification on every such interpreter.
 
 | Area | Implemented boundary |
 | --- | --- |
-| List-directed | Integer/logical kinds 1/2/4/8/16, real 4/8, character 1; nulls, repetitions, delimiters and slash. |
+| List-directed | Integer/logical kinds 1/2/4/8/16, real 4/8, complex 4/8, character 1; nulls, repetitions, delimiters and slash. |
 | Explicit formats | A/Aw, I/Iw.m, L, F/E/D/ES/EN/G; signed P, X/T/TL/TR, colon, finite repeated/nested groups, slash and reversion. G dispatches by declared family; A includes the GNU real-storage extension. |
-| Unformatted | Integer/logical kinds 1/2/4/8/16, real 4/8 and character 1; little-endian data, four-byte signed markers and chained subrecords. |
+| Unformatted | Integer/logical kinds 1/2/4/8/16, real 4/8, complex 4/8 and character 1; little-endian data, four-byte signed markers and chained subrecords. |
 | Destinations and plans | Scalars, mixed types, flat arrays and ordered nested/dependent repetitions; caller defines transfer order and supplies external bounds. |
 | Decimal/blank | POINT or COMMA; NULL or ZERO; statement controls and DC/DP/BN/BZ format controls as applicable. |
 | Padding | YES or NO with the measured external/internal, editing-family and short-record policies. |
@@ -212,7 +213,7 @@ verification on every such interpreter.
 | Encoding | UNKNOWN/DEFAULT with Latin-1 character units; decoded text requires an explicit lossless policy and untranslated newlines. |
 | Conditions | OK, EOF and ERROR with destination invalidation and recovery; advancing PAD=NO raw EOR normalizes to ERROR. The result model represents EOR for future nonadvancing support. |
 | Extensions and limits | Bare X, lone-CR positioning, the measured real conversion deviations and A-to-real storage transfer are explicit processor policies. Binary logical bytes must be canonical; damaged-stream skip limits are documented separately. |
-| Explicitly unsupported | Complex and namelist input, B/O/Z, EX, sign/string editing, unlimited format groups and additional edit families, nonadvancing/direct/stream access, extended real 10/16, character 4, UTF-8 decoding, other binary byte orders/marker widths and general storage association. |
+| Explicitly unsupported | Namelist input, complex kinds 10/16, B/O/Z, EX, sign/string editing, unlimited format groups and additional edit families, nonadvancing/direct/stream access, extended real 10/16, character 4, UTF-8 decoding, other binary byte orders/marker widths and general storage association. |
 
 ### Source capabilities
 
@@ -452,7 +453,7 @@ or additional platform compatibility.
 
 ## M9 API review and extension contracts
 
-The [public API contract](api.md) inventories all 65 root exports and documents
+At M9 completion, the [public API contract](api.md) inventoried 65 root exports and documented
 caller and extension services, keyword controls, result shapes, exceptions,
 ownership, recovery, versioning and migrations. Public source annotations now
 cover the supported callable/data boundary. `DestinationType`, typed value
@@ -481,5 +482,41 @@ invalid calls; public annotation audits and profile-binding mutation/recovery
 tests run under ordinary pytest. Wheel/source gates execute all nine examples
 and 21 public Python blocks in a clean install with no compiler, development
 tools or runtime dependencies. M1-M10 native evidence and profile bytes remain
-unchanged. The package version is still a development version; M11-M14 and
-the final 1.0 qualification remain pending.
+unchanged. This records the M9 gate; subsequent capabilities are described below.
+
+## M11 complex input
+
+Complex kinds 4/8 are implemented across list-directed, explicit and sequential
+unformatted input. `ComplexValue` preserves both component carriers, signed
+zeros and exact binary `RealNaN` values. `ComplexInfo` exposes independent
+representation/rounding metadata through `.complex`; the scalar `.real` field
+remains None. Initial components must already fit the measured model exactly.
+One complex value has one path and atomic assignment, with no partial metadata
+or dependency-visible half-value. Whole-value null/retained/undefined states,
+mixed/dependent plans, recovery and convenience/detailed interfaces share the
+existing contracts. The [complex guide](complex.md) defines the full boundary.
+
+The approved measurement supplement adds default/available complex kinds,
+component kinds, storage sizes and verified real-then-imaginary order without
+altering the original profile JSON. Available complex kinds 10/16 remain
+unimplemented exact carriers. Data-only captures do not inherit a supplement.
+The public API now has 68 root exports, and typed consumer checks cover the
+complex carrier, metadata, initial-value and diagnostic interfaces.
+
+The [reviewed corpus](../tests/fixtures/reference/complex.json) contains 1,698
+native sequences, eighteen binary files and 2,888 ordinary transport replays.
+It records byte-verified internal-array preparation, exact component bits,
+raw IOSTAT/hex IOMSG, following reads and compiler/runtime/environment/command
+provenance. Twelve unchecked A/L component-storage cases document excluded GNU
+extensions; the typed library reports ERROR. Five damaged chained-record cases
+time out natively under a three-second limit; Python reports bounded requested-
+data failure, without an invented native condition. Internal complex 0xff
+sentinels and advancing lone-CR discard have explicit measured policies/tests.
+
+On CPython 3.11.0 Windows x86-64, 12,732 compiler-independent tests pass with
+twelve live checks skipped; 12,744 pass with the named compiler. Three strict
+consumer files and all 24 invalid-call checks pass with mypy 1.20.2. Wheel/source
+gates execute ten examples and 24 public Python blocks in a compiler-free clean
+install with no runtime/development dependencies. M1-M10 native programs,
+fixtures, original profile and source audit remain unchanged. The package is
+still a development release; M12-M14 remain pending.

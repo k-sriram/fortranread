@@ -24,10 +24,11 @@ Descriptors are immutable library objects. Python type objects are rejected
 where a descriptor is required. Defaults are resolved against the selected
 profile; a kind identifier does not imply a byte count.
 
-| Family | Measured available kinds | M2 declaration kinds |
+| Family | Measured available kinds | Implemented declaration kinds |
 | --- | --- | --- |
 | Integer | 1, 2, 4, 8, 16 | 1, 2, 4, 8, 16 |
 | Real | 4, 8, 10, 16 | 4, 8 |
+| Complex | 4, 8, 10, 16 (approved supplement) | 4, 8 |
 | Logical | 1, 2, 4, 8, 16 | 1, 2, 4, 8, 16 |
 | Character | 1, 4 | 1 |
 
@@ -68,6 +69,7 @@ or truncation.
 | --- | --- |
 | Integer | A Python integer in the target range, excluding booleans. |
 | Real | A Python float or integer exactly representable in the target model, or a `RealNaN` with the matching storage width. Integers are returned as exact floats. |
+| Complex | A `ComplexValue` whose two float/`RealNaN` components already fit the measured component model exactly. |
 | Logical | A Python boolean. |
 | Character | A string of exactly the declared length, with code points 0-255. |
 
@@ -210,5 +212,14 @@ Dynamic field names require explicit narrowing in static consumers; they do not
 change runtime definition checks. See the compiler-free
 [typed example](../examples/typed_api.py) and
 [extension consumer contracts](../tests/typing/contracts.py). The separately
-specified [complex extension](extensions.md) retains one scalar plan destination
-and adds per-component metadata when implemented.
+implemented [complex extension](complex.md) retains one scalar plan destination
+and adds per-component metadata.
+
+M11 implements `Complex`, immutable `ComplexValue` and paired `ComplexInfo`.
+Complex values join the existing carrier unions and retain one scalar path,
+definition and assignment state. `PlanExecution.assign(..., complex=...)`
+accepts optional paired metadata; `DestinationResult.complex` and
+`ConversionResult.complex` expose it. Existing positional fields remain in
+their original order. `Diagnostic.component` adds an optional real/imag tag.
+Exact initial validation and complete-value dependency visibility preserve the
+same lazy-plan and failure contracts. See [complex destinations](complex.md).

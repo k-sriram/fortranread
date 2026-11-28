@@ -5,7 +5,9 @@ from dataclasses import replace
 from ._execution import _Statement, _Stop
 from .conversion import ConversionContext, TextConverter
 from .binary import BinaryConverter
-from .types import Character
+from .types import Character, _component_type
+from ._complex import ComplexInfo, ComplexValue
+from .results import IOCondition
 
 
 _MODES = {
@@ -26,6 +28,7 @@ class _Formatted:
         self.virtual_padding = False
         self.converters = {}
         self.scale = 0
+        self.complex_parts = []
         self.reset_cursor()
 
     def reset_cursor(self):
@@ -190,7 +193,19 @@ class _Formatted:
             return
         if key not in self.converters:
             self.converters[key] = TextConverter(destination, context=context)
-        self.statement.convert(self.converters[key], text, position)
+        converted = self.statement.convert(self.converters[key], text, position,
+                                           assign=self.statement.component is None)
+        if self.statement.component is not None:
+            self.complex_parts.append(converted)
+            if len(self.complex_parts) == 2:
+                real, imag = self.complex_parts
+                self.statement.execution.assign(ComplexValue(real.value, imag.value),
+                                                complex=ComplexInfo(real.real, imag.real))
+                self.statement.pending = None
+                self.statement.component = None
+                self.complex_parts = []
+            else:
+                self.statement.component = "imag"
 
     def transfer(self):
         if not self.format.has_data and self.statement.next_destination() is not None:
@@ -214,6 +229,12 @@ class _Formatted:
                     destination = self.statement.next_destination()
                     if destination is None:
                         return self.complete()
+                    if destination.type.family == "complex":
+                        self.statement.component = "imag" if self.complex_parts else "real"
+                        if edit.code not in self.source.profile.formatted_policy["complex_component_edits"]:
+                            self.statement.fail("complex components require real data editing", category="edit-type")
+                        self.field(edit, _component_type(destination.type))
+                        continue
                     expected = {"A": "character", "I": "integer", "L": "logical", "F": "real", "E": "real",
                                 "D": "real", "EN": "real", "ES": "real", "G": destination.type.family}[edit.code]
                     storage_a = (edit.code == "A" and destination.type.family == "real" and
@@ -238,6 +259,10 @@ class _Formatted:
             if (not self.source.current_record.terminator and
                     (self.modes.pad == "NO" or self.used == 0)):
                 self.statement.record()
+            if self.source.current_record.terminator == "\r" and not self.seen_eor:
+                diagnostic = self.source._discard_to_lf()
+                if diagnostic is not None:
+                    raise _Stop(IOCondition.ERROR, diagnostic)
             self.retain_unread()
         return False
 

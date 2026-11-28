@@ -22,7 +22,7 @@ def run(*paths: str) -> subprocess.CompletedProcess[str]:
 def main() -> None:
     if importlib.util.find_spec("mypy") is None:
         raise SystemExit("Install the development extra to run typing checks: pip install -e '.[dev]'")
-    positive = run("examples/typed_api.py", "tests/typing/contracts.py")
+    positive = run("examples/typed_api.py", "examples/complex_reads.py", "tests/typing/contracts.py")
     if positive.returncode:
         raise SystemExit(positive.stdout + positive.stderr)
     path = ROOT / "tests/typing/invalid.py"
@@ -35,7 +35,7 @@ def main() -> None:
     if negative.returncode != 1 or actual != expected or len(errors) != len(expected) or negative.stderr:
         raise SystemExit(f"Static rejection mismatch: expected {sorted(expected)}, got {sorted(actual)}\n"
                          + negative.stdout + negative.stderr)
-    print(f"Strict consumer checks passed for two files; all {len(expected)} invalid calls were rejected.")
+    print(f"Strict consumer checks passed for three files; all {len(expected)} invalid calls were rejected.")
 
 
 if __name__ == "__main__":

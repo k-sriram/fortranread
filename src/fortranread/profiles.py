@@ -276,15 +276,24 @@ class ProcessorProfile:
 
     @property
     def catalogue(self) -> Mapping[str, Any]:
-        return self.data["measured"]["catalogue"]
+        base = self.data["measured"]["catalogue"]
+        if self.policy_id is None:
+            return base
+        return MappingProxyType({**base, **_complex_supplement()["catalogue"]})
 
     def available_kinds(self, family: str) -> tuple[int, ...]:
         self._family(family)
-        return self.catalogue[f"{family}_kinds"]
+        return self.catalogue.get(f"{family}_kinds", ())
 
     def declaration_kinds(self, family: str) -> tuple[int, ...]:
-        """Kinds with exact M2 value carriers; this does not advertise reads."""
+        """Kinds with exact value carriers; this does not advertise reads."""
         kinds = self.available_kinds(family)
+        if family == "complex":
+            real_kinds = self.declaration_kinds("real")
+            return tuple(kind for kind in kinds if self.model(family, kind)["component_kind"] in real_kinds and
+                         self.model(family, kind)["component_order"] == ("real", "imag") and
+                         self.model(family, kind)["component_storage_bits"] ==
+                         self.model("real", self.model(family, kind)["component_kind"])["storage_bits"])
         if family == "real":
             if (sys.float_info.radix, sys.float_info.mant_dig, sys.float_info.max_exp) != (2, 53, 1024):
                 return ()
@@ -348,7 +357,10 @@ class ProcessorProfile:
         return MappingProxyType({"max_repeat": 200000000,
                                  "repeat_requires_same_type_and_kind": True,
                                  "internal_ff_terminates_character": True,
-                                 "final_unterminated_slash_requires_lookahead": True})
+                                 "final_unterminated_slash_requires_lookahead": True,
+                                 "complex_pair": "PARENTHESIZED_REAL_PAIR",
+                                 "internal_ff_complex": "EOF_INSIDE_PAIR_BOUNDARY_AFTER_PAIR",
+                                 "lone_cr_completion": "DISCARD_TO_LF"})
 
     @property
     def formatted_policy(self) -> Mapping[str, Any]:
@@ -372,16 +384,20 @@ class ProcessorProfile:
                                  "colon": True,
                                  "logical_leading_spaces": "ASCII_SPACE_ONLY",
                                  "empty_logical_field": "ERROR",
-                                 "padded_backtab": "BUFFERED_RECORD_REPLAY"})
+                                 "padded_backtab": "BUFFERED_RECORD_REPLAY",
+                                 "complex_component_edits": ("F", "E", "D", "ES", "EN", "G"),
+                                 "lone_cr_completion_without_eor": "DISCARD_TO_LF"})
 
     def model(self, family: str, kind: int) -> Mapping[str, Any]:
         if type(kind) is not int or kind not in self.available_kinds(family):
             raise UnsupportedFeatureError(f"{self.id}: unavailable {family} kind {kind!r}")
+        if family == "complex":
+            return _complex_supplement()["models"][str(kind)]
         return self.data["measured"]["models"][family][str(kind)]
 
     @staticmethod
     def _family(family: str) -> None:
-        if family not in FAMILIES:
+        if family not in (*FAMILIES, "complex"):
             raise ValueError(f"unknown type family {family!r}")
 
 
@@ -398,3 +414,23 @@ def _policy_key(data: Mapping[str, Any]) -> tuple[Any, ...]:
 @lru_cache(maxsize=1)
 def _reference_policy_key() -> tuple[Any, ...]:
     return _policy_key(ProcessorProfile.load().data)
+
+
+@lru_cache(maxsize=1)
+def _complex_supplement() -> Mapping[str, Any]:
+    data = json.loads(files("fortranread.data.supplements").joinpath(
+        "gnu-15.1.0-mingw32-v1-complex.json").read_text(encoding="utf-8"))
+    if data["schema_version"] != 1 or data["policy_id"] != "gnu-15.1.0-mingw32-v1":
+        raise ValueError("complex supplement has no approved policy binding")
+    catalogue = data["catalogue"]
+    kinds = catalogue["complex_kinds"]
+    if catalogue["default_complex"] not in kinds or set(data["models"]) != {str(k) for k in kinds}:
+        raise ValueError("complex supplement models disagree with the kind catalogue")
+    for kind in kinds:
+        _integer(kind, "complex kind")
+        model = data["models"][str(kind)]
+        _integer(model["component_kind"], "complex component kind")
+        bits = _integer(model["component_storage_bits"], "complex component storage")
+        if model["storage_bits"] != 2 * bits or model["component_order"] not in (None, ["real", "imag"]):
+            raise ValueError("invalid measured complex component layout")
+    return _freeze(data)

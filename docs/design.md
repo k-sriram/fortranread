@@ -34,7 +34,7 @@ The initial scope covers sequential input:
 | Area | Initial capability |
 | --- | --- |
 | Sources | External files, existing streams and internal character records. |
-| List-directed input | Integer, real, logical and character destinations; separators, repetitions, nulls and slash termination. |
+| List-directed input | Integer, real, complex, logical and character destinations; separators, repetitions, nulls and slash termination. |
 | Explicit formats | A/Aw, I, L, F/E/D/ES/EN/G editing; P scaling, X/T/TL/TR positioning, colon, mode controls, finite repeats, nested groups, slash and reversion. |
 | Unformatted input | Sequential records in the selected processor representation. |
 | Destination lists | Scalars, mixed types, homogeneous arrays, nested repetitions and counts determined earlier in a read. |
@@ -43,7 +43,7 @@ The initial scope covers sequential input:
 | Types | Explicit descriptors and the kinds needed by the initial processor profile. |
 
 The interfaces also distinguish end-of-record, although nonadvancing input is a
-later extension. Further extensions include namelist input, complex input,
+later extension. Further extensions include namelist input,
 additional edit descriptors and kinds, direct and stream access, and
 nonadvancing operations. An unavailable operation produces an explicit
 unsupported-feature error.
@@ -306,6 +306,7 @@ Callers declare destinations using immutable library-defined descriptors:
 | `Real()` | The profile's default real kind. |
 | `Real(kind=k)` | Real kind `k` in the selected profile. |
 | `DoublePrecision()` | The profile's double-precision real type. |
+| `Complex(kind=k)` | Complex kind `k`, with measured real component kind/layout; omission selects the measured default. |
 | `Logical(kind=k)` | Logical kind `k`; omission selects the default. |
 | `Character(length=n, kind=k)` | A fixed-length character destination; omission of kind selects the default. |
 
@@ -377,10 +378,10 @@ Assignment is tracked separately from definition state. A retained known value
 and a newly assigned equal value are distinguishable. A null or slash does not
 make an initially undefined destination defined.
 
-### 5.4 Complex extension contract
+### 5.4 Complex contract
 
 The [complex specification](extensions.md#complex-declaration-and-value-contract)
-defines the next intrinsic destination family. `Complex(kind=None)` resolves
+defines the complex destination family. `Complex(kind=None)` resolves
 an explicitly measured component-kind/layout relationship. Its defined carrier
 is immutable `ComplexValue(real, imag)`, with float or exact `RealNaN`
 components, and representation metadata is a pair of `RealInfo` objects.
@@ -393,8 +394,8 @@ real metadata or positional fields. Explicit input composes two real edits,
 list-directed input consumes one parenthesized pair, and binary input follows
 the verified component storage order. The extension document specifies initial
 values, converter boundaries, colon/reversion between components and evidence
-requirements. These are design contracts for implementation, not current
-exports or a claim that complex reads are available.
+requirements. The [complex guide](complex.md) records the implemented boundary
+and its measured processor behavior.
 
 ## 6. Read operations and public results
 
@@ -620,7 +621,8 @@ conversion layer used by other input engines. Control editing updates the
 operation's modes and cursor. I requires integer destinations, L requires
 logical destinations, and F/E/D/ES/EN require real destinations. G dispatches
 to integer, real, logical or character conversion from the declared type;
-its nonreal input ignores digits and scale. P scales exact real input only
+complex destinations consume two real component edits. Digits and scale
+affect only real G components. P scales exact real input only
 when no explicit exponent appears, before target rounding. T/TL/TR move
 within a buffered record without seeking, and colon terminates format control
 once the effective input list is exhausted. Trailing controls that remain effective after the
@@ -653,7 +655,9 @@ library.
 retains finite repeats and nested groups without expanding them. Invalid
 syntax and unsupported families fail before source consumption. Scale, blank,
 decimal and round controls apply to that statement and persist across
-reversion. A type/edit mismatch is a formatted I/O error. A editing supports
+reversion. A type/edit mismatch is a formatted I/O error. A complex destination keeps
+one pending path while its two real component edits, intervening controls and
+reversion execute; it becomes assigned only when both components succeed. A editing supports
 character destinations and the named GNU profile's real-storage extension
 described above; other noncharacter A destinations remain outside the contract.
 

@@ -41,7 +41,7 @@ is insignificant. `Format.text` preserves the supplied spelling.
 | `Fw.d` | Convert a real field; when there is no decimal symbol, use `d` implied fractional digits. |
 | `Lw` | Convert a logical field from an optional period followed by T or F, after leading ASCII spaces; ignore the rest of the field. |
 | `Ew.d`, `Dw.d`, `ESw.d`, `ENw.d` | Real input with the same decimal interpretation as F. E/ES/EN also accept an `Ee` exponent-width parameter, with no input effect. |
-| `Gw.d`, `Gw.dEe` | Dispatch by destination: integer as I, real as F/E, logical as L, character as Aw. |
+| `Gw.d`, `Gw.dEe` | Dispatch by destination: integer as I, real as F/E, logical as L, character as Aw; complex uses two real component edits. |
 | `kP` | Set the signed decimal scale factor; the initial value is zero. |
 | `nX`, `TRn` | Move forward `n` columns without crossing a record. |
 | `Tn` | Position at column `n`, relative to the current record's left tab limit. |
@@ -69,7 +69,10 @@ Other mismatches, including A into integer or logical storage, produce an
 `ERROR` result with an indeterminate resulting position. General storage
 association is outside the scope. The typed L contract requires logical
 destinations even where GNU permits unchecked transfers into other storage.
-Complex input is reserved for a subsequent milestone.
+A complex destination consumes two successive real edits; F/E/D/ES/EN/G
+can be mixed, with controls and reversion between components. Colon cannot
+terminate before its imaginary component. A/L/I component storage transfers
+remain outside the typed contract; see [complex reads](complex.md).
 
 Widths, repeat counts and X/T/TL/TR positions are positive; fractional,
 minimum-digit and E/ES/EN/G exponent-width counts may be zero. A scale factor
@@ -312,3 +315,11 @@ python examples/format_families.py
 Capture writes a candidate artifact, without replacing reviewed evidence.
 Source/catalogue hashes, compiler identity, flags, commands and raw conditions
 accompany it. Only successful oracle reads expose destination values.
+
+M11 [complex evidence](../tests/fixtures/reference/complex.json) verifies paired
+real edits, G components, per-component modes/scale, pending-imaginary colon,
+reversion and shared failure/recovery. It also extends measured lone-CR
+completion behavior: without an already detected EOR, advancing completion
+discards through the next LF. This may consume later CR-delimited data; the
+resulting position and following read reflect that discard without inventing
+an EOF for the completing statement.

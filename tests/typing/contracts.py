@@ -4,10 +4,10 @@ This file is analyzed by tools/check_typing.py; it is not a pytest test module.
 """
 
 from io import BytesIO, StringIO
-from typing import assert_type
+from typing import Literal, assert_type
 
 from fortranread import (
-    AssignmentState, BinaryConverter, BinaryStream, Character, ConnectionModes,
+    AssignmentState, BinaryConverter, BinaryStream, Character, Complex, ComplexInfo, ComplexValue, ConnectionModes,
     ConversionContext, ConversionResult, DefinitionState, DestinationPath,
     DestinationResult, DestinationType, Diagnostic, DoublePrecision, EndfileState,
     Field, FilePosition, Format, FormattedSource, FortranReadError, FortranReader, GroupResult,
@@ -124,3 +124,16 @@ def conversions_and_state(profile: ProcessorProfile) -> None:
 def exception_results(io_error: FortranReadError, dependency_error: ReadPlanError) -> None:
     assert_type(io_error.result, ReadResult)
     assert_type(dependency_error.progress, PlanProgress | None)
+
+
+def complex_values_and_metadata() -> None:
+    converted = TextConverter(Complex()).convert("(1.25,-0)")
+    assert_type(converted.value, ScalarValue)
+    assert_type(converted.complex, ComplexInfo | None)
+    assert_type(ComplexValue(1.25, -0.0).as_complex(), complex)
+    assert_type(Diagnostic("input", component="imag").component, Literal["real", "imag"] | None)
+    if converted.complex is not None:
+        assert_type(converted.complex.real, RealInfo)
+        assert_type(converted.complex.imag.bits, str)
+    result = FortranReader.internal("(1,2)").read_result(Complex())
+    assert_type(result.destinations[0].complex, ComplexInfo | None)

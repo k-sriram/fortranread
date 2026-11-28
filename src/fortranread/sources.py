@@ -390,6 +390,34 @@ class FormattedSource:
         self._replay = self._current, column, self._record_units
         self._next_index = self._current.index
 
+    def _discard_to_lf(self) -> Diagnostic | None:
+        """Apply GNU's advancing discard after a lone CR, without inventing EOF.
+
+        A field which already encountered EOR does not need this operation.
+        Reaching physical EOF while discarding still completes the current read
+        successfully; a later acquisition encounters the endfile condition.
+        """
+        self._require(ReaderLifecycle.EXECUTING)
+        self._check_stream()
+        previous = ""
+        try:
+            while True:
+                unit = self._adapter.unit()[0]
+                if not unit:
+                    break
+                if unit == "\r":
+                    self._next_index += 1
+                elif unit == "\n":
+                    if previous != "\r":
+                        self._next_index += 1
+                    break
+                previous = unit
+        except (OSError, UnicodeError, TypeError, ValueError) as error:
+            self._condition = IOCondition.ERROR
+            self._state = ReaderState(ReaderLifecycle.EXECUTING, FilePosition.indeterminate())
+            return Diagnostic(str(error), source=self.identity, category="source")
+        return None
+
     def take(self, count: int) -> str:
         """Consume at most count available units, without padding or crossing records."""
         if type(count) is not int or count < 0:

@@ -3,8 +3,8 @@
 Phase 1 (M1-M8) is complete on the recorded configuration. The next work is
 the [version 1.0 roadmap](#version-10-roadmap), delivered through M9-M14.
 The Phase 1 sections below preserve its scope, acceptance criteria and evidence.
-M9 public API review and M10 common formats/controls are complete; M11-M14
-remain unchecked until their gates pass.
+M9 public API review, M10 common formats/controls and M11 complex input are
+complete; M12-M14 remain unchecked until their gates pass.
 
 ## Phase 1 goal and starting point
 
@@ -752,7 +752,7 @@ M10 was implemented first, extending the delivered Phase 1 API. M9 now
 reviews that surface and settles the complex/profile extension contracts.
 Final stabilization occurs in M14. A milestone completes only against
 delivered features and claimed environments. The next implementation
-milestone is M11.
+milestone is M12.
 
 ### M9 — Define the release API contract
 
@@ -861,7 +861,7 @@ editing families. Phase 1 regressions continue to pass unchanged.
 
 - L supports logical kinds 1/2/4/8/16; D/ES/EN support real kinds 4/8.
   G selects integer, real, logical or character conversion from the declared
-  destination, with complex G intentionally deferred to M11.
+  destination; M11 extends its component transfer to complex values.
 - Signed P factors, T/TL/TR and colon compose with nested/reverted formats,
   shared plans, statement modes and source recovery. Scaling remains exact
   until target rounding and resets between statements. Column movement reuses
@@ -885,7 +885,7 @@ editing families. Phase 1 regressions continue to pass unchanged.
 The [format guide](docs/formats.md), [conversion contract](docs/conversion.md),
 [source protocol](docs/sources.md), [compatibility matrix](docs/compatibility.md)
 and [runnable family example](examples/format_families.py) describe the delivered
-behavior. M9 API review is recorded above; M11-M14 remain pending.
+behavior. M9 and M11 completion are recorded separately; M12-M14 remain pending.
 
 ### M11 — Add complex destinations
 
@@ -894,20 +894,20 @@ list-directed, formatted and sequential unformatted input.
 
 #### Work
 
-- [ ] Implement the M9 complex descriptor and exact value/metadata contract,
+- [x] Implement the M9 complex descriptor and exact value/metadata contract,
   initially for the supported binary32 and binary64 real component models.
   Resolve kinds and storage through measured profile data.
-- [ ] Add declaration, initial-state, plan/context and result support, including
+- [x] Add declaration, initial-state, plan/context and result support, including
   retained, unchanged and undefined complex destinations.
-- [ ] Implement list-directed complex input, including applicable delimiters,
+- [x] Implement list-directed complex input, including applicable delimiters,
   decimal modes, repetition, nulls, slash and record continuation.
-- [ ] Implement formatted component transfer through the appropriate real edits
+- [x] Implement formatted component transfer through the appropriate real edits
   and G handling while preserving one effective complex destination's semantics.
-- [ ] Implement unformatted component storage decoding, including values split
+- [x] Implement unformatted component storage decoding, including values split
   across subrecords, without narrowing either component.
-- [ ] Add compiler measurements and exact-bit fixtures, preserving earlier
+- [x] Add compiler measurements and exact-bit fixtures, preserving earlier
   captures and advertising complex support only where verified.
-- [ ] Exercise mixed, repeated and dependent plans and update public typing,
+- [x] Exercise mixed, repeated and dependent plans and update public typing,
   examples and compatibility documentation.
 
 #### Acceptance
@@ -921,6 +921,42 @@ Conditions partway through component transfer apply the shared definition and
 position rules to the effective destinations. Detailed and convenience interfaces
 agree, and record completion, subsequent reads, subrecords and recovery remain
 correct for mixed real/complex lists.
+
+#### Completion evidence
+
+- `Complex` resolves measured component kind/layout and exact binary32/64
+  carriers; `ComplexValue` preserves independent floats/`RealNaN` values.
+  Defined initial components fit exactly, with no implicit Python complex,
+  tuple or numeric coercion. Wider measured complex kinds remain unsupported.
+- List pairs, decimal modes, repetitions, nulls/slash and record continuation
+  share the scanner/source services. Explicit input holds one pending complex
+  destination through two real/G edits, controls, reversion and colon. Binary
+  input preserves components across chained subrecords. No half-value reaches
+  public results or dependent counts.
+- `ComplexInfo`, optional appended result metadata and diagnostic component
+  tags preserve existing scalar fields and positional arguments. Failure
+  invalidates the complete destination and earlier effective assignments;
+  ordinary internal restart and Python-abort recovery retain shared semantics.
+- A separately packaged [measurement supplement](src/fortranread/data/supplements/gnu-15.1.0-mingw32-v1-complex.json)
+  is bound to the approved policy. Original profile data remain frozen while
+  effective catalogue/model/kind queries expose verified complex measurements.
+- The [1,698-case corpus](tests/fixtures/reference/complex.json) captures eighteen
+  native binary files, byte-verified internal arrays, exact bits, raw conditions,
+  following reads and full provenance. Ordinary tests replay 2,888 transport
+  variants. Twelve unchecked GNU component-storage cases are explicit typed
+  exclusions; five damaged chained-record native timeouts have bounded Python
+  failure checks. Internal 0xff and lone-CR completion policies are documented.
+- Fifty-two generic tests cover the declaration/value/metadata/state and engine
+  contracts. On CPython 3.11.0 Windows x86-64, 12,732 compiler-independent tests
+  pass with twelve live checks skipped; 12,744 pass with the named GNU compiler.
+  Mypy 1.20.2 checks three consumer files and all 24 negative examples. Wheel/
+  source gates run ten examples and 24 public Python blocks in a clean install
+  without a compiler, development tools or runtime dependencies.
+
+The [complex guide](docs/complex.md), [public API](docs/api.md) and
+[runnable example](examples/complex_reads.py) describe delivered behavior.
+M1-M10 programs, fixtures, original profile and source audit remain unchanged.
+M12 portability/profile verification is the next milestone.
 
 ### M12 — Verify portability and add GNU/Linux
 
@@ -1030,7 +1066,7 @@ pre-release version or checked-off Phase 1 baseline alone does not establish
 
 - [x] M9: Release API contract and extension decisions reviewed.
 - [x] M10: Common formats and controls implemented and verified.
-- [ ] M11: Complex destinations verified across all input engines.
+- [x] M11: Complex destinations verified across all input engines.
 - [ ] M12: Runtime matrix and GNU/Linux profile verified.
 - [ ] M13: Generated, real-input and large-workload evidence complete.
 - [ ] M14: Stable API and 1.0 release gates passed.

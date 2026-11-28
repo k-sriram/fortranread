@@ -19,6 +19,7 @@ class _Statement:
         self.execution = plan.start(source.profile)
         self.pending = None
         self.current = None
+        self.component = None
         self.types = {}
 
         def prepare(body):
@@ -41,13 +42,15 @@ class _Statement:
         self.execution.retain()
         self.pending = None
 
-    def convert(self, converter, data, position):
+    def convert(self, converter, data, position, *, assign=True):
         converted = converter.convert(data, path=self.pending.path)
         if converted.condition is not IOCondition.OK:
             raise _Stop(converted.condition, replace(converted.diagnostic, position=position,
                                                       source=self.source.identity))
-        self.execution.assign(converted.value, real=converted.real)
-        self.pending = None
+        if assign:
+            self.execution.assign(converted.value, real=converted.real, complex=converted.complex)
+            self.pending = None
+        return converted
 
     def record(self):
         event = self.source.next_record()
@@ -68,7 +71,8 @@ class _Statement:
         except _Stop as stop:
             diagnostic = stop.diagnostic
             if self.current is not None and diagnostic is not None:
-                diagnostic = replace(diagnostic, path=self.current.path, expected=self.current.type)
+                diagnostic = replace(diagnostic, path=self.current.path, expected=self.current.type,
+                                     component=diagnostic.component or self.component)
             position = self.source.complete(stop.condition)
             return self.execution.finish(stop.condition, position=position, diagnostic=diagnostic)
         except BaseException:

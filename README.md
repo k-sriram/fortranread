@@ -20,8 +20,8 @@ result states, positioning and recovery. Normal use requires no compiler or
 runtime dependencies. All 430 audited read locations have executable mappings
 and compiler-backed regression coverage. Compatibility is verified for the
 named GNU profile on CPython 3.11.0, Windows x86-64.
-M9's public API review and M10's common format families are complete. The
-package includes L/D/ES/EN/G editing, signed P scaling, T/TL/TR positioning
+M9's public API review, M10's common formats and M11's complex input are
+complete. The package includes L/D/ES/EN/G editing, signed P scaling, T/TL/TR positioning
 and colon control, explicit public value/stream annotations and verified
 processor-policy selection. The [roadmap](PLANNING.md#version-10-roadmap)
 tracks the remaining milestones; the compatibility document records the
@@ -37,6 +37,7 @@ types, dependent input lists and positioning needed to support those operations.
 - [Implementation plan and version 1.0 roadmap](PLANNING.md)
 - [List-directed reader and examples](docs/reader.md)
 - [Explicit formats and internal input](docs/formats.md)
+- [Complex destinations and component metadata](docs/complex.md)
 - [Sequential unformatted input](docs/binary.md)
 - [Composing reads and recovering from errors](docs/integration.md)
 - [Implemented shared contracts and examples](docs/shared-contracts.md)
@@ -153,6 +154,9 @@ Run `python examples/integrated_reads.py` to alternate input styles on one
 connection, parse an external character value with a separate internal READ,
 and recover from an input error. The named GNU profile also supports legacy
 A editing into real storage, preserving bytes rather than parsing a number.
+
+Run `python examples/complex_reads.py` for complex destinations across all
+three engines, exact component metadata and dependent plans.
 
 Run `python examples/typed_api.py` for annotated reader/plan/result usage.
 With the development extra installed, `python tools/check_typing.py` checks
