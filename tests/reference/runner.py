@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 import hashlib
+import json
 import os
 from pathlib import Path
 import shutil
@@ -88,10 +89,10 @@ class Compiler:
     runtime: dict[str, str] | None
     environment: dict[str, str | None]
 
-    def require_reference(self) -> None:
-        if (self.version, self.target) != (EXPECTED_VERSION, EXPECTED_TARGET):
+    def require_reference(self, *, version: str = EXPECTED_VERSION, target: str = EXPECTED_TARGET) -> None:
+        if (self.version, self.target) != (version, target):
             raise CompilerMismatch(
-                f"Required GNU Fortran {EXPECTED_VERSION} for {EXPECTED_TARGET}; "
+                f"Required GNU Fortran {version} for {target}; "
                 f"found {self.version} for {self.target}. "
                 "These observations cannot establish the named reference profile."
             )
@@ -121,18 +122,41 @@ def identify_compiler(executable: str = "gfortran") -> Compiler:
     if "GNU Fortran" not in banner:
         raise CompilerMismatch(f"Expected GNU Fortran, got: {banner.splitlines()[0]}")
     runtime = None
-    reported = run_command(
-        [str(path), "-print-file-name=libgfortran-5.dll"], cwd=cwd
-    )["stdout"].strip()
-    candidates = [Path(reported), cwd / reported, cwd / "libgfortran-5.dll"]
+    library = "libgfortran.so.5" if "linux" in target else "libgfortran-5.dll"
+    reported = run_command([str(path), "-print-file-name=" + library], cwd=cwd)["stdout"].strip()
+    candidates = [Path(reported), cwd / reported, cwd / library]
     for candidate in candidates:
         if candidate.is_file():
             runtime = {"path": str(candidate.resolve()), "sha256": sha256(candidate)}
             break
+    if "linux" in target and runtime is None:
+        raise ReferenceError("GNU/Linux capture requires an identified libgfortran.so.5")
     return Compiler(
         str(path), version, target, banner, sha256(path), runtime,
         relevant_environment(),
     )
+
+
+def capture_profile(compiler: Compiler, profile: dict | None = None) -> dict:
+    """Check an explicitly selected capture identity, without granting runtime policy.
+
+    The default is the original Windows baseline. Candidate bundles supply their
+    newly identified compiler record; reviewed bundles supply their own record.
+    """
+    if profile is None:
+        path = Path(__file__).resolve().parents[2] / "src/fortranread/data/profiles" / (PROFILE_ID + ".json")
+        profile = json.loads(path.read_text(encoding="utf-8"))
+    expected = profile["compiler"]
+    compiler.require_reference(version=expected["version"], target=expected["target"])
+    if compiler.sha256 != expected["sha256"]:
+        raise CompilerMismatch("Compiler executable differs from the recorded baseline build.")
+    actual_runtime = compiler.runtime["sha256"] if compiler.runtime else None
+    expected_runtime = expected["runtime"]["sha256"] if expected["runtime"] else None
+    if actual_runtime != expected_runtime:
+        raise CompilerMismatch("Fortran runtime differs from the recorded baseline build.")
+    if compiler.environment != expected["environment"]:
+        raise CompilerMismatch("Runtime environment differs from the selected capture.")
+    return profile
 
 
 class CompilerRunner:

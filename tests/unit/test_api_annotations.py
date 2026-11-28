@@ -56,7 +56,7 @@ def test_scalar_and_control_boundaries_do_not_erase_types_with_any():
 
 
 def test_public_data_fields_are_annotated_and_exports_are_documented():
-    document = (SOURCE.parents[1] / "docs/api.md").read_text(encoding="utf-8")
+    document = (Path(__file__).resolve().parents[2] / "docs/api.md").read_text(encoding="utf-8")
     assert len(fr.__all__) == len(set(fr.__all__))
     for name in fr.__all__:
         assert f"`{name}`" in document, name

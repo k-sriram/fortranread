@@ -168,6 +168,12 @@ After building distributions, run `python tools/check_distribution.py` to
 check their contents and execute every example and public Python documentation
 snippet in a fresh environment with no compiler or development dependencies.
 
+The [portability specification](docs/portability.md) defines the twenty selected
+CPython/host CI combinations and the separate pinned GNU/Linux capture workflow.
+Remote qualification and a reviewed Linux processor binding remain pending;
+running the Windows profile on another host does not establish native compiler
+agreement there.
+
 ## License
 
 A project license has not been selected.

@@ -14,20 +14,13 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from tests.reference.formatted_cases import PROGRAM, arguments, cases
-from tests.reference.runner import CompilerRunner, ReferenceError, identify_compiler, parse_protocol, sha256
+from tests.reference.runner import capture_profile, CompilerRunner, ReferenceError, identify_compiler, parse_protocol, sha256
 from tools.probe_conversion import catalogue_hash
 
 
-def capture(compiler_name):
+def capture(compiler_name, *, reference_profile=None):
     compiler = identify_compiler(compiler_name)
-    compiler.require_reference()
-    baseline = json.loads((ROOT / "src/fortranread/data/profiles/"
-                           "gfortran-15.1.0-x86_64-w64-mingw32.json").read_text(encoding="utf-8"))
-    if compiler.sha256 != baseline["compiler"]["sha256"]:
-        raise ReferenceError("Compiler executable differs from the recorded baseline build.")
-    runtime = baseline["compiler"]["runtime"]
-    if runtime is not None and (compiler.runtime is None or compiler.runtime["sha256"] != runtime["sha256"]):
-        raise ReferenceError("Fortran runtime differs from the recorded baseline build.")
+    baseline = capture_profile(compiler, reference_profile)
     items = cases()
     runner = CompilerRunner(compiler)
     observations = {}

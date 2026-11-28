@@ -965,7 +965,7 @@ GNU/Linux compatibility is backed by its own native evidence.
 
 #### Work
 
-- [ ] Define a finite supported CPython-version and architecture matrix, retaining
+- [x] Define a finite supported CPython-version and architecture matrix, retaining
   or explicitly revising the declared minimum version. Record exact tested
   environments rather than inferring verification from package metadata.
 - [ ] Add automated compiler-independent tests and clean-install distribution
@@ -978,6 +978,29 @@ GNU/Linux compatibility is backed by its own native evidence.
   differences. Validate profile loading and normal reads without a compiler.
 - [ ] Update the compatibility matrix, profile documentation and reproduction
   instructions with supported combinations and measured limitations.
+
+#### Progress
+
+The selected target matrix is ordinary 64-bit CPython 3.11-3.15 on Windows and
+Linux x86-64 and macOS Intel/Apple Silicon. The runtime workflow tests one built
+wheel across all twenty combinations, checks isolated examples/documentation,
+and retains machine-readable host/install/JUnit evidence. Configuration is
+implemented; remote cells remain unqualified until their jobs run and pass.
+
+Capture tools now check an explicitly selected compiler/runtime/environment
+identity. A separate workflow uses a digest-pinned official GCC 15.1.0
+Linux/amd64 image and captures all nine evidence components, retaining raw
+observations and Windows differences without granting a runtime binding.
+The original Windows native gate remains strict. Linux capture review, an
+explicit reviewed Linux policy and its own native regression gates are still
+required. See [portability verification](docs/portability.md) for commands,
+provenance and the distinction between capture success and qualification.
+
+Local validation passes against an isolated installed wheel: 12,741 runtime
+tests with twelve deliberate native exclusions, plus all twelve separately
+executed Windows reference checks. Ten examples, 24 public Python blocks,
+three strict consumer files, 24 rejected invalid calls and both workflow lint
+checks pass. These results qualify this local environment only.
 
 #### Acceptance
 

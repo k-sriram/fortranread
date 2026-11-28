@@ -16,7 +16,7 @@ if str(ROOT) not in sys.path:
 
 from tests.reference.conversion_cases import PROGRAM, write_inputs
 from tests.reference.conversion_catalogue import cases
-from tests.reference.runner import CompilerRunner, ReferenceError, identify_compiler, parse_protocol, sha256
+from tests.reference.runner import capture_profile, CompilerRunner, ReferenceError, identify_compiler, parse_protocol, sha256
 
 
 def catalogue_hash(items):
@@ -24,16 +24,9 @@ def catalogue_hash(items):
     return hashlib.sha256(data).hexdigest()
 
 
-def capture(compiler_name):
+def capture(compiler_name, *, reference_profile=None, verify_expected=True):
     compiler = identify_compiler(compiler_name)
-    compiler.require_reference()
-    baseline = json.loads((ROOT / "src/fortranread/data/profiles/"
-                           "gfortran-15.1.0-x86_64-w64-mingw32.json").read_text(encoding="utf-8"))
-    if compiler.sha256 != baseline["compiler"]["sha256"]:
-        raise ReferenceError("Compiler executable differs from the recorded baseline build.")
-    runtime = baseline["compiler"]["runtime"]
-    if runtime is not None and (compiler.runtime is None or compiler.runtime["sha256"] != runtime["sha256"]):
-        raise ReferenceError("Fortran runtime differs from the recorded baseline build.")
+    baseline = capture_profile(compiler, reference_profile)
     items = cases()
     runner = CompilerRunner(compiler)
     with tempfile.TemporaryDirectory(prefix="fortranread-conversion-probe-") as temporary:
@@ -43,7 +36,7 @@ def capture(compiler_name):
         executable = runner.compile(PROGRAM, directory)
         observations = parse_protocol(runner.run(executable, directory, str(path)))
         expected = {item["id"]: item["expected"] for item in items}
-        if observations != expected:
+        if verify_expected and observations != expected:
             differences = {key: (value, observations.get(key)) for key, value in expected.items()
                            if observations.get(key) != value}
             raise ReferenceError(f"Unexpected conversion observations: {differences}")

@@ -4,3 +4,5 @@ recursive-include tests *.md *.py *.f90 *.json
 recursive-include tools *.py
 recursive-include examples *.py
 recursive-include src/fortranread py.typed *.json
+
+recursive-include .github/workflows *.yml

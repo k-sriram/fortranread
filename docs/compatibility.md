@@ -520,3 +520,28 @@ gates execute ten examples and 24 public Python blocks in a compiler-free clean
 install with no runtime/development dependencies. M1-M10 native programs,
 fixtures, original profile and source audit remain unchanged. The package is
 still a development release; M12-M14 remain pending.
+
+## M12 portability qualification in progress
+
+The selected runtime matrix is CPython 3.11-3.15 on Windows/Linux x86-64 and
+macOS Intel/Apple Silicon (twenty combinations). The
+[portability specification](portability.md) defines the workflows, exact report
+contents and reproduction commands. All remote matrix cells remain pending
+until their installed-distribution jobs run and pass for this revision.
+
+A separate workflow captures GNU/Linux on capture-input changes or manual dispatch using an official GCC
+15.1.0 Linux/amd64 image pinned by digest. It records independently identified
+compiler/runtime/frontend/linkage, locale and input/program provenance, plus
+all nine probe components and differences from Windows. These are candidate
+observations, with no Linux runtime policy binding. Review, policy
+implementation and Linux-specific native regression gates remain outstanding.
+macOS jobs verify Python execution of reviewed semantics; native GNU/macOS and
+other compiler vendors remain outside this milestone's processor scope.
+
+Local M12 infrastructure validation on CPython 3.11.0 Windows x86-64:
+12,741 tests pass against an isolated installed wheel, with only twelve native
+checks explicitly excluded; all twelve native Windows checks pass separately.
+The clean distribution gate runs ten examples and 24 public Python blocks.
+Three strict consumer files and 24 invalid-call checks pass with mypy 1.20.2;
+both workflow files pass actionlint 1.7.12. These local results do not qualify
+the remote matrix or an unmeasured Linux processor policy.

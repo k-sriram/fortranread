@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
+import platform
 import json
 import os
 from pathlib import Path
@@ -47,7 +49,9 @@ def check(directory):
             "examples/format_families.py", "examples/typed_api.py", "tools/check_typing.py",
             "tests/typing/contracts.py", "tests/typing/invalid.py", "examples/complex_reads.py",
             "tests/fixtures/reference/complex.json", "tests/reference/complex_cases.py",
-            "tests/reference/programs/complex.f90", "tools/probe_complex.py"]
+            "tests/reference/programs/complex.f90", "tools/probe_complex.py",
+            "docs/portability.md", "tools/qualify_runtime.py", "tools/probe_portability.py",
+            ".github/workflows/runtime.yml", ".github/workflows/native-reference.yml"]
         for name in required:
             if not any(entry.endswith("/" + name) for entry in names):
                 raise ValueError(f"source archive resource missing: {name}")
@@ -81,15 +85,23 @@ assert all('extra ==' in requirement for requirement in (importlib.metadata.requ
             code = re.findall(r"^```python\s*\n(.*?)^```\s*$", (ROOT / name).read_text(encoding="utf-8"), re.M | re.S)
             subprocess.run([str(python), "-I", "-c", "\n\n".join(code)], cwd=work, env=environment, check=True)
             blocks += len(code)
-    return dict(wheel=wheel.name, sdist=archive.name, examples=len(examples),
+    return dict(wheel=wheel.name, sdist=archive.name,
+                wheel_sha256=hashlib.sha256(wheel.read_bytes()).hexdigest(),
+                sdist_sha256=hashlib.sha256(archive.read_bytes()).hexdigest(),
+                python=platform.python_version(), platform=platform.platform(), examples=len(examples),
                 documented_python_blocks=blocks, compiler_available=False, runtime_dependencies=[])
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dist-dir", type=Path, default=ROOT / "dist")
+    parser.add_argument("--report", type=Path)
     args = parser.parse_args()
-    print(json.dumps(check(args.dist_dir), indent=2))
+    result = json.dumps(check(args.dist_dir), indent=2)
+    if args.report is not None:
+        args.report.parent.mkdir(parents=True, exist_ok=True)
+        args.report.write_text(result + "\n", encoding="utf-8")
+    print(result)
 
 
 if __name__ == "__main__":

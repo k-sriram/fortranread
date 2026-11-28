@@ -1,0 +1,42 @@
+name: GNU Linux candidate evidence
+
+on:
+  push:
+    paths:
+      - '.github/workflows/native-reference.yml'
+      - 'tools/probe_*.py'
+      - 'tests/reference/**'
+      - 'src/fortranread/data/profiles/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # Official GCC 15.1.0 linux/amd64 image; compiler and runtime are hashed
+    # again inside the bundle. This job collects evidence, not qualification.
+    container: gcc:15.1.0@sha256:a8821110531e545aaa57a6bc27d9819db1fb09307c115513361e2633eaeb4961
+    env:
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+      LC_NUMERIC: C.UTF-8
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Install capture-only Python tooling
+        run: apt-get update && apt-get install --yes --no-install-recommends python3 python3-jsonschema
+      - name: Capture independently identified GNU Linux evidence
+        run: >-
+          python3 tools/probe_portability.py
+          --expected-version 15.1.0 --expected-target x86_64-linux-gnu
+          --image gcc:15.1.0@sha256:a8821110531e545aaa57a6bc27d9819db1fb09307c115513361e2633eaeb4961
+      - name: Preserve captures and differences, including partial failures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: gnu-linux-candidate
+          path: build/native-candidate/
+          if-no-files-found: error

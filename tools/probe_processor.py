@@ -15,7 +15,7 @@ if str(ROOT) not in sys.path:
 from tests.reference.fixtures import FIXTURES, PROGRAMS, load_manifest, run_cases, validate_schema
 from tests.reference.probes import collect_models
 from tests.reference.runner import (
-    DEFAULT_FLAGS, PROFILE_ID, CompilerRunner, ReferenceError, identify_compiler, sha256,
+    DEFAULT_FLAGS, capture_profile, CompilerRunner, ReferenceError, identify_compiler, sha256,
 )
 
 
@@ -24,17 +24,18 @@ def write_json(path: Path, value: object) -> None:
     path.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
 
 
-def capture(compiler_name: str, output: Path) -> tuple[dict, dict]:
+def capture(compiler_name: str, output: Path, *, reference_profile=None, verify_expected=True) -> tuple[dict, dict]:
     compiler = identify_compiler(compiler_name)
-    compiler.require_reference()
+    selected = capture_profile(compiler, reference_profile)
+    profile_id = selected["id"]
     runner = CompilerRunner(compiler)
     manifest = load_manifest()
     with tempfile.TemporaryDirectory(prefix="fortranread-probe-") as temporary:
         work = Path(temporary)
         catalogue, models = collect_models(runner, work)
-        reports = run_cases(runner, work / "cases", manifest)
+        reports = run_cases(runner, work / "cases", manifest, verify_expected=verify_expected)
         observations = {
-            "schema_version": 1, "profile_id": PROFILE_ID,
+            "schema_version": 1, "profile_id": profile_id,
             "captured_utc": datetime.now(timezone.utc).isoformat(),
             "compiler": compiler.as_dict(), "catalogue": catalogue, "models": models,
             "cases": reports, "commands": runner.records,
@@ -72,7 +73,7 @@ def capture(compiler_name: str, output: Path) -> tuple[dict, dict]:
         "basis_cases": ["all-internal-character-codes", "all-external-data-codes", "external-multibyte-data"],
     }
     profile = {
-        "schema_version": 1, "id": PROFILE_ID,
+        "schema_version": 1, "id": profile_id,
         "status": "measured-reference-not-runtime-support",
         "compiler": compiler.as_dict(),
         "measured": {
@@ -106,7 +107,7 @@ def capture(compiler_name: str, output: Path) -> tuple[dict, dict]:
         },
     }
     validate_schema(profile, FIXTURES / "profile-schema.json")
-    write_json(output / (PROFILE_ID + ".json"), profile)
+    write_json(output / (profile_id + ".json"), profile)
     return profile, observations
 
 

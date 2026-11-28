@@ -1,0 +1,66 @@
+name: Runtime portability
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  distributions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.11'
+      - run: python -m pip install build 'mypy==1.20.2'
+      - run: python tools/check_typing.py
+      - run: python -m build
+      - name: Rebuild a wheel from the source archive
+        run: python -m pip wheel --no-deps --wheel-dir build/sdist-wheel dist/*.tar.gz
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: distributions
+          path: dist/*
+          if-no-files-found: error
+
+  runtime:
+    needs: distributions
+    name: CPython ${{ matrix.python }} / ${{ matrix.target.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12', '3.13', '3.14', '3.15']
+        target:
+          - {name: linux-x86_64, runner: ubuntu-24.04, system: Linux, machine: x86_64, python_arch: x64}
+          - {name: windows-x86_64, runner: windows-2025, system: Windows, machine: x86_64, python_arch: x64}
+          - {name: macos-x86_64, runner: macos-15-intel, system: Darwin, machine: x86_64, python_arch: x64}
+          - {name: macos-arm64, runner: macos-15, system: Darwin, machine: arm64, python_arch: arm64}
+    runs-on: ${{ matrix.target.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: ${{ matrix.target.python_arch }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: distributions
+          path: dist
+      - name: Qualify the installed distributions
+        run: >-
+          python tools/qualify_runtime.py --expected-python '${{ matrix.python }}'
+          --expected-system '${{ matrix.target.system }}'
+          --expected-machine '${{ matrix.target.machine }}'
+      - name: Preserve environment, install and test evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: runtime-${{ matrix.target.name }}-py${{ matrix.python }}
+          path: build/qualification/
+          if-no-files-found: error

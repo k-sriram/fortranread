@@ -96,3 +96,13 @@ binary files, explicit scope/timeout classifications and provenance before
 updating the fixture or packaged supplement. Valid native observations never
 evaluate failed destinations. Damaged chained-record probes use a bounded
 subprocess timeout; do not turn a timeout into a synthetic native condition.
+
+## Portability qualification
+
+The [portability specification](docs/portability.md) defines the installed-wheel
+matrix, qualification reports and native capture workflow. Run
+`python tools/qualify_runtime.py` after building distributions to reproduce one
+runtime job. Runtime CI never installs the editable checkout as the package
+under test. Native candidate bundles retain differences and remain unreviewed
+until a policy binding and its native regression gates are delivered. M12 stays
+in progress until its remote runtime and native acceptance gates pass.

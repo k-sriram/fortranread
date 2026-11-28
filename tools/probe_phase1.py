@@ -14,17 +14,17 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from tests.reference.phase1_cases import CATALOGUE, native_program, operation, witness_rows
-from tests.reference.runner import CompilerRunner, ReferenceError, identify_compiler, parse_protocol
+from tests.reference.runner import capture_profile, CompilerRunner, ReferenceError, identify_compiler, parse_protocol
 from tools.probe_conversion import catalogue_hash
 from tests.reference.integration_cases import PROGRAM as INTEGRATION, legacy_cases
 from tests.reference.formatted_cases import PROGRAM as FORMATTED, arguments
 
 
-def capture(compiler_name):
+def capture(compiler_name, *, reference_profile=None):
     compiler = identify_compiler(compiler_name)
-    compiler.require_reference()
+    capture_profile(compiler, reference_profile)
     catalogue = json.loads(CATALOGUE.read_text(encoding="utf-8"))
-    if compiler.sha256 != catalogue["compiler"]["sha256"]:
+    if reference_profile is None and compiler.sha256 != catalogue["compiler"]["sha256"]:
         raise ReferenceError("Compiler executable differs from the reviewed source catalogue.")
     rows = catalogue["operations"]
     witnesses = witness_rows(rows)

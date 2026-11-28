@@ -13,20 +13,13 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tests.reference.runner import CompilerRunner, ReferenceError, identify_compiler, parse_protocol, sha256
+from tests.reference.runner import capture_profile, CompilerRunner, ReferenceError, identify_compiler, parse_protocol, sha256
 from tests.reference.source_sequences import INPUTS, PROGRAM, expected_for
 
 
-def capture(compiler_name: str) -> dict:
+def capture(compiler_name: str, *, reference_profile=None, verify_expected=True) -> dict:
     compiler = identify_compiler(compiler_name)
-    compiler.require_reference()
-    baseline = json.loads((ROOT / "src/fortranread/data/profiles/"
-                           "gfortran-15.1.0-x86_64-w64-mingw32.json").read_text(encoding="utf-8"))
-    if compiler.sha256 != baseline["compiler"]["sha256"]:
-        raise ReferenceError("Compiler executable differs from the recorded baseline build.")
-    runtime = baseline["compiler"]["runtime"]
-    if runtime is not None and (compiler.runtime is None or runtime["sha256"] != compiler.runtime["sha256"]):
-        raise ReferenceError("Fortran runtime differs from the recorded baseline build.")
+    baseline = capture_profile(compiler, reference_profile)
     runner = CompilerRunner(compiler)
     cases = {}
     with tempfile.TemporaryDirectory(prefix="fortranread-source-probe-") as temporary:
@@ -36,7 +29,7 @@ def capture(compiler_name: str) -> dict:
             path = directory / f"{name}.dat"
             path.write_bytes(data)
             observations = parse_protocol(runner.run(executable, directory, str(path)))
-            if observations != expected_for(name):
+            if verify_expected and observations != expected_for(name):
                 raise ReferenceError(f"Unexpected source trace for {name}: {observations}")
             cases[name] = {"input_hex": data.hex(), "observations": observations}
     return {

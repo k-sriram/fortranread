@@ -89,7 +89,7 @@ def initializer_text(case: dict[str, Any]) -> str:
 
 
 def run_cases(
-    runner: CompilerRunner, directory: Path, manifest: dict[str, Any] | None = None,
+    runner: CompilerRunner, directory: Path, manifest: dict[str, Any] | None = None, *, verify_expected: bool = True,
 ) -> list[dict[str, Any]]:
     manifest = manifest or load_manifest()
     compiled: dict[tuple[str, tuple[str, ...]], Path] = {}
@@ -113,7 +113,8 @@ def run_cases(
         (work / "input.dat").write_bytes(payload)
         (work / "initial.dat").write_bytes(initializer_text(case).encode("latin-1"))
         observations = parse_protocol(runner.run(compiled[key], work, *case["arguments"]))
-        compare_case(case, observations)
+        if verify_expected:
+            compare_case(case, observations)
         generated = {}
         binary = work / "records.bin"
         if binary.exists():

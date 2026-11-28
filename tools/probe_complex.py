@@ -16,21 +16,13 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from tests.reference.complex_cases import PROGRAM, arguments, binary_data, cases, stored_values
-from tests.reference.runner import CompilerRunner, CommandFailed, ReferenceError, identify_compiler, parse_protocol, sha256, run_command
+from tests.reference.runner import capture_profile, CompilerRunner, CommandFailed, ReferenceError, identify_compiler, parse_protocol, sha256, run_command
 from tools.probe_conversion import catalogue_hash
 
 
-def capture(compiler_name):
+def capture(compiler_name, *, reference_profile=None):
     compiler = identify_compiler(compiler_name)
-    compiler.require_reference()
-    baseline = json.loads((ROOT / "src/fortranread/data/profiles/gfortran-15.1.0-x86_64-w64-mingw32.json").read_text())
-    runtime = compiler.runtime["sha256"] if compiler.runtime else None
-    expected_runtime = baseline["compiler"]["runtime"]
-    if (compiler.sha256 != baseline["compiler"]["sha256"] or
-            runtime != (expected_runtime["sha256"] if expected_runtime else None)):
-        raise ReferenceError("Compiler/runtime differs from the recorded baseline build.")
-    if compiler.environment != baseline["compiler"]["environment"]:
-        raise ReferenceError("Runtime environment differs from the approved policy capture.")
+    baseline = capture_profile(compiler, reference_profile)
     items = cases()
     observations, files, commands = {}, {}, []
     with tempfile.TemporaryDirectory(prefix="fortranread-complex-") as temporary:
@@ -84,7 +76,7 @@ def capture(compiler_name):
                 observations[case["id"]]["array_preparation_sha256"] = hashlib.sha256(prepared).hexdigest()
         for runner, _ in runners.values():
             commands.extend(runner.records)
-    return dict(schema_version=1, profile_id=baseline["id"], policy_id="gnu-15.1.0-mingw32-v1",
+    return dict(schema_version=1, profile_id=baseline["id"], policy_id=("gnu-15.1.0-mingw32-v1" if reference_profile is None else reference_profile.get("policy_id")),
                 captured_utc=datetime.now(timezone.utc).isoformat(), compiler=compiler.as_dict(),
                 flags=list(runners["baseline"][0].flags), program_sha256=sha256(PROGRAM),
                 catalogue_sha256=catalogue_hash(items), measurements=measurements,
