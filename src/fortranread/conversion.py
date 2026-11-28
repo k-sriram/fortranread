@@ -109,7 +109,7 @@ class _BadValue(ValueError):
 
 def _exponent(text, *, formatted):
     negative = text.startswith("-")
-    digits = text.lstrip("+-").lstrip("0")
+    digits = text.lstrip("+-").lstrip("0") or "0"
     if formatted and (len(digits) > 4 or len(digits) == 4 and digits > "9999"):
         raise _BadValue("formatted exponent exceeds the measured four-digit range", "range")
     # Values beyond any supported range need no huge integer exponent.

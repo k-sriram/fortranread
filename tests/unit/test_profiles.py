@@ -13,9 +13,9 @@ def test_measured_and_contract_capabilities_are_separate(profile):
     assert profile.declaration_kinds("integer") == (1, 2, 4, 8, 16)
     assert profile.declaration_kinds("logical") == (1, 2, 4, 8, 16)
     assert profile.declaration_kinds("character") == (1,)
-    assert profile.supported_operations == frozenset()
+    assert profile.supported_operations == frozenset({"list-directed"})
     assert profile.data["implementation"]["state"] == "unimplemented"
-    assert not hasattr(fr, "FortranReader")
+    assert hasattr(fr, "FortranReader")
 
 
 def test_loader_never_probes_compiler(monkeypatch, tmp_path, profile):

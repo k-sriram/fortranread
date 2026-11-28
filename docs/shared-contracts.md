@@ -4,7 +4,8 @@ M2 implements destination declarations, processor loading, read-plan expansion,
 results, errors and state transitions. These APIs require Python 3.11 or later
 and the standard library. They do not open files, parse tokens, round input
 numbers or execute a Fortran READ. Source adapters and input engines build on
-these contracts in the subsequent milestones.
+these contracts. The [public reader](reader.md) now uses them to execute
+complete list-directed statements.
 
 ## Profiles and destinations
 
@@ -37,7 +38,8 @@ units, including embedded NUL, CR and LF. Character length may be zero.
 
 `available_kinds(family)` exposes measurements.
 `declaration_kinds(family)` exposes current exact value contracts.
-`supported_operations` is empty until an input engine is implemented.
+`supported_operations` advertises `"list-directed"` for the verified build and
+measured model; [reader execution](reader.md) is implemented in M5.
 The frozen profile's M1 implementation metadata is historical evidence and
 is preserved unchanged; it is not the current contract capability list.
 
@@ -171,7 +173,7 @@ category, path, expected type, source identity and a source excerpt bounded to
 
 `ReaderState` describes immutable lifecycle transitions:
 `begin()`, `complete(position)`, `abort()`, `recover(position)` and
-`close()`. Recovery must establish a known position; only the future source
+`close()`. Recovery must establish a known position; only the source
 layer can decide whether a positioning operation is available. These methods
 perform no I/O.
 

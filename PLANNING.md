@@ -9,8 +9,9 @@ input lists, positioning, and the resulting values and I/O state.
 
 The repository has the measured processor baseline, reference-test harness,
 compiler-resolved requirement catalogue, shared runtime contracts, formatted
-record sources and target conversion. M1-M4 are complete. Complete typed
-reader functionality remains to be implemented in M5-M8.
+record sources, target conversion and typed list-directed execution. M1-M5 are
+complete. Explicit formats, unformatted input and final integration remain
+for M6-M8.
 
 The design defines behavior. This plan defines the work, its dependencies and
 the evidence required to complete it. Milestone completion is recorded in the progress checklist below.
@@ -362,20 +363,20 @@ statements through one shared execution path.
 
 ### Work
 
-- [ ] Implement destination-aware scanning and list-directed state for
+- [x] Implement destination-aware scanning and list-directed state for
   separators, repeat counts, nulls, delimiters and slash termination.
-- [ ] Support the applicable integer, real, logical and character forms,
+- [x] Support the applicable integer, real, logical and character forms,
   including E/D exponents, quoted and permitted unquoted characters, doubled
   delimiters and character continuation across records.
-- [ ] Implement `FortranReader`, `from_stream()`, `internal()`, `read()`,
+- [x] Implement `FortranReader`, `from_stream()`, `internal()`, `read()`,
   `read_result()`, `read_array()` and `execute()` using the same executor.
-- [ ] Integrate initial values, lazy dependent counts, nested destination
+- [x] Integrate initial values, lazy dependent counts, nested destination
   groups and Fortran transfer ordering. Preserve one statement boundary.
-- [ ] Implement statement completion, unused-record suffix handling, empty
+- [x] Implement statement completion, unused-record suffix handling, empty
   input lists, EOF, errors and recovery-required state.
-- [ ] Apply connection modes and statement overrides without leaking
+- [x] Apply connection modes and statement overrides without leaking
   operation-local settings into later statements.
-- [ ] Add bounded diagnostics and demonstrate that static API or unsupported
+- [x] Add bounded diagnostics and demonstrate that static API or unsupported
   feature errors occur before source consumption.
 
 ### Acceptance
@@ -399,6 +400,39 @@ explicit until their engines are available.
 
 Integrate the M4 catalogue's `list-lexing` observations when establishing
 quoted-character byte behavior.
+
+### Completion evidence
+
+- `FortranReader` executes paths, attached binary/lossless text streams and
+  internal records. `read()`, `read_result()`, `read_array()` and `execute()`
+  use one list-directed engine and the existing source/plan/result contracts.
+- Destination-aware scanning implements numeric/logical lexemes, quoted and
+  unquoted characters, doubled quotes, record continuation, repeats, nulls,
+  slash and decimal modes. Excess input is discarded at statement completion.
+- Lazy nested groups preserve one statement and retained counts. Unentered
+  dependencies remain unexpanded after termination; Python dependency errors
+  retain diagnostic progress and require explicit recovery without rollback.
+- Profile policy records measured repeat/type/kind restrictions, the count
+  limit, internal 0xff scanning and final unterminated-slash lookahead.
+  Runtime capabilities advertise list-directed reads; explicit formats and
+  binary operations reject before consumption. Historical profile JSON stays
+  frozen. Every static declaration is checked, including zero-trip groups.
+- Successful real destinations preserve exact bits, classification and
+  conversion flags through `DestinationResult.real`. EOF/error invalidation
+  removes this metadata together with destination values. Zero-valued exponent
+  spellings such as `1D0` now pass through the shared converter correctly.
+- The 346-case compiler catalogue checks first and following statements across
+  external/scalar/array sources. Both binary and decoded text adapters replay
+  it. M4's three deferred list-lexing observations now run through the scanner.
+- Compiler-independent suite: 2,324 passed, seven live checks skipped.
+  Named-compiler suite: 2,331 passed. Original M1/M3/M4 evidence is unchanged.
+- Wheel and source distribution build without warnings. Clean-install
+  examples and documented Python blocks run with an empty PATH and no compiler,
+  pytest or jsonschema available.
+
+The [reader API](docs/reader.md), [runnable example](examples/list_directed.py)
+and [reference artifact](tests/fixtures/reference/list-directed.json) describe
+the delivered behavior and processor-specific observations.
 
 ## M6 — Implement explicit formats and internal reads
 
@@ -548,12 +582,12 @@ can affect several engines. Finish milestones with the full applicable gates.
 - [x] M2: Shared contracts implemented and verified.
 - [x] M3: Records, sources and positioning verified.
 - [x] M4: Target conversion verified.
-- [ ] M5: List-directed public API verified.
+- [x] M5: List-directed public API verified.
 - [ ] M6: Explicit formats and internal input verified.
 - [ ] M7: Sequential unformatted input verified.
 - [ ] M8: Integration, coverage and distribution gates passed.
 
-Continue with M5's typed list-directed reader.
+Continue with M6's explicitly formatted reader.
 Later milestones may be prototyped to answer a concrete
 dependency question, but an intermediate prototype does not complete a
 milestone or reduce the Phase 1 acceptance criteria.

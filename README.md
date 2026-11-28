@@ -8,12 +8,14 @@ destination state, record consumption and I/O conditions.
 
 ## Project status
 
-M1-M4 are complete: the package provides destination descriptors, validated
+M1-M5 are complete: the package provides a typed list-directed reader,
+destination descriptors, validated
 processor profiles, result and position states, dependent read plans and
 sequential formatted record sources, positioning and target conversion. Normal use
 requires no compiler or runtime dependencies.
-Complete typed reader operations follow in M5-M7.
-The design's reader examples describe the intended interfaces.
+Explicit formats and sequential unformatted reads follow in M6-M7.
+The design specifies the complete Phase 1 target; the compatibility document
+records the delivered boundary.
 
 The initial scope covers sequential list-directed, explicitly formatted,
 internal-file and unformatted binary input, together with the destination
@@ -21,6 +23,7 @@ types, dependent input lists and positioning needed to support those operations.
 
 - [Design specification](docs/design.md)
 - [Phase 1 implementation plan](PLANNING.md)
+- [List-directed reader and examples](docs/reader.md)
 - [Implemented shared contracts and examples](docs/shared-contracts.md)
 - [Record sources, positioning and recovery](docs/sources.md)
 - [Target conversion and processor policy](docs/conversion.md)
@@ -70,6 +73,21 @@ or mismatched compiler is an error when reference execution is requested.
 GNU Fortran 15.1.0 is the first verification reference. A Fortran compiler is a
 development dependency for reference tests, not a package runtime requirement.
 
+## Reading values
+
+```python
+from fortranread import FortranReader, Integer, Real
+
+with FortranReader.internal("2 1D0 2D0") as reader:
+    assert reader.read(Integer(), Real(8), Real(8)) == (2, 1.0, 2.0)
+```
+
+`FortranReader(path)` opens a file; `from_stream()` attaches an existing stream.
+`read_result()` returns detailed conditions and destination states, while
+`execute()` reads a dependent `ReadPlan` in one statement. `read_array()` returns
+a flat homogeneous tuple. See the [reader API](docs/reader.md) and run
+`python examples/list_directed.py` for complete examples.
+
 ## Available contracts
 
 ```python
@@ -79,7 +97,7 @@ profile = ProcessorProfile.load()
 assert Integer().resolve(profile).kind == 4
 assert Real(kind=8).resolve(profile).storage_bits == 64
 assert Character(length=80).resolve(profile).length == 80
-assert profile.supported_operations == frozenset()
+assert profile.supported_operations == frozenset({"list-directed"})
 ```
 
 Only library descriptor instances declare destinations; Python type objects

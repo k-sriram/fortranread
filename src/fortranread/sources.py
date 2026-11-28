@@ -221,6 +221,11 @@ class FormattedSource:
         return self._modes
 
     @property
+    def record_count(self) -> int | None:
+        """Snapshot size for an internal file; unknown for external streams."""
+        return len(self._records) if self._records is not None else None
+
+    @property
     def identity(self) -> str | None:
         return self._identity
 

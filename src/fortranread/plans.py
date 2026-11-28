@@ -12,6 +12,7 @@ from types import MappingProxyType
 from typing import Any
 
 from ._sentinels import INHERIT, UNCHANGED, UNDEFINED, is_marker
+from ._real import RealInfo
 from .errors import ReadPlanError, ReaderStateError, UnsupportedFeatureError
 from .profiles import ProcessorProfile
 from .results import (AssignmentState, DestinationPath, DestinationResult, Diagnostic,
@@ -276,14 +277,14 @@ class PlanExecution:
             self._advancing = False
         return self._pending
 
-    def assign(self, value: Any) -> None:
+    def assign(self, value: Any, *, real: RealInfo | None = None) -> None:
         self._active()
         if self._pending is None:
             raise ReaderStateError("there is no pending destination")
         if is_marker(value):
             raise ValueError("assign needs a defined value; use retain for a null")
         pending = self._pending
-        result = DestinationResult(pending.path, pending.type, value, AssignmentState.ASSIGNED)
+        result = DestinationResult(pending.path, pending.type, value, AssignmentState.ASSIGNED, real)
         self._observed[pending.path] = result
         self._pending = None
 

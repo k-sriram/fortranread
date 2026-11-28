@@ -5,6 +5,10 @@ engines. It preserves character units, record boundaries, logical positions
 and connection ownership. It does not interpret list-directed tokens, format
 descriptors, destination values or padding.
 
+The [public reader](reader.md) uses this service for complete list-directed
+statements. `record_count` reports the immutable internal snapshot size;
+it is `None` for an external source whose record count is unknown.
+
 ## Construction and lifetime
 
 `FormattedSource.open(path, profile=None, modes=None)` opens a binary file

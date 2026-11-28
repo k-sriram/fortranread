@@ -312,8 +312,19 @@ class ProcessorProfile:
 
     @property
     def supported_operations(self) -> frozenset[str]:
-        """Typed read operations; record adapters do not advertise input engines."""
-        return frozenset()
+        """Delivered statement engines for this verified processor build."""
+        identity = tuple(self.data["compiler"][key] for key in ("version", "target", "sha256"))
+        verified = identity == _conversion_build() and self.data["measured"] == _list_measured()
+        return frozenset({"list-directed"}) if verified else frozenset()
+
+    @property
+    def list_directed_policy(self) -> Mapping[str, Any]:
+        if "list-directed" not in self.supported_operations:
+            raise UnsupportedFeatureError("this processor build has no verified list-directed policy")
+        return MappingProxyType({"max_repeat": 200000000,
+                                 "repeat_requires_same_type_and_kind": True,
+                                 "internal_ff_terminates_character": True,
+                                 "final_unterminated_slash_requires_lookahead": True})
 
     def model(self, family: str, kind: int) -> Mapping[str, Any]:
         if type(kind) is not int or kind not in self.available_kinds(family):
@@ -330,3 +341,8 @@ class ProcessorProfile:
 def _conversion_build():
     compiler = ProcessorProfile.load().data["compiler"]
     return tuple(compiler[key] for key in ("version", "target", "sha256"))
+
+
+@lru_cache(maxsize=1)
+def _list_measured():
+    return ProcessorProfile.load().data["measured"]

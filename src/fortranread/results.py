@@ -5,7 +5,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import Enum
 from typing import Any
+import struct
 
+from ._real import RealInfo
 from ._sentinels import UNCHANGED, UNDEFINED, is_marker
 from .state import FilePosition, PositionKnowledge
 from .types import ResolvedType
@@ -44,6 +46,7 @@ class DestinationResult:
     type: ResolvedType
     value: Any = UNCHANGED
     assignment: AssignmentState = AssignmentState.UNCHANGED
+    real: RealInfo | None = None
 
     def __post_init__(self) -> None:
         validate_path(self.path)
@@ -54,6 +57,14 @@ class DestinationResult:
             raise ValueError("an assigned destination must have a defined value")
         if self.assignment is AssignmentState.INDETERMINATE and self.value is not UNDEFINED:
             raise ValueError("an indeterminate assignment must have an undefined value")
+        if self.real is not None:
+            if not isinstance(self.real, RealInfo):
+                raise TypeError("real metadata must be RealInfo")
+            if self.type.family != "real" or self.assignment is not AssignmentState.ASSIGNED:
+                raise ValueError("real metadata requires an assigned real destination")
+            bits = struct.pack(">f" if self.type.storage_bits == 32 else ">d", self.value).hex().upper()
+            if self.real.bits != bits:
+                raise ValueError("real metadata disagrees with the destination representation")
 
     @property
     def definition(self) -> DefinitionState:

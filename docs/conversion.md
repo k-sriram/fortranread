@@ -50,7 +50,7 @@ M6 will apply PAD according to the source and connection. The converter
 cannot decide record exhaustion from a string fragment.
 
 Character LIST inputs are already decoded content. Literal quotes in that
-content remain literal quotes. A future scanner supplies decoded content
+content remain literal quotes. The list-directed scanner supplies decoded content
 after handling delimiters and continuations.
 
 ## Results and errors
@@ -80,7 +80,7 @@ claiming an inexact finite conversion. Signed zero is retained.
 Malformed or out-of-range input produces ERROR, `UNDEFINED` and a bounded
 diagnostic. No failed scalar value is usable. Diagnostics identify the expected
 type, an optional destination path and a reason category. They invent no
-source coordinate. The later engine adds source context and invalidates the
+source coordinate. The statement engine adds source context and invalidates the
 effective read destinations according to the statement's condition.
 
 Invalid Python arguments, incompatible descriptors and unverified profile
@@ -171,7 +171,7 @@ implemented text conversion. `conversion_kinds(family)` reports this support,
 separately from measured availability and declaration carriers. An unverified
 processor build does not acquire these text policies by copying the kind
 catalogue. `supported_operations` continues to describe complete typed read
-engines and remains empty until M5.
+engines and advertises list-directed input as of M5.
 
 ## Character conversion and engine boundaries
 
@@ -181,11 +181,11 @@ units when the field is wider; a narrower complete field is padded on the
 right to the destination length. Zero-length destinations are supported.
 No content normalization changes Latin-1 units, including NUL, CR, LF and FF.
 
-The reference artifact also preserves observations reserved for the later
+The reference artifact also preserves observations belonging to input
 engines: quoted FF-byte scanning and short internal-record PAD handling.
 Those cases are classified as `list-lexing` and `record-padding`, rather
-than scalar conversion. They must be addressed when M5/M6 establish their
-scanner and record-exhaustion behavior. They do not change conversion of
+than scalar conversion. M5 replays the three list-lexing cases through its
+scanner; M6 will address the six record-padding observations. They do not change conversion of
 already decoded content or complete fields.
 
 ## Evidence and reproduction
@@ -208,5 +208,5 @@ python -m pytest tests --run-reference --fortran-compiler gfortran
 The capture writes a candidate without replacing reviewed evidence. Ordinary
 tests replay the frozen scalar cases with no compiler. The
 [runnable example](../examples/target_conversion.py) demonstrates the public
-functions. Typed list-directed execution follows in M5; binary framing and
+functions. [Typed list-directed execution](reader.md) is implemented in M5; binary framing and
 primitive record decoding follow in M7.

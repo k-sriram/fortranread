@@ -130,3 +130,17 @@ def test_opaque_cookies_and_lifecycle_transitions():
         closed.begin()
     with pytest.raises(ReaderStateError):
         closed.recover(known)
+def test_real_metadata_belongs_to_an_assigned_matching_representation(profile):
+    from fortranread import Real, TextConverter
+    resolved = Real().resolve(profile)
+    converted = TextConverter(resolved).convert("0.1")
+    result = DestinationResult(("x",), resolved, converted.value, AssignmentState.ASSIGNED, converted.real)
+    assert result.real.bits == "3DCCCCCD"
+    with pytest.raises(ValueError):
+        DestinationResult(("x",), resolved, 1.0, AssignmentState.ASSIGNED, converted.real)
+    with pytest.raises(ValueError):
+        DestinationResult(("x",), resolved, converted.value, real=converted.real)
+    with pytest.raises(ValueError):
+        DestinationResult(("x",), Integer().resolve(profile), 1, AssignmentState.ASSIGNED, converted.real)
+    with pytest.raises(TypeError):
+        DestinationResult(("x",), resolved, 1.0, AssignmentState.ASSIGNED, "metadata")

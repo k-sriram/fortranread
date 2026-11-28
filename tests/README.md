@@ -3,8 +3,8 @@
 M1 tests cover compiler-reference infrastructure, data schemas, frozen
 observations and the operation catalogue. M2 tests cover the shared runtime
 contracts. M3 adds source/position sequences and compiler comparisons.
-M4 adds exact target conversion and classified processor deviations. Input
-scanning tests accompany the later engines.
+M4 adds exact target conversion and classified processor deviations. M5 adds
+whole list-directed statements, the public reader and following-read checks.
 
 ## Commands
 
@@ -74,3 +74,23 @@ rounding modes in both real representations. Those tests retain correct IEEE
 rounding even when the text profile reproduces a processor deviation.
 Reproduce candidate conversion evidence with
 `python tools/probe_conversion.py --output-dir build/conversion-reference`.
+
+## Whole list-directed statements
+
+M5 adds 346 compiler cases, each recording a complete statement and a following
+READ where the source state permits it. The catalogue covers numeric/logical
+lexemes, character quoting and continuation, mixed and repeated destinations,
+nulls, slash, empty/excess input lists, record boundaries, mode controls,
+dependent/nested lists, internal restart and external recovery. All oracle
+destinations have defined initial values; EOF/error paths expose no values.
+
+`tests/sequence/test_list_evidence.py` replays the frozen sequences through
+binary and explicitly decoded text streams. The three M4 `list-lexing`
+observations are also executed there; the six `record-padding` observations
+remain for M6. Integration tests cover callback aborts, immutable result
+metadata, unsupported/static-error preflight, ownership and positioning.
+
+Reproduce a candidate with
+`python tools/probe_list_directed.py --compiler gfortran --output-dir build/list-reference`.
+The reference-marked live test verifies source/catalogue hashes, compiler
+identity and all semantic observations against the reviewed artifact.

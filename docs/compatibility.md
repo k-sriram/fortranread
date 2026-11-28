@@ -3,8 +3,8 @@
 M1 establishes the measured reference configuration. M2 adds the shared runtime
 contracts. M3 adds sequential formatted record sources, ownership, positioning
 and recovery. M4 adds target conversion and explicit processor policy.
-Complete typed input engines are not yet implemented;
-advertised read operations remain empty.
+M5 adds complete sequential advancing list-directed input and the public
+`FortranReader` facade. Explicit formats and binary input remain deferred.
 
 ## Reference configuration
 
@@ -57,7 +57,8 @@ exact mathematical rounding and the measured processor's conversion policy.
 
 `ProcessorProfile.available_kinds()` reports measurements and
 `declaration_kinds()` reports these M2 contracts.
-`supported_operations` remains empty. The frozen JSON's `implementation`
+`supported_operations` advertises `"list-directed"` for the verified build and
+measured model. The frozen JSON's `implementation`
 section records M1's capture state and remains unchanged; runtime contract
 capabilities are resolved by the package rather than rewritten into historical
 evidence. Validation of custom profile data establishes structural/model
@@ -173,7 +174,8 @@ compare semantic results and fixture bytes rather than those incidental paths.
 | Plans, result states, errors and lifecycle contracts | Implemented and tested in M2; no source I/O. |
 | Formatted records, adapters and positioning | Implemented and verified in M3. |
 | Target conversion | Implemented and verified in M4; exact backend and explicit processor deviations. |
-| Public reader and input engines | M5-M7. |
+| Public reader and list-directed engine | Implemented and verified in M5. |
+| Explicit formats and unformatted engine | M6-M7. |
 | Complete compatibility claim | Requires M8 integration and release gates. |
 
 The initial probes do not establish the full list-directed grammar, every edit
@@ -225,16 +227,17 @@ writes to arbitrary attached streams are not automatically detectable.
 
 The [source API](sources.md) and [example](../examples/record_sources.py)
 describe the delivered boundary. `supported_operations` continues to list
-complete typed-read engines and remains empty; source capabilities are exposed
-separately. M4 supplies numeric/logical/character conversion; complete typed
-reader execution, format traversal and binary records remain for M5-M7.
+complete typed-read engines; M5 now advertises list-directed input. Source
+capabilities are exposed separately. M4 supplies numeric/logical/character conversion;
+format traversal and binary records remain for M6-M7.
 
 ## M4 conversion support
 
 Integer/logical kinds 1/2/4/8/16, real kinds 4/8 and character kind 1 have
 implemented text conversion. `conversion_kinds()` identifies that support;
 `conversion_policy` exposes the measured build policy. Real 10/16 and
-character 4 remain unsupported. No complete typed read engine is advertised.
+character 4 remain unsupported. Conversion capabilities are separate from
+statement-engine support.
 
 The mathematical backend rounds exact integer significand/exponent values to
 binary32 or binary64 without a Python float intermediate. All explicit
@@ -251,11 +254,11 @@ semantics, not a claim of conforming IEEE I/O for those cases.
 
 The [conversion evidence](../tests/fixtures/reference/conversion.json) covers
 1,287 cases, with 1,278 scalar cases replayed against Python. Equivalent
-spellings and nearby values constrain the subnormal exception. Nine scanner
-and record-padding observations are retained for M5/M6, where the appropriate
-source context is available.
+spellings and nearby values constrain the subnormal exception. Three scanner
+observations now execute through M5; six record-padding observations remain
+for M6, where the appropriate source context is available.
 
-Full named-compiler validation passes 1,577 tests. The compiler-independent
+At M4 completion, full named-compiler validation passed 1,577 tests. The compiler-independent
 suite passes 1,571 tests and skips six live tests. Distributions and examples
 are verified in a clean Python 3.11 Windows environment without a compiler
 or development dependencies. Existing M1/M3 evidence is unchanged.
@@ -263,3 +266,24 @@ or development dependencies. Existing M1/M3 evidence is unchanged.
 The [conversion API](conversion.md) and
 [runnable example](../examples/target_conversion.py) describe the delivered
 boundary and its limitations.
+
+## M5 list-directed support
+
+The [reader facade](reader.md) executes paths, attached streams and internal
+files through one advancing list-directed engine. Flat reads, homogeneous
+arrays and lazy nested/dependent plans share conversion and completion rules.
+Initial states, nulls, slash, empty lists, unused suffixes, errors, EOF and
+recovery have sequence tests. Unsupported/static API requests consume no input.
+
+The [346-case reference](../tests/fixtures/reference/list-directed.json)
+records complete statements and following reads. Binary and lossless text
+adapters replay the same observations without a compiler. The named build's
+repeat restrictions, 200,000,000 count limit, unterminated final slash lookahead
+and internal byte-0xff scanner behavior are explicit processor policies.
+Character lengths can differ within a repetition. Real conversion metadata
+survives successful assignment and is removed with invalid destination values.
+
+M5's compiler-independent suite passes 2,324 tests with seven live checks
+skipped; the full named-compiler suite passes 2,331 tests. Original M1, M3
+and M4 evidence remains unchanged. Wheel/source builds and clean-install
+examples/documentation require no compiler or development dependencies.

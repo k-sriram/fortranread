@@ -1,8 +1,4 @@
-"""Shared contracts for Fortran input compatibility.
-
-Shared contracts, formatted record sources and target conversion are available.
-Complete input engines and the FortranReader facade follow in later milestones.
-"""
+"""Typed Fortran input: advancing list reads, source services and conversion."""
 
 from ._sentinels import UNCHANGED, UNDEFINED
 from .errors import (
@@ -24,11 +20,12 @@ from .conversion import (
     ConversionContext, ConversionResult, RealClass, RealInfo, RoundingMode,
     TextConverter, convert_text, round_decimal,
 )
+from .reader import FortranReader
 
 __version__ = "0.1.0.dev0"
 
 __all__ = [
-    "UNCHANGED", "UNDEFINED", "Integer", "Real", "DoublePrecision", "Logical",
+    "FortranReader", "UNCHANGED", "UNDEFINED", "Integer", "Real", "DoublePrecision", "Logical",
     "Character", "ResolvedType", "ProcessorProfile", "DEFAULT_PROFILE",
     "Field", "Repeat", "ReadPlan", "ReadContext", "PlanExecution", "PlanProgress",
     "PendingDestination", "IOCondition", "DefinitionState", "AssignmentState",

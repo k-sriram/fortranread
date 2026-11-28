@@ -235,6 +235,8 @@ ends the statement with `complete(condition)`. Records preserve text,
 terminators and exact start/after checkpoints. Events reuse the shared
 condition, diagnostic and position types. They contain no destination values.
 The engine combines them with the read plan to construct the final result.
+`record_count` exposes an internal file's immutable snapshot size; external
+sources report `None` rather than scanning ahead to count records.
 
 Record acquisition replaces any current record suffix. Completion discards
 the remaining suffix but fetches no additional record on its own. An empty
@@ -394,6 +396,11 @@ expresses that a condition prevents a valid assignment conclusion.
 are derived from that tree. `raise_for_condition()` raises the corresponding
 I/O exception with the same result.
 
+An assigned real destination can carry `DestinationResult.real`, containing
+the exact representation, classification, effective rounding, conversion
+flags and measured deviations. It must agree with the stored target value.
+Retained or undefined destinations do not carry conversion metadata.
+
 A group whose extent was not established before I/O terminated is represented
 by its applicable state marker. Its dependency is not evaluated after the
 condition, and the result does not invent individual scalar destinations for
@@ -527,6 +534,12 @@ come from the connection and statement controls.
 The parser does not apply conventions from other text formats, such as
 treating arbitrary comment prefixes or escape sequences as valid input.
 Extensions are accepted only through the profile's declared policy.
+
+The named processor's list-directed policy specifies a repeat-count limit
+and requires a non-null repeated value to keep the same destination type
+and kind. Character lengths may differ and null repetitions may span types.
+Scanner-specific character and EOF behavior is measured separately from
+the record adapter's preservation of character units.
 
 ### 7.2 Explicitly formatted input
 
