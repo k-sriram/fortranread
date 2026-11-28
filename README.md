@@ -1,5 +1,7 @@
 # fortranread
 
+[![Built with ChatGPT-6.1](built-with-gpt-6.1.svg)](https://chatgpt.com/)
+
 A Python library for reproducing Fortran input operations.
 
 Each read combines an input source, explicit Fortran destination types and the
