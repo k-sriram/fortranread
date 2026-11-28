@@ -15,7 +15,8 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_DOCS = ("README.md", "docs/reader.md", "docs/formats.md", "docs/binary.md",
-               "docs/shared-contracts.md", "docs/conversion.md", "docs/sources.md", "docs/integration.md")
+               "docs/shared-contracts.md", "docs/conversion.md", "docs/sources.md", "docs/integration.md",
+               "docs/api.md", "docs/extensions.md")
 
 
 def check(directory):
@@ -42,7 +43,8 @@ def check(directory):
             "tools/probe_phase1.py", "tools/check_distribution.py", "examples/integrated_reads.py",
             "tests/fixtures/reference/extended-formats.json", "tests/reference/extended_formats_cases.py",
             "tests/reference/programs/extended_formats.f90", "tools/probe_extended_formats.py",
-            "examples/format_families.py"]
+            "examples/format_families.py", "examples/typed_api.py", "tools/check_typing.py",
+            "tests/typing/contracts.py", "tests/typing/invalid.py"]
         for name in required:
             if not any(entry.endswith("/" + name) for entry in names):
                 raise ValueError(f"source archive resource missing: {name}")
@@ -63,7 +65,7 @@ def check(directory):
         subprocess.run([str(python), "-I", "-c", """
 import importlib.util, importlib.metadata, pathlib, shutil, sys, fortranread
 assert shutil.which('gfortran') is None
-for module in ('pytest', 'jsonschema', 'fortranformat'):
+for module in ('pytest', 'jsonschema', 'fortranformat', 'mypy'):
     assert importlib.util.find_spec(module) is None, module
 assert pathlib.Path(fortranread.__file__).is_relative_to(pathlib.Path(sys.prefix))
 assert fortranread.ProcessorProfile.load().supported_operations == frozenset({

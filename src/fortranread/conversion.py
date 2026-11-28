@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import re
-from typing import Any
+from .typing import ScalarValue
 
 from ._real import (RealClass, RealInfo, RoundingMode, info, int_to_digits, mode,
                     round_digits, value_from_bits, representation_bits)
@@ -40,7 +40,7 @@ class ConversionContext:
     rounding: RoundingMode | str = RoundingMode.PROCESSOR_DEFINED
     scale: int = 0
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         object.__setattr__(self, "edit", _choice(self.edit, "edit", ("LIST", "I", "L", "F", "E", "D", "EN", "ES", "G", "A")))
         for key, choices in (("decimal", ("POINT", "COMMA")), ("blank", ("NULL", "ZERO"))):
             object.__setattr__(self, key, _choice(getattr(self, key), key, choices))
@@ -63,11 +63,11 @@ class ConversionContext:
 class ConversionResult:
     condition: IOCondition
     type: ResolvedType
-    value: Any = UNDEFINED
+    value: ScalarValue = UNDEFINED
     real: RealInfo | None = None
     diagnostic: Diagnostic | None = None
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         if not isinstance(self.type, ResolvedType):
             raise TypeError("conversion destination must be resolved")
         if not isinstance(self.condition, IOCondition) or self.condition not in (IOCondition.OK, IOCondition.ERROR):
@@ -241,7 +241,7 @@ class TextConverter:
     effective_rounding: RoundingMode
 
     def __init__(self, destination: DestinationType | ResolvedType, *, profile: ProcessorProfile | None = None,
-                 context: ConversionContext | None = None):
+                 context: ConversionContext | None = None) -> None:
         resolved = _resolve(destination, profile)
         context = ConversionContext() if context is None else context
         if not isinstance(context, ConversionContext):

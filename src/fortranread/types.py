@@ -8,6 +8,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from ._sentinels import is_marker
+from .typing import ScalarValue
 from ._real import RealNaN
 from .errors import UnsupportedFeatureError
 from .profiles import ProcessorProfile, real_layout
@@ -47,7 +48,7 @@ class ResolvedType:
             return self.model["unit_bits"] * self.length
         return self.model["storage_bits"]
 
-    def validate_initial(self, value: Any) -> Any:
+    def validate_initial(self, value: ScalarValue) -> ScalarValue:
         """Validate a stored value; never round, pad, truncate or parse it."""
         if is_marker(value):
             return value

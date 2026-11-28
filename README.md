@@ -20,8 +20,10 @@ result states, positioning and recovery. Normal use requires no compiler or
 runtime dependencies. All 430 audited read locations have executable mappings
 and compiler-backed regression coverage. Compatibility is verified for the
 named GNU profile on CPython 3.11.0, Windows x86-64.
-Version 1.0 work has begun: M10 adds L/D/ES/EN/G editing, signed P scaling,
-T/TL/TR positioning and colon control. The [roadmap](PLANNING.md#version-10-roadmap)
+M9's public API review and M10's common format families are complete. The
+package includes L/D/ES/EN/G editing, signed P scaling, T/TL/TR positioning
+and colon control, explicit public value/stream annotations and verified
+processor-policy selection. The [roadmap](PLANNING.md#version-10-roadmap)
 tracks the remaining milestones; the compatibility document records the
 delivered boundary.
 
@@ -29,6 +31,8 @@ The initial scope covers sequential list-directed, explicitly formatted,
 internal-file and unformatted binary input, together with the destination
 types, dependent input lists and positioning needed to support those operations.
 
+- [Public API and compatibility policy](docs/api.md)
+- [Complex and processor extension contracts](docs/extensions.md)
 - [Design specification](docs/design.md)
 - [Implementation plan and version 1.0 roadmap](PLANNING.md)
 - [List-directed reader and examples](docs/reader.md)
@@ -149,6 +153,12 @@ Run `python examples/integrated_reads.py` to alternate input styles on one
 connection, parse an external character value with a separate internal READ,
 and recover from an input error. The named GNU profile also supports legacy
 A editing into real storage, preserving bytes rather than parsing a number.
+
+Run `python examples/typed_api.py` for annotated reader/plan/result usage.
+With the development extra installed, `python tools/check_typing.py` checks
+strict consumer examples and rejects intentionally invalid calls. The
+[API contract](docs/api.md) distinguishes supported extension services from
+implementation details and records the 1.0 compatibility policy.
 
 After building distributions, run `python tools/check_distribution.py` to
 check their contents and execute every example and public Python documentation

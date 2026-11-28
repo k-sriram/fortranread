@@ -8,7 +8,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from types import TracebackType
+from .typing import BinaryStream
 
 from ._streams import _StreamAdapter
 from .errors import ReaderStateError, UnsupportedFeatureError
@@ -26,7 +27,7 @@ class UnformattedEvent:
     diagnostic: Diagnostic | None = None
     start: FilePosition | None = None
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         if not isinstance(self.condition, IOCondition) or not isinstance(self.position, FilePosition):
             raise TypeError("invalid unformatted condition or position")
         if self.data is not None and type(self.data) is not bytes:
@@ -58,7 +59,7 @@ class UnformattedSource:
     __slots__ = ("_profile", "_adapter", "_owned", "_identity", "_capabilities", "_index",
                  "_endfile", "_condition", "_active", "_remaining", "_continued", "_state")
 
-    def __init__(self):
+    def __init__(self) -> None:
         raise TypeError("use UnformattedSource.open() or from_stream()")
 
     @classmethod
@@ -94,7 +95,7 @@ class UnformattedSource:
             raise
 
     @classmethod
-    def from_stream(cls, stream: Any, *, profile: ProcessorProfile | None = None, owned: bool = False,
+    def from_stream(cls, stream: BinaryStream, *, profile: ProcessorProfile | None = None, owned: bool = False,
                     identity: str | None = None) -> UnformattedSource:
         return cls._create(stream, _profile(profile), owned, identity)
 
@@ -354,7 +355,8 @@ class UnformattedSource:
             raise ReaderStateError("source is closed")
         return self
 
-    def __exit__(self, *args):
+    def __exit__(self, exc_type: type[BaseException] | None, exc_value: BaseException | None,
+                 traceback: TracebackType | None) -> None:
         if self.state.lifecycle is ReaderLifecycle.EXECUTING:
             self.abort()
         self.close()

@@ -5,7 +5,9 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import replace
 from pathlib import Path
-from typing import Any
+from types import TracebackType
+
+from .typing import BinaryStream, ReadValue, ScalarValue, TextStream
 
 from .errors import ReaderStateError, UnsupportedFeatureError
 from .list_directed import execute_list
@@ -40,7 +42,7 @@ class FortranReader:
 
     def __init__(self, path: str | Path, *, profile: ProcessorProfile | None = None,
                  modes: ConnectionModes | None = None, form: str = "formatted",
-                 access: str = "sequential", advancing: bool = True):
+                 access: str = "sequential", advancing: bool = True) -> None:
         selected = _connection(form, access, advancing)
         if selected == "unformatted":
             if modes is not None:
@@ -51,7 +53,7 @@ class FortranReader:
         self._busy = False
 
     @classmethod
-    def from_stream(cls, stream: Any, *, profile: ProcessorProfile | None = None,
+    def from_stream(cls, stream: BinaryStream | TextStream, *, profile: ProcessorProfile | None = None,
                     text_policy: TextStreamPolicy | None = None, owned: bool = False,
                     modes: ConnectionModes | None = None, identity: str | None = None,
                     form: str = "formatted", access: str = "sequential", advancing: bool = True) -> FortranReader:
@@ -100,27 +102,32 @@ class FortranReader:
         return self._source.capabilities
 
     @property
-    def identity(self) -> str:
+    def identity(self) -> str | None:
         return self._source.identity
 
     def _idle(self):
         if self._busy:
             raise ReaderStateError("a dependency cannot re-enter its reader")
 
-    def read(self, *types: DestinationType, initial: Sequence[Any] | None = None,
-             format: str | Format | None = "*", **controls: Any) -> tuple[Any, ...]:
+    def read(self, *types: DestinationType, initial: Sequence[ScalarValue] | None = None,
+             format: str | Format | None = "*", decimal: str | None = None, blank: str | None = None,
+             pad: str | None = None, rounding: str | None = None) -> tuple[ReadValue, ...]:
         """Return statement values or raise an I/O exception carrying its result."""
-        result = self.read_result(*types, initial=initial, format=format, **controls)
+        result = self.read_result(*types, initial=initial, format=format, decimal=decimal,
+                                  blank=blank, pad=pad, rounding=rounding)
         result.raise_for_condition()
         return result.values
 
-    def read_result(self, *types: DestinationType, initial: Sequence[Any] | None = None,
-                    format: str | Format | None = "*", **controls: Any) -> ReadResult:
+    def read_result(self, *types: DestinationType, initial: Sequence[ScalarValue] | None = None,
+                    format: str | Format | None = "*", decimal: str | None = None, blank: str | None = None,
+                    pad: str | None = None, rounding: str | None = None) -> ReadResult:
         """Return conditions, values and state using the same engine as read."""
-        return self.execute(ReadPlan.from_types(*types, initial=initial), format=format, **controls)
+        return self.execute(ReadPlan.from_types(*types, initial=initial), format=format, decimal=decimal,
+                            blank=blank, pad=pad, rounding=rounding)
 
-    def read_array(self, descriptor: DestinationType, *, count: int, initial: Sequence[Any] | None = None,
-                   format: str | Format | None = "*", **controls: Any) -> tuple[Any, ...]:
+    def read_array(self, descriptor: DestinationType, *, count: int, initial: Sequence[ScalarValue] | None = None,
+                   format: str | Format | None = "*", decimal: str | None = None, blank: str | None = None,
+                   pad: str | None = None, rounding: str | None = None) -> tuple[ScalarValue, ...]:
         """Read a homogeneous flat tuple in one statement, including count zero."""
         if type(count) is not int:
             raise TypeError("array count must be an integer, excluding bool")
@@ -131,7 +138,8 @@ class FortranReader:
         require_descriptor(descriptor)
         if count == 0:
             descriptor.resolve(self.profile)
-        return self.read(*((descriptor,) * count), initial=initial, format=format, **controls)
+        return self.read(*((descriptor,) * count), initial=initial, format=format, decimal=decimal,
+                         blank=blank, pad=pad, rounding=rounding)
 
     def execute(self, plan: ReadPlan, *, format: str | Format | None = "*", decimal: str | None = None,
                 blank: str | None = None, pad: str | None = None, rounding: str | None = None) -> ReadResult:
@@ -190,5 +198,6 @@ class FortranReader:
         self._source.__enter__()
         return self
 
-    def __exit__(self, *args):
-        return self._source.__exit__(*args)
+    def __exit__(self, exc_type: type[BaseException] | None, exc_value: BaseException | None,
+                 traceback: TracebackType | None) -> None:
+        return self._source.__exit__(exc_type, exc_value, traceback)

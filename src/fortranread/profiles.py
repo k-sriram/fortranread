@@ -238,7 +238,7 @@ class ProcessorProfile:
 
     data: Mapping[str, Any]
 
-    def __init__(self, data: Mapping[str, Any]):
+    def __init__(self, data: Mapping[str, Any]) -> None:
         try:
             copied = _thaw(_freeze(_mapping(data, "profile")))
         except RecursionError as error:
@@ -300,22 +300,29 @@ class ProcessorProfile:
     def conversion_kinds(self, family: str) -> tuple[int, ...]:
         """Exact carriers with the verified text-conversion policy."""
         kinds = self.declaration_kinds(family)
-        identity = tuple(self.data["compiler"][key] for key in ("version", "target", "sha256"))
-        return kinds if identity == _conversion_build() else ()
+        return kinds if self.policy_id is not None else ()
+
+    @property
+    def policy_id(self) -> str | None:
+        """Reviewed runtime policy bound to this evidence, or None for data only.
+
+        Profile names and provenance paths do not grant capabilities. Selection
+        compares the recorded build, runtime, environment, flags, measurements
+        and adapter representation; it never inspects the current host toolchain.
+        """
+        return "gnu-15.1.0-mingw32-v1" if _policy_key(self.data) == _reference_policy_key() else None
 
     @property
     def conversion_policy(self) -> Mapping[str, Any]:
-        identity = tuple(self.data["compiler"][key] for key in ("version", "target", "sha256"))
-        if identity != _conversion_build():
+        if self.policy_id is None:
             raise UnsupportedFeatureError("this processor build has no verified conversion policy")
         return _CONVERSION_POLICY
 
     @property
     def supported_operations(self) -> frozenset[str]:
         """Delivered statement engines for this verified processor build."""
-        identity = tuple(self.data["compiler"][key] for key in ("version", "target", "sha256"))
-        verified = identity == _conversion_build() and self.data["measured"] == _list_measured()
-        return frozenset({"list-directed", "explicit-formatted", "sequential-unformatted"}) if verified else frozenset()
+        return (frozenset({"list-directed", "explicit-formatted", "sequential-unformatted"})
+                if self.policy_id is not None else frozenset())
 
     def binary_kinds(self, family: str) -> tuple[int, ...]:
         self._family(family)
@@ -378,12 +385,16 @@ class ProcessorProfile:
             raise ValueError(f"unknown type family {family!r}")
 
 
-@lru_cache(maxsize=1)
-def _conversion_build():
-    compiler = ProcessorProfile.load().data["compiler"]
-    return tuple(compiler[key] for key in ("version", "target", "sha256"))
+def _policy_key(data: Mapping[str, Any]) -> tuple[Any, ...]:
+    compiler = data["compiler"]
+    runtime = compiler["runtime"]
+    adapter = data["adapter_policy"]
+    return (compiler["version"], compiler["target"], compiler["sha256"],
+            runtime["sha256"] if runtime is not None else None, compiler["environment"],
+            data["provenance"]["flags"], data["measured"],
+            adapter["lossless_codec"], adapter["allowed_codepoints"])
 
 
 @lru_cache(maxsize=1)
-def _list_measured():
-    return ProcessorProfile.load().data["measured"]
+def _reference_policy_key() -> tuple[Any, ...]:
+    return _policy_key(ProcessorProfile.load().data)

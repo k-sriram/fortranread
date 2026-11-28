@@ -63,3 +63,27 @@ installs the wheel into a temporary isolated environment, then runs all examples
 and public API documentation blocks with an empty PATH and no development
 dependencies. Keep tested Python/OS claims in the compatibility document tied
 to actual runs.
+
+## Public API and typing
+
+The [API contract](docs/api.md) lists supported caller and extension interfaces,
+versioning rules and development-API migrations. The
+[extension specification](docs/extensions.md) defines the complex value and
+per-component metadata contract for M11, and reviewed policy binding for M12.
+Keep future interfaces clearly separate from current exports and capabilities.
+
+After installing `.[dev]`, run `python tools/check_typing.py`. It checks
+`examples/typed_api.py` and `tests/typing/contracts.py` in strict consumer mode,
+then verifies the exact diagnostic codes for all marked negative examples in
+`tests/typing/invalid.py`. Do not suppress consumer errors or replace imported
+interfaces with Any. Internal imported implementation diagnostics are outside
+this consumer gate; normal runtime tests remain required. Public annotation
+audits also run under pytest without mypy. The checker is a development-only
+dependency and must not enter the runtime wheel requirements.
+
+Profile changes must preserve the distinction between measured availability,
+exact declarations, mathematical conversion and processor-verified execution.
+A new recorded build needs its own reviewed policy binding and evidence;
+copying a compiler name, kind catalogue or hash must not grant that policy.
+Keep original captured profile/fixture bytes frozen and put new measurements
+in separately reviewed artifacts.

@@ -9,7 +9,8 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from types import TracebackType
+from .typing import BinaryStream, TextStream
 
 from ._streams import _Checkpoint, _StreamAdapter, TextStreamPolicy
 from .errors import ReaderStateError, UnsupportedFeatureError
@@ -138,7 +139,7 @@ class FormattedSource:
                  "_capabilities", "_current", "_column", "_next_index", "_endfile",
                  "_condition", "_aborted", "_state", "_scan_position", "_scan_excerpt", "_replay", "_record_units")
 
-    def __init__(self):
+    def __init__(self) -> None:
         raise TypeError("use FormattedSource.open(), from_stream() or internal()")
 
     @classmethod
@@ -189,7 +190,7 @@ class FormattedSource:
             raise
 
     @classmethod
-    def from_stream(cls, stream: Any, *, profile: ProcessorProfile | None = None,
+    def from_stream(cls, stream: BinaryStream | TextStream, *, profile: ProcessorProfile | None = None,
                     text_policy: TextStreamPolicy | None = None, owned: bool = False,
                     modes: ConnectionModes | None = None, identity: str | None = None) -> FormattedSource:
         if type(owned) is not bool:
@@ -608,7 +609,8 @@ class FormattedSource:
             raise ReaderStateError("source is closed")
         return self
 
-    def __exit__(self, exc_type, exc_value, traceback) -> None:
+    def __exit__(self, exc_type: type[BaseException] | None, exc_value: BaseException | None,
+                 traceback: TracebackType | None) -> None:
         if self._state.lifecycle is ReaderLifecycle.EXECUTING:
             self.abort()
         self.close()

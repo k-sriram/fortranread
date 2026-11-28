@@ -120,6 +120,16 @@ descriptor alone does not establish that an input engine supports its kind.
 `binary_kinds(family)` reports implemented primitive binary decoding, and
 `binary_policy` exposes the measured framing and representation choices.
 
+`policy_id` identifies the reviewed library policy bound to the capture, or
+is None for data-only profiles. Binding compares recorded build/runtime
+identity, environment, flags, measured semantics and adapter representation.
+It does not depend on the current Python host, profile display name or
+provenance filesystem paths, and loading never invokes a compiler. Scalar
+conversion and statement engines share this verification boundary. Further
+native profiles require separately reviewed bindings; the
+[policy extension contract](extensions.md#processor-policy-selection)
+specifies their selection and evidence requirements.
+
 ### 3.3 Defined and indeterminate results
 
 The result model preserves what the language guarantees. When an input error
@@ -131,6 +141,27 @@ section 12.11].
 
 Processor observations are used to resolve documented processor choices and
 extensions. They do not turn undefined behavior into a portable guarantee.
+
+### 3.4 Public interface and compatibility policy
+
+The [public API contract](api.md) defines the supported root exports and their
+documented constructors, fields, methods and properties. Sources, scalar
+converters and plan execution are supported composition services for engine
+authors; parser nodes, stream adapters and internal execution functions are
+not extension hooks. Python type objects do not become Fortran declarations.
+
+Public interfaces carry annotations for their value/state unions, dependent
+plans, stream protocols, controls and result metadata. Runtime validation still
+enforces kind, exact representation, format, source and lifecycle constraints.
+Strict consumer examples and invalid-call checks verify the typed boundary;
+they do not replace behavioral or compiler-reference tests.
+
+The API's versioning policy preserves valid calls, return/state semantics,
+identity markers, ownership and recovery after 1.0. Compatible additions belong
+in minor releases; incompatible changes require a major release and the
+documented deprecation period. Development API migrations are explicit. The
+final release qualification separately verifies the public surface and claimed
+environments; API documentation alone does not establish runtime compatibility.
 
 ## 4. Sources, connections and records
 
@@ -345,6 +376,25 @@ The result distinguishes three definition states:
 Assignment is tracked separately from definition state. A retained known value
 and a newly assigned equal value are distinguishable. A null or slash does not
 make an initially undefined destination defined.
+
+### 5.4 Complex extension contract
+
+The [complex specification](extensions.md#complex-declaration-and-value-contract)
+defines the next intrinsic destination family. `Complex(kind=None)` resolves
+an explicitly measured component-kind/layout relationship. Its defined carrier
+is immutable `ComplexValue(real, imag)`, with float or exact `RealNaN`
+components, and representation metadata is a pair of `RealInfo` objects.
+Signed zeros and NaN representations survive independently. The whole complex
+value has one destination path and atomic public assignment; no partial value
+is published if either component fails.
+
+The extension adds optional complex metadata without changing existing scalar
+real metadata or positional fields. Explicit input composes two real edits,
+list-directed input consumes one parenthesized pair, and binary input follows
+the verified component storage order. The extension document specifies initial
+values, converter boundaries, colon/reversion between components and evidence
+requirements. These are design contracts for implementation, not current
+exports or a claim that complex reads are available.
 
 ## 6. Read operations and public results
 

@@ -9,7 +9,10 @@ from __future__ import annotations
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import Any
+from typing import Any, Literal
+
+from .typing import InitialValue, ReadValue, ScalarValue, StateMarker
+from ._sentinels import _Marker
 
 from ._sentinels import INHERIT, UNCHANGED, UNDEFINED, is_marker
 from ._real import RealInfo, RealNaN
@@ -45,7 +48,7 @@ def _initial(value: Any, active: set[int] | None = None) -> Any:
 class Field:
     name: str
     type: DestinationType
-    initial: Any = UNCHANGED
+    initial: ScalarValue = UNCHANGED
 
     def __post_init__(self) -> None:
         _name(self.name)
@@ -58,8 +61,8 @@ class Field:
 class Repeat:
     name: str
     body: DestinationType | ReadPlan
-    count: int | Callable[[Mapping[str, Any]], int]
-    initial: Any = INHERIT
+    count: int | Callable[[ReadContext], int]
+    initial: list[InitialValue] | tuple[InitialValue, ...] | StateMarker | Literal[_Marker.INHERIT] = INHERIT
 
     def __post_init__(self) -> None:
         _name(self.name)
@@ -80,7 +83,7 @@ class Repeat:
 class ReadPlan:
     items: tuple[Field | Repeat, ...]
 
-    def __init__(self, *items: Field | Repeat):
+    def __init__(self, *items: Field | Repeat) -> None:
         if any(type(item) not in (Field, Repeat) for item in items):
             raise TypeError("a read plan contains Field and Repeat instances")
         if len({item.name for item in items}) != len(items):
@@ -88,7 +91,7 @@ class ReadPlan:
         object.__setattr__(self, "items", items)
 
     @classmethod
-    def from_types(cls, *types: DestinationType, initial: Sequence[Any] | None = None) -> ReadPlan:
+    def from_types(cls, *types: DestinationType, initial: Sequence[ScalarValue] | None = None) -> ReadPlan:
         """Normalize a flat destination list; paths use names _0, _1, ..."""
         for descriptor in types:
             require_descriptor(descriptor)
@@ -178,10 +181,10 @@ def _child_initial(initial: Any, index: int, fallback: Any) -> Any:
 
 
 @dataclass(frozen=True)
-class ReadContext(Mapping[str, Any]):
+class ReadContext(Mapping[str, ReadValue]):
     """A read-only snapshot containing only defined earlier values."""
 
-    _values: Mapping[str, Any]
+    _values: Mapping[str, ReadValue]
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "_values", MappingProxyType(dict(self._values)))
@@ -190,7 +193,7 @@ class ReadContext(Mapping[str, Any]):
         if any(not _defined(value) for value in self._values.values()):
             raise ValueError("a dependency context contains defined values only")
 
-    def __getitem__(self, name: str) -> Any:
+    def __getitem__(self, name: str) -> ReadValue:
         try:
             return self._values[name]
         except KeyError as error:
@@ -210,7 +213,7 @@ class ReadContext(Mapping[str, Any]):
 class PendingDestination:
     path: DestinationPath
     type: ResolvedType
-    initial: Any
+    initial: ScalarValue
 
 
 @dataclass(frozen=True)
@@ -235,7 +238,7 @@ class PlanExecution:
     its initial state. Completion never evaluates an unentered dependency.
     """
 
-    def __init__(self, plan: ReadPlan, profile: ProcessorProfile):
+    def __init__(self, plan: ReadPlan, profile: ProcessorProfile) -> None:
         if not isinstance(plan, ReadPlan):
             raise TypeError("plan must be a ReadPlan")
         self._specs = _compile(plan, profile)
@@ -277,7 +280,7 @@ class PlanExecution:
             self._advancing = False
         return self._pending
 
-    def assign(self, value: Any, *, real: RealInfo | None = None) -> None:
+    def assign(self, value: int | float | bool | str | RealNaN, *, real: RealInfo | None = None) -> None:
         self._active()
         if self._pending is None:
             raise ReaderStateError("there is no pending destination")

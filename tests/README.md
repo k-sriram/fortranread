@@ -206,3 +206,25 @@ reviewed evidence automatically. Compiler-free suite: 9,780 passed, eleven
 live checks skipped. Full named-compiler suite: 9,791 passed on CPython 3.11.0,
 Windows x86-64. Distribution checks run all eight examples and 18 documented
 Python blocks in an isolated install with no compiler or runtime dependencies.
+
+## API and typed consumer contracts
+
+`tests/unit/test_api_annotations.py` checks annotations for public calls,
+properties and data fields, explicit reader controls and documentation of all
+root exports. `tests/unit/test_policy_binding.py` verifies that changed build,
+runtime, environment, flags, models/defaults or adapter evidence cannot inherit
+baseline conversion/engine support. Equivalent renamed captures keep their
+binding without loading a compiler or following provenance paths.
+
+`python tools/check_typing.py` runs strict mypy checks on the runnable
+`examples/typed_api.py` and `tests/typing/contracts.py`, then requires each of
+the 16 marked invalid calls to fail with its expected diagnostic code. The
+consumer gate uses imported source annotations, not Any substitutes. Internal
+implementation diagnostics are outside that gate. Mypy is a development extra;
+ordinary annotation and behavior tests need no static checker.
+
+M9 validation on CPython 3.11.0 Windows x86-64: 9,791 compiler-independent
+tests pass with eleven live checks skipped; 9,802 pass with the named compiler.
+The static consumer checks pass with mypy 1.20.2. Clean-install distribution
+checks run nine examples and 21 public Python blocks without a compiler or
+development dependencies. Existing reference bytes remain unchanged.

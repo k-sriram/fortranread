@@ -176,7 +176,7 @@ class Format:
     _items: tuple = field(repr=False)
     _reversion: tuple = field(repr=False)
 
-    def __init__(self, specification: str):
+    def __init__(self, specification: str) -> None:
         parser = _Parser(specification)
         items = parser.group()
         if parser.peek():

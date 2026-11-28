@@ -449,3 +449,37 @@ suite passes 9,791 tests. Wheel/source checks and an isolated compiler-free
 installation exercise all eight examples and 18 public Python documentation
 blocks. This completes M10; it does not establish the remaining 1.0 milestones
 or additional platform compatibility.
+
+## M9 API review and extension contracts
+
+The [public API contract](api.md) inventories all 65 root exports and documents
+caller and extension services, keyword controls, result shapes, exceptions,
+ownership, recovery, versioning and migrations. Public source annotations now
+cover the supported callable/data boundary. `DestinationType`, typed value
+unions and minimal blocking-stream protocols are public annotation interfaces;
+Python classes remain invalid destination declarations.
+
+The [complex/profile specification](extensions.md) settles the M11 descriptor,
+kind/component model, immutable carrier, exact NaN/signed-zero rules, atomic
+assignment and per-component metadata. It defines separate measurements and
+reviewed bindings for future profiles. These designs add no current complex
+or GNU/Linux support claim.
+
+`ProcessorProfile.policy_id` exposes the current reviewed binding. Scalar text
+conversion and statement execution now check recorded build/runtime identity,
+environment, flags, measured semantics and adapter representation consistently.
+Data-only captures retain inspection, exact declarations and mathematical
+rounding. Renaming a matching capture or moving provenance paths does not alter
+its binding, and no toolchain or provenance file is consulted at runtime.
+This closes the earlier gap where a changed capture could retain scalar text
+conversion just by preserving the reference compiler fingerprint.
+
+Validation on CPython 3.11.0 Windows x86-64: 9,791 compiler-independent tests
+pass with eleven live checks skipped; the full named-compiler suite passes
+9,802. Mypy 1.20.2 checks two strict consumer files and rejects all 16 marked
+invalid calls; public annotation audits and profile-binding mutation/recovery
+tests run under ordinary pytest. Wheel/source gates execute all nine examples
+and 21 public Python blocks in a clean install with no compiler, development
+tools or runtime dependencies. M1-M10 native evidence and profile bytes remain
+unchanged. The package version is still a development version; M11-M14 and
+the final 1.0 qualification remain pending.

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum
-from typing import Any
+from .typing import ReadValue, ScalarValue, StateMarker
 
 from ._real import RealInfo, representation_bits
 from ._sentinels import UNCHANGED, UNDEFINED, is_marker
@@ -43,7 +43,7 @@ class AssignmentState(str, Enum):
 class DestinationResult:
     path: DestinationPath
     type: ResolvedType
-    value: Any = UNCHANGED
+    value: ScalarValue = UNCHANGED
     assignment: AssignmentState = AssignmentState.UNCHANGED
     real: RealInfo | None = None
 
@@ -80,7 +80,7 @@ class GroupResult:
 
     path: DestinationPath
     items: tuple[DestinationResult | GroupResult, ...] | None = None
-    marker: Any = UNCHANGED
+    marker: StateMarker = UNCHANGED
 
     def __post_init__(self) -> None:
         validate_path(self.path)
@@ -92,7 +92,7 @@ class GroupResult:
                 raise ValueError("a known group uses its children's states")
 
     @property
-    def value(self) -> Any:
+    def value(self) -> ReadValue:
         if self.items is None:
             return self.marker
         return tuple(item.value for item in self.items)
@@ -157,7 +157,7 @@ class ReadResult:
             raise ValueError("an input error requires an indeterminate resulting file position")
 
     @property
-    def values(self) -> tuple[Any, ...]:
+    def values(self) -> tuple[ReadValue, ...]:
         return tuple(item.value for item in self.items)
 
     @property

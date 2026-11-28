@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass, replace
 from enum import Enum
+from .typing import StreamCookie
 
 from .errors import ReaderStateError
 
@@ -30,7 +31,7 @@ class FilePosition:
     record: int | None = None
     column: int | None = None
     byte_offset: int | None = None
-    cookie: int | str | bytes | None = None
+    cookie: StreamCookie | None = None
     endfile: EndfileState = EndfileState.UNKNOWN
 
     def __post_init__(self) -> None:

@@ -23,6 +23,7 @@ dev = [
     "build>=1",
     "pytest>=7",
     "jsonschema>=4.17",
+    "mypy>=1.15,<2",
 ]
 
 [tool.setuptools]
@@ -43,3 +44,11 @@ fortranread = ["py.typed"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = ["--import-mode=importlib"]
+
+[tool.mypy]
+python_version = "3.11"
+files = ["examples/typed_api.py", "tests/typing/contracts.py"]
+mypy_path = "src"
+strict = true
+follow_imports = "silent"
+cache_dir = "build/mypy"

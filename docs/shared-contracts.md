@@ -195,3 +195,20 @@ perform no I/O.
 whose `result` attribute refers to that same result. Success raises nothing.
 Static API errors and dependency failures are never reclassified as I/O
 conditions.
+
+## Public typing and extension boundary
+
+The [reviewed API](api.md) retains these plan/result/state services as supported
+composition interfaces. `DestinationType` is the common annotation base for
+library-owned descriptors. `ScalarValue` includes the defined carriers and
+identity markers; `ReadValue` adds nested immutable tuples; `InitialValue`
+describes nested lists/tuples that plans snapshot. `StateMarker` describes only
+UNCHANGED/UNDEFINED, not the private repeat-inheritance default.
+
+Dependent counts accept a `ReadContext` mapping to typed `ReadValue` objects.
+Dynamic field names require explicit narrowing in static consumers; they do not
+change runtime definition checks. See the compiler-free
+[typed example](../examples/typed_api.py) and
+[extension consumer contracts](../tests/typing/contracts.py). The separately
+specified [complex extension](extensions.md) retains one scalar plan destination
+and adds per-component metadata when implemented.

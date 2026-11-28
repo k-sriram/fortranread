@@ -32,7 +32,7 @@ class RealNaN:
 
     bits: str
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         if (type(self.bits) is not str or len(self.bits) not in (8, 16) or
                 any(c not in "0123456789abcdefABCDEF" for c in self.bits)):
             raise ValueError("NaN bits must be a binary32 or binary64 hexadecimal string")
@@ -78,7 +78,7 @@ class RealInfo:
     underflow: bool = False
     deviation: str | None = None
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         if (not isinstance(self.classification, RealClass) or
                 self.rounding is not None and not isinstance(self.rounding, RoundingMode)):
             raise TypeError("invalid real classification or rounding mode")

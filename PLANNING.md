@@ -3,8 +3,8 @@
 Phase 1 (M1-M8) is complete on the recorded configuration. The next work is
 the [version 1.0 roadmap](#version-10-roadmap), delivered through M9-M14.
 The Phase 1 sections below preserve its scope, acceptance criteria and evidence.
-M10 common formats and controls are complete; the remaining version 1.0
-milestones stay unchecked until their gates pass.
+M9 public API review and M10 common formats/controls are complete; M11-M14
+remain unchecked until their gates pass.
 
 ## Phase 1 goal and starting point
 
@@ -748,11 +748,11 @@ new measurements and regressions have their own provenance.
 | M13 | Broaden reliability and practical-workload evidence. | M10-M12. |
 | M14 | Finalize and qualify the 1.0 release. | M9-M13. |
 
-M10 was implemented first, extending the delivered Phase 1 API. M9 remains
-required to review that surface and settle the complex/profile extension
-contracts before M11-M12; final stabilization occurs in M14. A milestone
-completes only against delivered features and claimed environments. The next
-implementation milestone is M9.
+M10 was implemented first, extending the delivered Phase 1 API. M9 now
+reviews that surface and settles the complex/profile extension contracts.
+Final stabilization occurs in M14. A milestone completes only against
+delivered features and claimed environments. The next implementation
+milestone is M11.
 
 ### M9 — Define the release API contract
 
@@ -761,19 +761,19 @@ the remaining features establish new user-facing contracts.
 
 #### Work
 
-- [ ] Review constructors, methods, keyword controls, result shapes, exceptions,
+- [x] Review constructors, methods, keyword controls, result shapes, exceptions,
   sentinels, source ownership and recovery behavior as one public API.
-- [ ] Review exports and distinguish supported user/extension interfaces from
+- [x] Review exports and distinguish supported user/extension interfaces from
   implementation details, including lower-level source and plan-execution APIs.
-- [ ] Define the complex descriptor, its kind/component interpretation, initial
+- [x] Define the complex descriptor, its kind/component interpretation, initial
   values, returned carriers and per-component representation metadata. Resolve
   exact NaN and signed-zero handling before implementing those interfaces.
-- [ ] Define how additional measured profiles select verified policies without
+- [x] Define how additional measured profiles select verified policies without
   assuming that a different compiler build inherits the Windows baseline.
-- [ ] Complete annotations for the supported public interfaces and add static
+- [x] Complete annotations for the supported public interfaces and add static
   checking of representative public-API examples, retaining meaningful format
   and semantic validation.
-- [ ] Document versioning, backward compatibility, deprecation and any migration
+- [x] Document versioning, backward compatibility, deprecation and any migration
   needed from the development API. Record these decisions in the design and
   API documentation, with implementation status kept separate.
 
@@ -789,6 +789,38 @@ Complex values and profile extensions have concrete designs that preserve exact
 representations and fit the shared execution model. No unimplemented capability
 is advertised. The compatibility/deprecation policy is ready for the final 1.0
 API review.
+
+#### Completion evidence
+
+- The [public API contract](docs/api.md) inventories all 65 exports and reviews
+  constructors, explicit keyword controls, properties, result/data shapes,
+  exceptions, ownership and recovery. Reader, source, conversion and plan
+  services remain supported; private nodes, adapters and engine functions are
+  excluded. Existing valid calls and native behavior are preserved.
+- Public callable/data annotations cover destination carriers, nested values,
+  dependencies, stream protocols, result metadata and context managers.
+  Anonymous source identity is optional. Read convenience methods expose the
+  four supported controls explicitly rather than accepting untyped kwargs.
+- The [complex contract](docs/extensions.md) fixes the descriptor/component-kind
+  relationship, immutable exact carrier, initial-value rules, atomic assignment,
+  per-component metadata and integration with all three engines. Complex names
+  remain unimplemented and unexported until M11.
+- Recorded profile evidence selects an opaque reviewed `policy_id`; scalar
+  text conversion and statement engines share that boundary. Changed runtime,
+  environment, flags, models or adapter semantics cannot inherit the Windows
+  policy through a copied compiler hash. The extension contract defines
+  independently reviewed bindings/supplements for M11-M12 without altering
+  frozen captures or granting capabilities from profile names.
+- Versioning, deprecation, 1.0 compatibility commitments and development-API
+  migrations are explicit. Final API qualification remains in M14.
+- CPython 3.11.0, Windows x86-64: 9,791 compiler-independent tests pass with
+  eleven live checks skipped; 9,802 pass with the named GNU compiler. Mypy
+  1.20.2 checks two strict consumer files and rejects all 16 negative examples.
+  Public annotation audits and policy-binding tests pass under pytest.
+  Wheel/source checks run nine examples and 21 public Python blocks in a
+  compiler-free clean install with no development/runtime dependencies.
+  M1-M10 native programs, fixtures, profile bytes and the original audit remain
+  unchanged.
 
 ### M10 — Complete common formats and controls
 
@@ -853,7 +885,7 @@ editing families. Phase 1 regressions continue to pass unchanged.
 The [format guide](docs/formats.md), [conversion contract](docs/conversion.md),
 [source protocol](docs/sources.md), [compatibility matrix](docs/compatibility.md)
 and [runnable family example](examples/format_families.py) describe the delivered
-behavior. M9 API review and M11-M14 remain pending.
+behavior. M9 API review is recorded above; M11-M14 remain pending.
 
 ### M11 — Add complex destinations
 
@@ -996,7 +1028,7 @@ pre-release version or checked-off Phase 1 baseline alone does not establish
 
 ### Version 1.0 progress checklist
 
-- [ ] M9: Release API contract and extension decisions reviewed.
+- [x] M9: Release API contract and extension decisions reviewed.
 - [x] M10: Common formats and controls implemented and verified.
 - [ ] M11: Complex destinations verified across all input engines.
 - [ ] M12: Runtime matrix and GNU/Linux profile verified.

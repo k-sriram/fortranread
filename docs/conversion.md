@@ -236,3 +236,11 @@ bits without text rounding. Its `RealInfo.rounding` is `None`; binary NaNs use
 `RealNaN` so their complete representation survives.
 The GNU A-to-real extension composes character field sizing with this primitive
 decoder; its metadata likewise describes storage without rounding.
+
+The [policy binding contract](extensions.md#processor-policy-selection) applies
+the same recorded-evidence checks to scalar text conversion and whole-statement
+engines. `profile.policy_id` is None for an unverified capture. Editing semantic
+measurements, runtime identity, environment, flags or adapter representation
+cannot retain conversion support merely by preserving the compiler hash.
+Exact mathematical real conversion remains available for supported declared
+models without a processor text policy.

@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from ._real import RealClass, RealNaN, classification, info, value_from_bits
 from .conversion import ConversionResult, _resolve
 from .errors import UnsupportedFeatureError
-from .results import Diagnostic, IOCondition, validate_path
+from .results import DestinationPath, Diagnostic, IOCondition, validate_path
 from ._execution import _Statement, _Stop
 from .types import DestinationType, ResolvedType
 from .profiles import ProcessorProfile
@@ -18,14 +18,14 @@ class BinaryConverter:
     type: ResolvedType
     byte_count: int
 
-    def __init__(self, destination: DestinationType | ResolvedType, *, profile: ProcessorProfile | None = None):
+    def __init__(self, destination: DestinationType | ResolvedType, *, profile: ProcessorProfile | None = None) -> None:
         resolved = _resolve(destination, profile)
         if resolved.kind not in resolved.profile.binary_kinds(resolved.family):
             raise UnsupportedFeatureError("this profile has no verified binary representation for the destination")
         object.__setattr__(self, "type", resolved)
         object.__setattr__(self, "byte_count", resolved.storage_bits // 8)
 
-    def convert(self, data: bytes, *, path=None) -> ConversionResult:
+    def convert(self, data: bytes, *, path: DestinationPath | None = None) -> ConversionResult:
         if type(data) is not bytes:
             raise TypeError("binary conversion needs immutable bytes")
         if len(data) != self.byte_count:

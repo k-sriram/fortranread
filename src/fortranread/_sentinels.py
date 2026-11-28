@@ -1,6 +1,7 @@
 """Identity-stable markers for destination state."""
 
 from enum import Enum
+from typing import Final, Literal
 
 
 class _Marker(Enum):
@@ -15,9 +16,9 @@ class _Marker(Enum):
         raise TypeError(f"{self.value} has no truth value")
 
 
-UNCHANGED = _Marker.UNCHANGED
-UNDEFINED = _Marker.UNDEFINED
-INHERIT = _Marker.INHERIT
+UNCHANGED: Final[Literal[_Marker.UNCHANGED]] = _Marker.UNCHANGED
+UNDEFINED: Final[Literal[_Marker.UNDEFINED]] = _Marker.UNDEFINED
+INHERIT: Final[Literal[_Marker.INHERIT]] = _Marker.INHERIT
 
 
 def is_marker(value: object) -> bool:

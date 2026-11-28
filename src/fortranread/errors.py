@@ -18,7 +18,7 @@ class ReaderStateError(RuntimeError):
 class ReadPlanError(ValueError):
     """A dynamic input-list dependency failed; progress is diagnostic only."""
 
-    def __init__(self, message: str, *, progress: "PlanProgress | None" = None):
+    def __init__(self, message: str, *, progress: "PlanProgress | None" = None) -> None:
         super().__init__(message)
         self.progress = progress
 
@@ -26,7 +26,7 @@ class ReadPlanError(ValueError):
 class FortranReadError(Exception):
     """An I/O condition, with the complete resulting destination state."""
 
-    def __init__(self, result: "ReadResult"):
+    def __init__(self, result: "ReadResult") -> None:
         from .results import ReadResult
 
         if not isinstance(result, ReadResult):
