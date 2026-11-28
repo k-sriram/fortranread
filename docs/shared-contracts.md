@@ -44,7 +44,8 @@ units, including embedded NUL, CR and LF. Character length may be zero.
 `binary_kinds(family)` reports implemented primitive binary decoding.
 [Reader execution](reader.md), [explicit formats](formats.md) and
 [unformatted input](binary.md) use these contracts. Binary `RealInfo.rounding`
-is `None` because stored bits undergo no rounding computation.
+is `None` because stored bits undergo no rounding computation. The GNU legacy
+A-to-real extension uses the same exact storage contract in formatted input.
 The frozen profile's M1 implementation metadata is historical evidence and
 is preserved unchanged; it is not the current contract capability list.
 

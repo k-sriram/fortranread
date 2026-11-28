@@ -4,6 +4,8 @@ from dataclasses import replace
 
 from ._execution import _Statement, _Stop
 from .conversion import ConversionContext, TextConverter
+from .binary import BinaryConverter
+from .types import Character
 
 
 _MODES = {
@@ -55,7 +57,9 @@ class _Formatted:
             event = source.internal_endfile()
             raise _Stop(event.condition, event.diagnostic)
         position = source.position
-        width = destination.length if edit.width is None else edit.width
+        storage_a = edit.code == "A" and destination.family == "real"
+        length = destination.storage_bits // 8 if storage_a else destination.length
+        width = length if edit.width is None else edit.width
         record = source.current_record
         record_text = record.text if record is not None else ""
         offset = position.column - 1
@@ -81,12 +85,21 @@ class _Formatted:
             maximum_digits = len(str(destination.model["maximum"]))
             text += " " * min(width - len(text), maximum_digits + 1)
         if not text:
-            text = "" if edit.code == "A" and destination.length == 0 else " "
+            text = "" if edit.code == "A" and length == 0 else " "
         effective_width = len(text) or None
         context = ConversionContext(edit.code, width=effective_width, digits=edit.digits,
                                     decimal=self.modes.decimal, blank=self.modes.blank,
                                     rounding=self.modes.rounding)
         key = destination.declaration, context
+        if storage_a:
+            # GNU's legacy A input transfers character units into real storage.
+            # Reuse character field sizing and exact primitive representation.
+            character = TextConverter(Character(length), profile=source.profile, context=context).convert(text)
+            if destination.declaration not in self.converters:
+                self.converters[destination.declaration] = BinaryConverter(destination)
+            self.statement.convert(self.converters[destination.declaration], character.value.encode("latin-1"), position)
+            self.touched = True
+            return
         if key not in self.converters:
             self.converters[key] = TextConverter(destination, context=context)
         self.statement.convert(self.converters[key], text, position)
@@ -119,7 +132,9 @@ class _Formatted:
                     if destination is None:
                         return self.complete()
                     expected = {"A": "character", "I": "integer", "F": "real", "E": "real"}[edit.code]
-                    if destination.type.family != expected:
+                    storage_a = (edit.code == "A" and destination.type.family == "real" and
+                                 destination.type.kind in self.source.profile.formatted_policy["a_real_storage_kinds"])
+                    if destination.type.family != expected and not storage_a:
                         self.statement.fail(f"{edit.code} editing requires a {expected} destination",
                                             category="edit-type")
                     self.field(edit, destination.type)

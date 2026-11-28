@@ -30,8 +30,8 @@ across modified source versions.
 
 The frozen inventory retains its original pending statuses. The subsequent
 [operation catalogue](coverage/README.md) resolves destination types and
-character lengths for all 430 sites using the compiler. Equivalent Python
-operations and reader regression coverage remain pending. Neither development
+character lengths for all 430 sites using the compiler and now links each to
+an executable Python operation and native regression witness. Neither development
 audit is a production Fortran-source parser.
 
 ## Requirements established by the sources
@@ -46,9 +46,11 @@ audit is a production Fortran-source parser.
 - END and ERR specifiers occur; no IOSTAT or EOR read specifiers were found.
 - No namelist, nonadvancing, direct-access or stream-access operations were found.
 
-The unformatted opacity-table branches require connection state to be resolved
-during detailed coverage work. A static READ without a format is not evidence
-that its unit was correctly opened or that the branch successfully executes.
+The unformatted opacity-table branches' connection assumptions are resolved in
+the completed catalogue. GNU's implicit unformatted READ opens `fort.53` as
+UNFORMATTED when unit 53 is unopened; an existing formatted connection is
+incompatible. This establishes the read's connection requirements without
+claiming the enclosing scientific execution path is valid or reachable.
 
 ## Explicit formats
 
@@ -107,6 +109,6 @@ Review count changes and formats before replacing the baseline.
 regenerates compiler-resolved requirements. Refreshing the original static
 inventory and completing the runtime coverage mapping are separate activities.
 
-Phase-one completion requires each site to map to a supported API operation
-and appropriate tests. Equivalent sites may share fixtures, but their kinds,
-formats, dependent bounds and file state must all be accounted for.
+All 430 sites now map to supported operations and regression witnesses,
+including four GNU A-to-real storage extensions. The feature matrix supplies
+generic tests beyond those bounded examples; the original audit remains frozen.

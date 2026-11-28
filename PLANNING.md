@@ -10,8 +10,8 @@ input lists, positioning, and the resulting values and I/O state.
 The repository has the measured processor baseline, reference-test harness,
 compiler-resolved requirement catalogue, shared runtime contracts, formatted
 record sources, target conversion and typed formatted/unformatted execution.
-M1-M7 are complete. Final integration, coverage reconciliation and Phase 1
-closure remain for M8.
+M1-M8 are complete. The integrated API, source-operation coverage and
+distribution gates pass on the named compiler and tested Python environment.
 
 The design defines behavior. This plan defines the work, its dependencies and
 the evidence required to complete it. Milestone completion is recorded in the progress checklist below.
@@ -582,7 +582,7 @@ application computation is needed to validate it.
 
 The [binary API](docs/binary.md), [runnable example](examples/sequential_binary.py)
 and [reference artifact](tests/fixtures/reference/binary.json) describe the
-delivered boundary. M8 remains for integration and Phase 1 coverage closure.
+delivered boundary. M8 below completes integration and Phase 1 coverage closure.
 
 ## M8 — Integrate and close Phase 1
 
@@ -594,24 +594,24 @@ criteria.
 
 ### Work
 
-- [ ] Add integration sequences: interleaved list-directed and explicit reads
+- [x] Add integration sequences: interleaved list-directed and explicit reads
   on one formatted connection, a character read followed by a separate internal
   numeric read, and text and binary failures followed by their legal recovery.
-- [ ] Reconcile every included capability with its generic feature tests and
+- [x] Reconcile every included capability with its generic feature tests and
   reference cases. Reject or explicitly classify unsupported requests.
-- [ ] Complete the operation mapping for all inventory entries. Resolve
+- [x] Complete the operation mapping for all inventory entries. Resolve
   destination declarations, kinds, formats, dependencies and connection
   assumptions; link equivalent operation descriptions to regression fixtures.
-- [ ] Distinguish valid supported operations from invalid or nonconforming
+- [x] Distinguish valid supported operations from invalid or nonconforming
   source paths using evidence. Leave no required operation silently deferred.
-- [ ] Finish the compatibility matrix with supported kinds, modes, input
+- [x] Finish the compatibility matrix with supported kinds, modes, input
   forms, processor extensions, source capabilities and tested environments.
-- [ ] Update the README and runnable examples to describe implemented
+- [x] Update the README and runnable examples to describe implemented
   capabilities. Keep the design aligned with the actual public API.
-- [ ] Build and inspect the source distribution and wheel, including profile
+- [x] Build and inspect the source distribution and wheel, including profile
   resources. Install in a clean environment and run public-API examples with
   no compiler available.
-- [ ] Run the full reference suite on the named compiler configuration and
+- [x] Run the full reference suite on the named compiler configuration and
   the compiler-independent suite on the Python environments claimed in the
   compatibility documentation.
 
@@ -626,6 +626,44 @@ results.
 Profile observations are reproducible and tied to the named runtime.
 Compiler absence does not affect package import, installation or ordinary
 input operations. Skipped reference tests do not count as a verified profile.
+
+### Completion evidence
+
+- Mixed-engine native sequences compare list/explicit reads on one connection,
+  an external character value followed by a separate internal numeric read,
+  text/binary failure recovery and BACKSPACE around EOF. Python dependency
+  aborts use the same recovery contract across all three engines.
+- All 430 operation locations have complete API plans, declaration/kind and
+  format mappings, connection resolutions and regression links. Fresh compiler
+  resolution of the original sources/includes matches the M1 requirements.
+  The frozen original inventory and all M1-M7 reference artifacts are unchanged.
+- The source catalogue has 448 native witnesses: one per location plus zero/one
+  count cases for nine dependent lists. Original input-list expressions and
+  target declarations are retained, with bounded arrays and explicit external
+  integer state. First values and following reads/internal restarts match.
+- Four required locations use GNU A editing into real storage. This explicit
+  profile extension now reuses character field sizing and exact binary decoding,
+  preserving NaN bits without numeric conversion. Another 100 native cases
+  exercise both real kinds, widths, short/empty fields and NaN payloads.
+- Ten binary connection questions are resolved: an unopened unit 53 is implicitly
+  connected by GNU's unformatted READ to UNFORMATTED `fort.53`; a pre-existing
+  formatted connection fails. Python supplies the binary source explicitly.
+  No required operation is excluded or left pending; scientific computations
+  and arbitrary application-path reachability are outside the reader contract.
+- The capability matrix connects every inventory feature and the generic
+  contracts to existing tests and reviewed evidence. Compatibility tables cover
+  kinds, modes, source capabilities, extensions and explicit unsupported requests.
+- On CPython 3.11.0, Windows x86-64: 5,280 compiler-independent tests pass with
+  ten live checks skipped; all 5,290 named-compiler tests pass. No other Python
+  or OS environment is claimed as verified.
+- Wheel and source distributions build and pass resource/content checks. A clean
+  isolated wheel installation runs seven examples and 16 public Python blocks
+  with an empty PATH, no compiler and no development dependencies. The reusable
+  `tools/check_distribution.py` reproduces this distribution gate.
+
+The [integration guide](docs/integration.md), completed
+[operation catalogue](docs/coverage/README.md), [capability matrix](docs/coverage/phase1-features.json)
+and [compatibility document](docs/compatibility.md) record the final boundary.
 
 ## Validation workflow
 
@@ -656,9 +694,8 @@ can affect several engines. Finish milestones with the full applicable gates.
 - [x] M5: List-directed public API verified.
 - [x] M6: Explicit formats and internal input verified.
 - [x] M7: Sequential unformatted input verified.
-- [ ] M8: Integration, coverage and distribution gates passed.
+- [x] M8: Integration, coverage and distribution gates passed.
 
-Continue with M8's integration, coverage and distribution gates.
-Later milestones may be prototyped to answer a concrete
-dependency question, but an intermediate prototype does not complete a
-milestone or reduce the Phase 1 acceptance criteria.
+Phase 1 is complete on the recorded configuration. Additional processor
+profiles, kinds, edit families, access modes and scientific-program execution
+remain separate work with their own compatibility evidence.

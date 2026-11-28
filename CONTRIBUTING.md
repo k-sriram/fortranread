@@ -9,8 +9,8 @@ Create a virtual environment and install the development extra using the README
 instructions. Build distributions with `python -m build` from that environment.
 Implementation tests belong under `tests/` and run with `python -m pytest`.
 The suite verifies reference infrastructure, frozen evidence, shared contracts,
-source/position sequences and exact target conversion. Typed reader tests
-accompany the later engines.
+source/position sequences, exact target conversion and all three input engines.
+Mixed-engine and source-derived regressions accompany the generic feature tests.
 
 ## Semantic changes
 
@@ -49,3 +49,17 @@ for imported source excerpts and data. Keep generated compiler products in
 Unsupported kinds, formats and source capabilities must remain explicit.
 A fallback that changes values or positioning is not a compatible
 implementation of the requested operation.
+
+The completed [coverage catalogue](docs/coverage/README.md) separates frozen
+source requirements, executable mappings and native observations. Source
+auditing writes candidate requirements under `build/`; `tools/probe_phase1.py`
+reproduces mapping/evidence candidates without replacing reviewed artifacts.
+Review changed kinds, bounds, connection assumptions and observed behavior
+before updating coverage. Preserve earlier milestone evidence.
+
+For distribution gates, run `python -m build` followed by
+`python tools/check_distribution.py`. The check inspects both archives and
+installs the wheel into a temporary isolated environment, then runs all examples
+and public API documentation blocks with an empty PATH and no development
+dependencies. Keep tested Python/OS claims in the compatibility document tied
+to actual runs.

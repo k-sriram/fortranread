@@ -213,3 +213,5 @@ functions. [Typed list-directed execution](reader.md) and
 uses `BinaryConverter` and the same `ConversionResult` contract, decoding stored
 bits without text rounding. Its `RealInfo.rounding` is `None`; binary NaNs use
 `RealNaN` so their complete representation survives.
+The GNU A-to-real extension composes character field sizing with this primitive
+decoder; its metadata likewise describes storage without rounding.

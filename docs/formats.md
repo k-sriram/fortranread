@@ -47,11 +47,19 @@ is insignificant. `Format.text` preserves the supplied spelling.
 | `DC`, `DP` | Select comma/point decimal interpretation. |
 | `RU`, `RD`, `RZ`, `RN`, `RC`, `RP` | Select up, down, zero, nearest, compatible or processor-defined input rounding. |
 
-Integer editing requires an integer destination, F/E require a real destination,
-and A requires a character destination. A mismatch is an `ERROR` result with
-an indeterminate resulting position. GNU's extension that reinterprets
-noncharacter storage with A editing is outside this typed contract. Logical
-destinations are supported by list-directed input; L editing is deferred.
+Integer editing requires an integer destination and F/E require a real
+destination. A ordinarily transfers character values. The verified GNU profile
+also supports A input into `Real(4)` and `Real(8)` as a legacy storage extension.
+A bare A uses the real's storage byte count; Aw resizes the available character
+units by the same rightmost-unit/padding rules as character A input, then decodes
+those bytes without numeric conversion. Exact bits and NaN representations
+survive, with `RealInfo.rounding=None`. `profile.formatted_policy` advertises
+this through `a_real_storage_kinds`.
+
+Other mismatches, including A into integer or logical storage, produce an
+`ERROR` result with an indeterminate resulting position. General storage
+association is outside the scope. Logical values are supported by list-directed
+and unformatted input; L editing is deferred.
 
 Widths, repeat counts and X positions are positive; fractional/minimum-digit
 counts may be zero. Integer minimum digits cannot exceed the field width.
@@ -192,6 +200,8 @@ the cases through binary/string-format and decoded-text/reusable-format paths.
 Another 535 M4 formatted observations now run through this executor, including
 all six formerly deferred `record-padding` cases and the all-256-unit internal
 character transport case. Original M1/M3/M4/M5 evidence remains unchanged.
+M8 adds 100 A-to-real storage cases and complete source-operation witnesses in
+the [integration evidence](../tests/fixtures/reference/phase1.json).
 
 ```powershell
 python tools/probe_formatted.py --compiler gfortran --output-dir build/formatted-reference

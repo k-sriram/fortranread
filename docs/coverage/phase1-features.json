@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "capabilities": [
+    {
+      "id": "explicit-destinations-and-kinds",
+      "inventory_features": ["integer", "real", "logical", "character"],
+      "tests": ["tests/unit/test_types.py::test_resolution", "tests/unit/test_types.py::test_python_types_are_not_destinations", "tests/unit/test_types.py::test_unimplemented_and_unavailable_kinds"],
+      "evidence": ["tests/fixtures/reference/observations.json", "tests/fixtures/reference/conversion.json", "tests/fixtures/reference/binary.json"]
+    },
+    {
+      "id": "numeric-and-character-conversion",
+      "inventory_features": [],
+      "tests": ["tests/unit/test_conversion.py::test_direct_target_rounding_avoids_a_binary64_intermediate", "tests/unit/test_conversion.py::test_exact_backend_rounding_modes", "tests/unit/test_conversion.py::test_all_integer_conversion_ranges", "tests/unit/test_conversion.py::test_character_policies_keep_width_and_length_separate"],
+      "evidence": ["tests/fixtures/reference/conversion.json"]
+    },
+    {
+      "id": "list-directed-statements",
+      "inventory_features": ["list-directed"],
+      "tests": ["tests/sequence/test_list_evidence.py::test_complete_statements_match_frozen_processor_sequences", "tests/sequence/test_reader.py::test_each_character_repeat_is_resized_for_its_destination", "tests/sequence/test_reader.py::test_excess_repeats_are_not_expanded_or_transferred"],
+      "evidence": ["tests/fixtures/reference/list-directed.json"]
+    },
+    {
+      "id": "initial-state-nulls-and-slash",
+      "inventory_features": [],
+      "tests": ["tests/sequence/test_reader.py::test_retained_definition_and_assignment_states", "tests/sequence/test_reader.py::test_slash_does_not_evaluate_an_unentered_dependency", "tests/unit/test_plans.py::test_condition_invalidates_transferred_and_remaining_destinations"],
+      "evidence": ["tests/fixtures/reference/list-directed.json", "tests/fixtures/reference/observations.json"]
+    },
+    {
+      "id": "explicit-format-families-and-reversion",
+      "inventory_features": ["explicit-format", "edit-A", "edit-I", "edit-F", "edit-E", "edit-X"],
+      "tests": ["tests/sequence/test_formatted.py::test_fixed_character_widths_and_short_fields", "tests/sequence/test_formatted.py::test_empty_lists_and_effective_trailing_controls", "tests/sequence/test_formatted_evidence.py::test_explicit_statements_and_following_read_match_compiler"],
+      "evidence": ["tests/fixtures/reference/formatted.json", "tests/fixtures/reference/phase1.json"]
+    },
+    {
+      "id": "statement-modes-and-padding",
+      "inventory_features": [],
+      "tests": ["tests/sequence/test_reader.py::test_statement_modes_inherit_and_overrides_do_not_leak", "tests/sequence/test_formatted.py::test_mode_controls_persist_during_reversion_and_never_leak", "tests/sequence/test_formatted.py::test_padding_is_edit_specific_and_x_can_enable_virtual_blanks"],
+      "evidence": ["tests/fixtures/reference/formatted.json", "tests/fixtures/reference/conversion.json"]
+    },
+    {
+      "id": "internal-records-and-restart",
+      "inventory_features": ["internal-file"],
+      "tests": ["tests/sequence/test_formatted.py::test_internal_scalar_and_array_control_exhaustion_are_distinct", "tests/sequence/test_formatted.py::test_zero_length_internal_fields_follow_pad_policy", "tests/sequence/test_sources.py::test_internal_snapshot_and_external_memory_have_different_lifetimes"],
+      "evidence": ["tests/fixtures/reference/formatted.json", "tests/fixtures/reference/phase1.json"]
+    },
+    {
+      "id": "ordered-mixed-array-and-dependent-plans",
+      "inventory_features": ["mixed-destinations", "array-destinations", "implied-do", "nested-implied-do", "dependent-input-list"],
+      "tests": ["tests/sequence/test_reader.py::test_retained_or_assigned_count_expands_one_statement", "tests/sequence/test_reader.py::test_nested_groups_and_zero_trip_transfer_order", "tests/sequence/test_formatted.py::test_one_dependent_plan_works_under_both_input_styles", "tests/sequence/test_binary.py::test_nested_transfer_and_zero_trip_stay_inside_one_record"],
+      "evidence": ["tests/fixtures/reference/list-directed.json", "tests/fixtures/reference/formatted.json", "tests/fixtures/reference/binary.json", "tests/fixtures/reference/phase1.json"]
+    },
+    {
+      "id": "empty-input-lists",
+      "inventory_features": ["empty-input-list"],
+      "tests": ["tests/sequence/test_reader.py::test_empty_lists_skip_one_record_without_scanning_its_contents", "tests/sequence/test_formatted.py::test_zero_trip_plan_still_executes_empty_list_controls", "tests/sequence/test_binary.py::test_empty_records_and_zero_length_effective_destinations"],
+      "evidence": ["tests/fixtures/reference/list-directed.json", "tests/fixtures/reference/formatted.json", "tests/fixtures/reference/binary.json"]
+    },
+    {
+      "id": "sequential-binary-framing-and-storage",
+      "inventory_features": ["sequential-unformatted"],
+      "tests": ["tests/sequence/test_binary.py::test_partial_empty_and_oversized_reads_preserve_statement_boundaries", "tests/sequence/test_binary.py::test_no_record_reversion_or_character_padding_occurs", "tests/sequence/test_binary.py::test_common_result_path_preserves_nan_until_a_later_error"],
+      "evidence": ["tests/fixtures/reference/binary.json", "tests/fixtures/reference/phase1.json"]
+    },
+    {
+      "id": "external-sources-positioning-and-ownership",
+      "inventory_features": ["external-file"],
+      "tests": ["tests/sequence/test_sources.py::test_external_records_preserve_units_and_delimiters", "tests/sequence/test_sources.py::test_backspace_endfile_and_rewind_sequences", "tests/sequence/test_sources.py::test_ownership_context_management_and_use_after_close", "tests/sequence/test_sources.py::test_nonseekable_positioning_never_reads_or_discards_pending_units", "tests/sequence/test_sources.py::test_opaque_midrecord_positions_have_no_fabricated_seek_cookie"],
+      "evidence": ["tests/fixtures/reference/source-sequences.json", "tests/fixtures/reference/binary.json"]
+    },
+    {
+      "id": "conditions-invalidation-and-recovery",
+      "inventory_features": ["end-condition", "error-condition"],
+      "tests": ["tests/sequence/test_reader.py::test_external_error_requires_recovery_but_internal_statement_restarts", "tests/sequence/test_reader.py::test_real_metadata_is_preserved_and_removed_on_a_later_condition", "tests/sequence/test_integration.py::test_mixed_engines_and_legal_recovery_match_native_sequences", "tests/sequence/test_integration.py::test_dependency_abort_has_shared_recovery_across_engines"],
+      "evidence": ["tests/fixtures/reference/list-directed.json", "tests/fixtures/reference/formatted.json", "tests/fixtures/reference/binary.json", "tests/fixtures/reference/phase1.json"]
+    },
+    {
+      "id": "explicit-unsupported-requests",
+      "inventory_features": [],
+      "tests": ["tests/sequence/test_reader.py::test_static_errors_consume_nothing", "tests/sequence/test_formatted.py::test_syntax_and_unsupported_features_fail_before_reading", "tests/sequence/test_binary.py::test_static_binary_errors_consume_nothing", "tests/sequence/test_binary.py::test_connection_form_and_policies_are_explicit_before_consumption"],
+      "evidence": ["docs/compatibility.md"]
+    },
+    {
+      "id": "gnu-A-real-storage-extension",
+      "inventory_features": [],
+      "tests": ["tests/sequence/test_integration.py::test_legacy_a_real_storage_matches_native_bits", "tests/sequence/test_integration.py::test_legacy_real_storage_metadata_and_error_invalidation"],
+      "evidence": ["tests/fixtures/reference/phase1.json"]
+    },
+    {
+      "id": "source-connection-assumptions",
+      "inventory_features": [],
+      "tests": ["tests/sequence/test_integration.py::test_native_implicit_binary_connection_is_classified", "tests/sequence/test_phase1_coverage.py::test_source_operation_matches_native_witness"],
+      "evidence": ["tests/fixtures/reference/phase1.json", "docs/coverage/phase1-operations.json"]
+    }
+  ]
+}

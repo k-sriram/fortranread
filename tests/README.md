@@ -8,6 +8,8 @@ whole list-directed statements, the public reader and following-read checks.
 M6 adds explicit formats, nested reversion, internal-file edge cases and a
 shared statement-completion path for both formatted engines. M7 adds sequential
 unformatted records, primitive storage decoding and chained-record positioning.
+M8 completes source-operation coverage, mixed-engine integration and the GNU
+A-to-real storage extension.
 
 ## Commands
 
@@ -145,3 +147,33 @@ normalized observations. The original M1 default/chained bytes are reproduced
 without changing earlier evidence. At M7 completion the compiler-independent
 suite passes 4,723 tests with nine live checks skipped; the full named-compiler
 suite passes 4,732 tests.
+
+## Phase 1 integration and coverage closure
+
+`tests/sequence/test_phase1_coverage.py` executes 448 native source witnesses:
+all 430 original locations and zero/one-count variants for nine dependent lists.
+Each retains the original input-list expressions, kinds, format and internal
+length, with bounded arrays and explicit external integer state. First values
+and the following read/internal restart are compared through public plans.
+The completed catalogue has no pending operation mappings. Its capability
+matrix links all inventory features and generic capabilities to real tests and
+reviewed evidence; provenance tests check source IDs, declarations, program hashes,
+fixture bytes and all regression links.
+
+`tests/sequence/test_integration.py` checks alternating list/explicit statements,
+character-to-internal numeric reads, text/binary error recovery and endfile
+BACKSPACE against `programs/integration.f90`. It also checks shared Python-abort
+recovery across the three engines and 100 A-to-real storage cases, including
+widths, short/empty input and signaling NaN payloads. The implicit unit-53 probe
+establishes GNU's UNFORMATTED `fort.53` connection and formatted-mismatch error.
+
+Reproduce mapping/evidence candidates with
+`python tools/probe_phase1.py --compiler gfortran --output-dir build/phase1-reference`.
+The full live test compares all native source, integration and legacy cases.
+Compiler-independent suite: 5,280 passed, ten live checks skipped. Full
+named-compiler suite: 5,290 passed on CPython 3.11.0, Windows x86-64.
+
+`python -m build` and `python tools/check_distribution.py` check wheel/source
+contents and run all seven examples and 16 public Python snippets in a fresh
+compiler-free environment with no runtime dependencies. Earlier reference
+artifacts and the original source inventory remain unchanged.

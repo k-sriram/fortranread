@@ -8,11 +8,13 @@ destination state, record consumption and I/O conditions.
 
 ## Project status
 
-M1-M7 are complete: the package provides typed list-directed, explicitly
+Phase 1 (M1-M8) is complete: the package provides typed list-directed, explicitly
 formatted, internal-file and sequential unformatted reads. These engines share
 destination descriptors, validated processor profiles, dependent read plans,
 result states, positioning and recovery. Normal use requires no compiler or
-runtime dependencies. M8 remains for integration and Phase 1 coverage closure.
+runtime dependencies. All 430 audited read locations have executable mappings
+and compiler-backed regression coverage. Compatibility is verified for the
+named GNU profile on CPython 3.11.0, Windows x86-64.
 The design specifies the complete Phase 1 target; the compatibility document
 records the delivered boundary.
 
@@ -25,6 +27,7 @@ types, dependent input lists and positioning needed to support those operations.
 - [List-directed reader and examples](docs/reader.md)
 - [Explicit formats and internal input](docs/formats.md)
 - [Sequential unformatted input](docs/binary.md)
+- [Composing reads and recovering from errors](docs/integration.md)
 - [Implemented shared contracts and examples](docs/shared-contracts.md)
 - [Record sources, positioning and recovery](docs/sources.md)
 - [Target conversion and processor policy](docs/conversion.md)
@@ -133,6 +136,15 @@ Unformatted reads require `form="unformatted"` on the connection and
 `format=None` on each statement. They decode the profile's primitive storage
 and logical records, including chained subrecords and partial-record reads.
 Run `python examples/sequential_binary.py` or see the [binary API](docs/binary.md).
+
+Run `python examples/integrated_reads.py` to alternate input styles on one
+connection, parse an external character value with a separate internal READ,
+and recover from an input error. The named GNU profile also supports legacy
+A editing into real storage, preserving bytes rather than parsing a number.
+
+After building distributions, run `python tools/check_distribution.py` to
+check their contents and execute every example and public Python documentation
+snippet in a fresh environment with no compiler or development dependencies.
 
 ## License
 

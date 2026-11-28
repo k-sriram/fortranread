@@ -284,7 +284,7 @@ def catalogue(inventory: Path, output: Path, compiler_name: str, overrides: dict
 def main(argv: list[str] | None = None) -> int:
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--inventory",type=Path,default=ROOT/"docs/audit/phase1-read-inventory.json")
-    parser.add_argument("--output",type=Path,default=ROOT/"docs/coverage/phase1-operations.json")
+    parser.add_argument("--output",type=Path,default=ROOT/"build/operation-requirements.json")
     parser.add_argument("--compiler",default="gfortran")
     parser.add_argument("--source",action="append",default=[],metavar="FILENAME=PATH")
     args=parser.parse_args(argv)

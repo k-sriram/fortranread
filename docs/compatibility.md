@@ -6,7 +6,9 @@ and recovery. M4 adds target conversion and explicit processor policy.
 M5 adds complete sequential advancing list-directed input and the public
 `FortranReader` facade. M6 adds explicit formats, nested reversion and complete
 internal-file execution. M7 adds sequential unformatted input, primitive binary
-decoding and logical-record positioning. M8 integration and coverage closure remain.
+decoding and logical-record positioning. M8 completes integration, executable
+mapping of all 430 source operations and compiler-free distribution checks.
+Phase 1 is complete within the supported boundary below.
 
 ## Reference configuration
 
@@ -17,6 +19,8 @@ decoding and logical-record positioning. M8 integration and coverage closure rem
 | Reference-program flags | `-ffree-form -std=f2023 -fno-automatic -fno-align-commons -fcheck=mem -O3 -Wall` |
 | Runtime | Compiler and located libgfortran DLL paths and SHA-256 hashes are recorded in the evidence. |
 | Environment | Relevant locale settings and GFORTRAN variables are recorded. The named baseline rejects GFORTRAN overrides. |
+| Tested Python/OS | CPython 3.11.0, 64-bit AMD64, Windows 10 build 19045. |
+| Runtime dependencies | Python standard library only; no compiler is invoked by the installed reader. |
 
 The [measured profile](../src/fortranread/data/profiles/gfortran-15.1.0-x86_64-w64-mingw32.json)
 and [frozen observations](../tests/fixtures/reference/observations.json) identify
@@ -174,6 +178,7 @@ compare semantic results and fixture bytes rather than those incidental paths.
 | Case/profile/observation schemas | Implemented and tested. |
 | Frozen reference observations | Captured on the named configuration. |
 | Source requirement catalogue | All 430 read locations resolved for types and character lengths. |
+| Executable source coverage | All 430 locations mapped; 448 native witnesses, including dependent zero/one-count cases. |
 | Runtime profile loader and destination descriptors | Implemented and tested in M2; exact carriers only. |
 | Plans, result states, errors and lifecycle contracts | Implemented and tested in M2; no source I/O. |
 | Formatted records, adapters and positioning | Implemented and verified in M3. |
@@ -181,11 +186,47 @@ compare semantic results and fixture bytes rather than those incidental paths.
 | Public reader and list-directed engine | Implemented and verified in M5. |
 | Explicit formats and internal-file execution | Implemented and verified in M6. |
 | Sequential unformatted engine | Implemented and verified in M7. |
-| Complete compatibility claim | Requires M8 integration and release gates. |
+| Mixed-engine and recovery sequences | Implemented and verified in M8. |
+| GNU A input into real storage | Real kinds 4/8; exact bits, widths, short/empty fields and NaNs verified in M8. |
+| Phase 1 compatibility claim | All milestone gates pass on the named compiler and tested Python/OS configuration. |
 
-The initial probes do not establish the full list-directed grammar, every edit
-descriptor or numerical boundary behavior. The [implementation plan](../PLANNING.md)
-defines the remaining verification work.
+The [capability matrix](coverage/phase1-features.json) links the implemented
+contract to generic tests and reviewed evidence. Later milestone evidence
+extends the initial probes; measured availability alone never advertises a kind
+or operation. No additional Python version or operating system is claimed as
+tested. Package metadata permits Python 3.11 and later without establishing
+verification on every such interpreter.
+
+### Input, kind and mode matrix
+
+| Area | Implemented boundary |
+| --- | --- |
+| List-directed | Integer/logical kinds 1/2/4/8/16, real 4/8, character 1; nulls, repetitions, delimiters and slash. |
+| Explicit formats | A/Aw, I/Iw.m, F/E, X, finite repeated/nested groups, slash and reversion; I targets integers, F/E target real, A targets character or the GNU real-storage extension. |
+| Unformatted | Integer/logical kinds 1/2/4/8/16, real 4/8 and character 1; little-endian data, four-byte signed markers and chained subrecords. |
+| Destinations and plans | Scalars, mixed types, flat arrays and ordered nested/dependent repetitions; caller defines transfer order and supplies external bounds. |
+| Decimal/blank | POINT or COMMA; NULL or ZERO; statement controls and DC/DP/BN/BZ format controls as applicable. |
+| Padding | YES or NO with the measured external/internal, editing-family and short-record policies. |
+| Rounding | All six input ROUND choices accepted; the named GNU build uses its measured nearest-even input policy and documented subnormal deviations. The separate mathematical service implements directed rounding. |
+| Encoding | UNKNOWN/DEFAULT with Latin-1 character units; decoded text requires an explicit lossless policy and untranslated newlines. |
+| Conditions | OK, EOF and ERROR with destination invalidation and recovery; advancing PAD=NO raw EOR normalizes to ERROR. The result model represents EOR for future nonadvancing support. |
+| Extensions and limits | Bare X, lone-CR positioning, the measured real conversion deviations and A-to-real storage transfer are explicit processor policies. Binary logical bytes must be canonical; damaged-stream skip limits are documented separately. |
+| Explicitly unsupported | Complex and namelist input, L/G/D and additional edit families, nonadvancing/direct/stream access, extended real 10/16, character 4, UTF-8 decoding, other binary byte orders/marker widths and general storage association. |
+
+### Source capabilities
+
+| Source | Forms | Positioning and lifetime |
+| --- | --- | --- |
+| Path | Formatted or unformatted | Owned; REWIND, BACKSPACE and resynchronization. |
+| Seekable byte stream | Formatted or unformatted | Borrowed unless owned; attachment checkpoint is the connected origin; physical byte offsets. |
+| Forward-only byte stream | Formatted or unformatted | Reads and bounded discard; no REWIND, BACKSPACE or resynchronization; no invented absolute offsets. |
+| Explicitly mapped decoded text | Formatted | Seekable text uses opaque cookies without byte arithmetic; forward-only text has read-only positioning capabilities. |
+| Internal scalar or equal-length record array | Formatted | Immutable snapshot, ordinary per-statement restart and explicit resynchronization after Python abort; external REWIND/BACKSPACE unavailable. |
+
+Connection modes and formatted statement controls are rejected on unformatted
+connections. Form mismatches and unavailable source operations fail before input
+consumption. Logical record/column state remains distinct from byte offsets and
+text-stream cookies; I/O errors make resulting position indeterminate.
 
 ## M2 validation
 
@@ -299,7 +340,7 @@ The [format engine](formats.md) supports A/Aw, I/Iw.m, F/E, X, finite repeated
 and nested groups, slash, reversion and blank/decimal/round controls. Immutable
 `Format` instances are reusable across readers. Syntax and unsupported
 features are rejected before input consumption. A type/edit mismatch is an
-I/O error; raw A editing into noncharacter storage is outside the typed scope.
+I/O error; M8 adds the measured GNU A-to-real storage extension separately.
 
 Scalar and array internal files retain their distinct transition behavior.
 The profile records short-field and zero-length padding, early external
@@ -347,3 +388,28 @@ M7 completion validation passes 4,723 compiler-independent tests with nine live
 checks skipped, and 4,732 tests with the named compiler. The wheel and source
 distribution, all six runnable examples and documented Python blocks are
 checked in a clean install with no compiler or development dependencies.
+
+## M8 closure evidence
+
+All 430 audited locations have complete declarations, formats, plans, connection
+assumptions and regression links. Fresh compiler resolution agrees with the M1
+requirements. The 448 source witnesses preserve original input-list expressions,
+with bounded arrays and explicit external state; 18 additional cases exercise
+zero/one counts for nine dependent lists. All first and following reads succeed.
+Four locations use the supported GNU A-to-real extension, covered additionally
+by 100 native width, short-field and NaN cases. Ten unit-53 questions are resolved
+by the implicit-unformatted and formatted-mismatch probe. No required operation
+is excluded or left pending. This validates reads, not whole-program scientific
+results or arbitrary application reachability.
+
+The [integration sequences](integration.md) compare alternating input styles,
+external character to internal numeric input, text/binary failure and legal
+recovery, and BACKSPACE around EOF. Python dependency aborts obey the shared
+lifecycle across all three engines. Exact stored real metadata is invalidated
+with the destination on later failure.
+
+Compiler-independent validation passes 5,280 tests with ten live checks skipped.
+The full named-compiler run passes 5,290 tests. All M1-M7 reference artifacts remain
+unchanged. Wheel/source builds and `tools/check_distribution.py` verify packaged
+resources, all seven examples and 16 documented Python blocks in a clean install
+with an empty PATH and no compiler, pytest, jsonschema or format-parser dependency.

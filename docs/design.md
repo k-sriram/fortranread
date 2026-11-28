@@ -567,6 +567,12 @@ conversion layer used by other input engines. Control editing updates the
 operation's modes and cursor. Trailing controls that remain effective after the
 last destination are executed before statement completion.
 
+The named GNU profile includes legacy A input into supported real storage.
+Field sizing uses the real's storage byte count in place of character length,
+then primitive decoding preserves the resulting bits without numeric parsing
+or rounding. `RealNaN` preserves exact NaN representations. Other noncharacter
+A destinations and general storage association remain outside this contract.
+
 For a six-character destination and input beginning `ABCDEFGHIJKLM`:
 
 | Operation | Result |
@@ -681,8 +687,9 @@ position.
 Real conversion records exact bits, classification, effective rounding,
 inexact/overflow/underflow information and any applied processor deviation.
 These describe the computation, not the host's floating-exception flags.
-For unformatted real input, `rounding` is `None` and computation flags are
-absent: the bits and classification describe the stored representation.
+For unformatted real input and legacy A-to-real storage transfer, `rounding`
+is `None` and computation flags are absent: the bits and classification
+describe the stored representation.
 
 ### 8.2 Mathematical rounding and measured input policy
 
