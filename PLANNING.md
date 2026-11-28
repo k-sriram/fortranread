@@ -9,9 +9,9 @@ input lists, positioning, and the resulting values and I/O state.
 
 The repository has the measured processor baseline, reference-test harness,
 compiler-resolved requirement catalogue, shared runtime contracts, formatted
-record sources, target conversion and typed list-directed/explicit-format
-execution. M1-M6 are complete. Unformatted input and final integration remain
-for M7-M8.
+record sources, target conversion and typed formatted/unformatted execution.
+M1-M7 are complete. Final integration, coverage reconciliation and Phase 1
+closure remain for M8.
 
 The design defines behavior. This plan defines the work, its dependencies and
 the evidence required to complete it. Milestone completion is recorded in the progress checklist below.
@@ -514,7 +514,7 @@ internal and external PAD behavior.
 
 The [format API](docs/formats.md), [runnable example](examples/explicit_formats.py)
 and [reference artifact](tests/fixtures/reference/formatted.json) describe the
-delivered boundary. Sequential unformatted execution remains for M7.
+delivered boundary. Sequential unformatted execution is covered by M7 below.
 
 ## M7 — Implement sequential unformatted input
 
@@ -525,16 +525,16 @@ through the existing public execution and result model.
 
 ### Work
 
-- [ ] Implement record-marker decoding, byte order, logical records and
+- [x] Implement record-marker decoding, byte order, logical records and
   chained subrecords from the verified profile.
-- [ ] Decode supported primitive destinations and ordered mixed or array
+- [x] Decode supported primitive destinations and ordered mixed or array
   input lists without inferring types from payload bytes.
-- [ ] Integrate complete-record reads, partial-record reads, empty input
+- [x] Integrate complete-record reads, partial-record reads, empty input
   lists, endfile and record-length or malformed-framing conditions.
-- [ ] Implement binary REWIND and BACKSPACE over logical records.
-- [ ] Generate fixtures with the reference compiler, including small chained
+- [x] Implement binary REWIND and BACKSPACE over logical records.
+- [x] Generate fixtures with the reference compiler, including small chained
   subrecords using a documented fixture-generation configuration.
-- [ ] Exercise the public `format=None` path and enforce connection/form
+- [x] Exercise the public `format=None` path and enforce connection/form
   rules without falling back to a text parser.
 
 ### Acceptance
@@ -551,6 +551,38 @@ own tests.
 
 Binary input reuses the existing result and error model. No public writer or
 application computation is needed to validate it.
+
+### Completion evidence
+
+- `UnformattedSource` decodes the verified little-endian, four-byte signed
+  record markers and chained subrecords, including primitives split across
+  subrecord boundaries. Completion discards the remaining logical record;
+  REWIND and BACKSPACE preserve logical-record and endfile semantics.
+- `BinaryConverter` implements integer/logical kinds 1/2/4/8/16, real 4/8 and
+  character 1. Mixed, array and dependent plans use the shared executor and
+  result contracts. Stored real bits undergo no rounding; immutable `RealNaN`
+  carriers preserve NaN payloads, signs and signaling states exactly.
+- `FortranReader` requires an unformatted connection and explicit `format=None`.
+  Form mismatches, text policies and formatted controls fail before input
+  consumption. Empty lists consume a record, oversized reads fail without
+  crossing into the next record, and errors invalidate all effective values.
+- Native forward framing behavior is measured: trailing markers are skipped,
+  and seekable unused suffixes need not exist. Requested-data errors and partial
+  markers preserve native conditions. Forward-only discard uses bounded reads
+  and fails on missing bytes; missing continuation headers terminate. These
+  damaged-input limits are explicit in the profile and documentation.
+- The 79-case compiler catalogue captures 175 sequences and 15 generated files
+  for each of baseline, eight-byte and three-byte subrecord payload limits.
+  Exact bytes, hashes, flags and classifications are frozen. All valid prefixes
+  are replayed on short-chunk forward-only streams. Original M1 default/chained
+  bytes match exactly, and earlier evidence remains unchanged.
+- Compiler-independent suite: 4,723 passed, nine live checks skipped.
+  Named-compiler suite: 4,732 passed. Builds, clean-install examples and
+  documented Python blocks work without a compiler or development dependencies.
+
+The [binary API](docs/binary.md), [runnable example](examples/sequential_binary.py)
+and [reference artifact](tests/fixtures/reference/binary.json) describe the
+delivered boundary. M8 remains for integration and Phase 1 coverage closure.
 
 ## M8 — Integrate and close Phase 1
 
@@ -623,10 +655,10 @@ can affect several engines. Finish milestones with the full applicable gates.
 - [x] M4: Target conversion verified.
 - [x] M5: List-directed public API verified.
 - [x] M6: Explicit formats and internal input verified.
-- [ ] M7: Sequential unformatted input verified.
+- [x] M7: Sequential unformatted input verified.
 - [ ] M8: Integration, coverage and distribution gates passed.
 
-Continue with M7's sequential unformatted reader.
+Continue with M8's integration, coverage and distribution gates.
 Later milestones may be prototyped to answer a concrete
 dependency question, but an intermediate prototype does not complete a
 milestone or reduce the Phase 1 acceptance criteria.

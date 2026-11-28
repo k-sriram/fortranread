@@ -8,6 +8,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from ._sentinels import is_marker
+from ._real import RealNaN
 from .errors import UnsupportedFeatureError
 from .profiles import ProcessorProfile, real_layout
 
@@ -64,8 +65,12 @@ class ResolvedType:
             if len(value) != self.length or any(ord(char) > 255 for char in value):
                 raise ValueError("initial character value must have the exact length in Latin-1 units")
         else:
+            if isinstance(value, RealNaN):
+                if value.storage_bits != self.storage_bits:
+                    raise ValueError("initial NaN does not match the target real representation")
+                return value
             if type(value) not in (int, float):
-                raise TypeError("real initial value must be a Python int or float (excluding bool)")
+                raise TypeError("real initial value must be a Python int/float or RealNaN (excluding bool)")
             if (sys.float_info.radix, sys.float_info.mant_dig, sys.float_info.max_exp) != (2, 53, 1024):
                 raise UnsupportedFeatureError("real carriers require an IEEE binary64 Python float")
             try:

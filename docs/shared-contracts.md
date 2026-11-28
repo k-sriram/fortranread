@@ -31,16 +31,20 @@ profile; a kind identifier does not imply a byte count.
 | Logical | 1, 2, 4, 8, 16 | 1, 2, 4, 8, 16 |
 | Character | 1, 4 | 1 |
 
-The supported Python real carrier is an IEEE binary64 float, including a
-losslessly expanded binary32 target value. Real 10/16 and character 4 remain
+The ordinary real carrier is an IEEE binary64 float, including a losslessly
+expanded binary32 target value. Binary NaNs use immutable `RealNaN` values to
+preserve sign, signaling state and payload exactly. Real 10/16 and character 4 remain
 unsupported contracts. Character 1 uses a reversible Latin-1 view of its byte
 units, including embedded NUL, CR and LF. Character length may be zero.
 
 `available_kinds(family)` exposes measurements.
 `declaration_kinds(family)` exposes current exact value contracts.
-`supported_operations` advertises `"list-directed"` and `"explicit-formatted"`
-for the verified build and measured model. [Reader execution](reader.md)
-and [explicit formats](formats.md) use these contracts.
+`supported_operations` advertises `"list-directed"`, `"explicit-formatted"` and
+`"sequential-unformatted"` for the verified build and measured model.
+`binary_kinds(family)` reports implemented primitive binary decoding.
+[Reader execution](reader.md), [explicit formats](formats.md) and
+[unformatted input](binary.md) use these contracts. Binary `RealInfo.rounding`
+is `None` because stored bits undergo no rounding computation.
 The frozen profile's M1 implementation metadata is historical evidence and
 is preserved unchanged; it is not the current contract capability list.
 
@@ -62,7 +66,7 @@ or truncation.
 | Destination | Accepted defined initial state |
 | --- | --- |
 | Integer | A Python integer in the target range, excluding booleans. |
-| Real | A Python float or integer exactly representable in the target model. Integers are returned as exact floats. |
+| Real | A Python float or integer exactly representable in the target model, or a `RealNaN` with the matching storage width. Integers are returned as exact floats. |
 | Logical | A Python boolean. |
 | Character | A string of exactly the declared length, with code points 0-255. |
 

@@ -8,11 +8,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import re
-import struct
 from typing import Any
 
 from ._real import (RealClass, RealInfo, RoundingMode, info, int_to_digits, mode,
-                    round_digits, value_from_bits)
+                    round_digits, value_from_bits, representation_bits)
 from ._sentinels import UNDEFINED, is_marker
 from .errors import UnsupportedFeatureError
 from .profiles import ProcessorProfile
@@ -83,7 +82,7 @@ class ConversionResult:
                 if not isinstance(self.real, RealInfo):
                     raise TypeError("a real conversion needs representation information")
                 width = self.type.storage_bits
-                actual = struct.pack(">f" if width == 32 else ">d", self.value).hex().upper()
+                actual = representation_bits(self.value, width)
                 if actual != self.real.bits:
                     raise ValueError("real value and representation disagree")
             elif self.real is not None:

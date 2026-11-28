@@ -117,6 +117,8 @@ separate capabilities. `available_kinds(family)` reports measured kinds;
 `conversion_policy` exposes the measured conversion choices and exceptions.
 `supported_operations` reports implemented input operations. A usable
 descriptor alone does not establish that an input engine supports its kind.
+`binary_kinds(family)` reports implemented primitive binary decoding, and
+`binary_policy` exposes the measured framing and representation choices.
 
 ### 3.3 Defined and indeterminate results
 
@@ -288,6 +290,11 @@ floats where they represent the converted target real value without loss.
 Integer range checks and real rounding occur before selecting the returned
 carrier. A Python float carrying a binary32 value does not change that
 destination into binary64.
+
+Binary NaNs use the immutable `RealNaN` carrier, preserving their sign,
+signaling state and payload without floating-point evaluation. It is a value
+carrier; destinations continue to be declared with `Real`. Explicit conversion
+to a Python float may quiet a signaling NaN and is therefore caller-controlled.
 
 A kind is supported only when its range, representation and conversion can be
 preserved by the implementation. Wider kinds require a suitable exact value
@@ -596,6 +603,12 @@ The unformatted engine decodes logical records using the processor profile's
 record framing, byte order and primitive type representations. It operates on
 typed fields and arrays supplied by the caller.
 
+The connection explicitly selects `form="unformatted"`; each statement selects
+`format=None`. Formatted connection modes and statement controls do not apply.
+The engine uses `UnformattedSource` for byte transfer, logical-record completion
+and positioning, and `BinaryConverter` for primitive decoding. It shares the
+destination plan, statement lifecycle and result model with formatted input.
+
 Reading fewer values than a record contains consumes the record as required
 by the operation; unread payload does not become input to the next statement.
 A request exceeding a record's available data follows the applicable input
@@ -605,6 +618,14 @@ The engine distinguishes logical records from physical subrecords. A logical
 record split across several subrecords is still one record for read completion
 and BACKSPACE. GNU's framing is documented separately from the language's
 abstract record model [2].
+
+Framing checks follow the selected processor's observable behavior. In the
+verified GNU profile, forward reads skip trailing markers without validating
+them, and seekable completion can skip a missing unused suffix. Requested
+payload and partial leading markers still produce the applicable error.
+BACKSPACE instead uses trailing markers. Forward-only skips use bounded
+reads and terminate on missing bytes rather than retrying empty reads forever.
+The binary API documents these damaged-input limits and their evidence.
 
 Binary decoding does not infer destination types from the payload and does not
 require emulation of general Fortran storage association or memory layout.
@@ -616,9 +637,10 @@ value. The conversion layer is independent of record management.
 
 Integer conversion parses the accepted input form and checks the profile's
 representable range. Real conversion interprets the significand and exponent
-without first rounding to an unrelated intermediate real type. For binary
-formats, an exact decimal representation is rounded to the destination format
-using its active input rounding mode.
+without first rounding to an unrelated intermediate real type. Text input
+targeting a binary floating-point model rounds its exact decimal representation
+using the active input policy. Unformatted input decodes stored bits directly
+and performs no decimal conversion or rounding.
 
 This order avoids relying on a Python float conversion followed by narrowing
 as the definition of target rounding. The conversion backend supplies target
@@ -659,6 +681,8 @@ position.
 Real conversion records exact bits, classification, effective rounding,
 inexact/overflow/underflow information and any applied processor deviation.
 These describe the computation, not the host's floating-exception flags.
+For unformatted real input, `rounding` is `None` and computation flags are
+absent: the bits and classification describe the stored representation.
 
 ### 8.2 Mathematical rounding and measured input policy
 

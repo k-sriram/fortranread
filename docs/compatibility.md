@@ -5,7 +5,8 @@ contracts. M3 adds sequential formatted record sources, ownership, positioning
 and recovery. M4 adds target conversion and explicit processor policy.
 M5 adds complete sequential advancing list-directed input and the public
 `FortranReader` facade. M6 adds explicit formats, nested reversion and complete
-internal-file execution. Binary input remains deferred to M7.
+internal-file execution. M7 adds sequential unformatted input, primitive binary
+decoding and logical-record positioning. M8 integration and coverage closure remain.
 
 ## Reference configuration
 
@@ -52,13 +53,15 @@ not implemented.
 M2 supports exact declaration/value contracts for integer and logical kinds
 1/2/4/8/16, real kinds 4/8 and character kind 1. Integer and logical carriers
 are Python integers and booleans; real carriers require an IEEE binary64 Python
-float; character carriers are strings preserving Latin-1 byte units. Initial
+float, with `RealNaN` preserving exact binary NaNs; character carriers are
+strings preserving Latin-1 byte units. Initial
 values must already fit the declared target exactly. M4 adds text conversion,
 exact mathematical rounding and the measured processor's conversion policy.
 
 `ProcessorProfile.available_kinds()` reports measurements and
 `declaration_kinds()` reports these M2 contracts.
-`supported_operations` advertises `"list-directed"` and `"explicit-formatted"` for the verified build and
+`supported_operations` advertises `"list-directed"`, `"explicit-formatted"` and
+`"sequential-unformatted"` for the verified build and
 measured model. The frozen JSON's `implementation`
 section records M1's capture state and remains unchanged; runtime contract
 capabilities are resolved by the package rather than rewritten into historical
@@ -177,7 +180,7 @@ compare semantic results and fixture bytes rather than those incidental paths.
 | Target conversion | Implemented and verified in M4; exact backend and explicit processor deviations. |
 | Public reader and list-directed engine | Implemented and verified in M5. |
 | Explicit formats and internal-file execution | Implemented and verified in M6. |
-| Sequential unformatted engine | M7. |
+| Sequential unformatted engine | Implemented and verified in M7. |
 | Complete compatibility claim | Requires M8 integration and release gates. |
 
 The initial probes do not establish the full list-directed grammar, every edit
@@ -231,7 +234,7 @@ The [source API](sources.md) and [example](../examples/record_sources.py)
 describe the delivered boundary. `supported_operations` continues to list
 complete typed-read engines; M5 now advertises list-directed input. Source
 capabilities are exposed separately. M4 supplies numeric/logical/character conversion;
-M6 supplies format traversal, and binary records remain for M7.
+M6 supplies format traversal, and M7 supplies unformatted logical records.
 
 ## M4 conversion support
 
@@ -311,4 +314,36 @@ complete statements and following A6 reads. The executor also replays all
 M6 completion validation passes 4,344 compiler-independent tests with eight
 live checks skipped, and 4,352 tests with the named compiler. Original
 M1/M3/M4/M5 evidence remains unchanged. Builds and clean-install examples
-require no runtime dependencies or compiler. Binary execution remains for M7.
+require no runtime dependencies or compiler. Binary execution follows in M7 below.
+
+## M7 sequential unformatted support
+
+The [binary engine](binary.md) supports the verified little-endian, four-byte
+signed-marker representation, including arbitrarily split primitive values
+and chained logical records. Integer/logical kinds 1/2/4/8/16, real 4/8 and
+character 1 reuse the shared plans, results and lifecycle. Partial and empty
+reads consume one logical record; BACKSPACE crosses all its subrecords.
+Canonical logical bytes decode exactly; other representations return ERROR.
+Binary real values carry exact bits without rounding, with `RealNaN` preserving
+NaN sign, signaling state and payload. Wider real/character kinds, big-endian
+files and eight-byte markers are not advertised.
+
+Forward framing behavior follows native reads, including skipped trailing
+markers and seekable unused suffixes. Requested-data errors and partial leading
+markers retain their measured conditions. Forward-only short chunks and bounded
+discard are supported; missing bytes terminate rather than looping indefinitely.
+These limits on damaged input are documented separately from valid language
+operations. REWIND, logical-record BACKSPACE, owned/borrowed streams, external
+movement detection and recovery share the existing state contracts.
+
+The [79-case catalogue](../tests/reference/binary_cases.py) captures 175 native
+sequences across baseline, eight-byte and three-byte subrecord payload limits.
+All configurations retain four-byte markers. Fifteen files per configuration
+record exact bytes, hashes, compiler flags and provenance; baseline/chained
+sequence bytes reproduce the original M1 fixtures. Frozen tests also replay
+valid sequences on forward-only streams. Earlier evidence is unchanged.
+
+M7 completion validation passes 4,723 compiler-independent tests with nine live
+checks skipped, and 4,732 tests with the named compiler. The wheel and source
+distribution, all six runnable examples and documented Python blocks are
+checked in a clean install with no compiler or development dependencies.

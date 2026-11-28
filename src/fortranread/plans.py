@@ -12,7 +12,7 @@ from types import MappingProxyType
 from typing import Any
 
 from ._sentinels import INHERIT, UNCHANGED, UNDEFINED, is_marker
-from ._real import RealInfo
+from ._real import RealInfo, RealNaN
 from .errors import ReadPlanError, ReaderStateError, UnsupportedFeatureError
 from .profiles import ProcessorProfile
 from .results import (AssignmentState, DestinationPath, DestinationResult, Diagnostic,
@@ -28,7 +28,7 @@ def _name(name: str) -> None:
 
 def _initial(value: Any, active: set[int] | None = None) -> Any:
     """Freeze nested initial capacities and reject mutable/arbitrary values."""
-    if is_marker(value) or value is INHERIT or type(value) in (int, float, bool, str):
+    if is_marker(value) or value is INHERIT or type(value) in (int, float, bool, str, RealNaN):
         return value
     if isinstance(value, (list, tuple)):
         active = set() if active is None else active
@@ -50,7 +50,7 @@ class Field:
     def __post_init__(self) -> None:
         _name(self.name)
         require_descriptor(self.type)
-        if type(self.initial) not in (int, float, bool, str) and not is_marker(self.initial):
+        if type(self.initial) not in (int, float, bool, str, RealNaN) and not is_marker(self.initial):
             raise TypeError("field initial value must be a scalar carrier or state marker")
 
 
@@ -224,7 +224,7 @@ class PlanProgress:
 
 
 def _defined(value: Any) -> bool:
-    return (type(value) in (int, float, bool, str) or
+    return (type(value) in (int, float, bool, str, RealNaN) or
             type(value) is tuple and all(_defined(item) for item in value))
 
 

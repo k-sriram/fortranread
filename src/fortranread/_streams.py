@@ -120,6 +120,45 @@ class _StreamAdapter:
         self.boundary = item[1]
         self._units = item[1].units
 
+    def read_bytes(self, count: int) -> bytes:
+        if self.text or self._pending is not None:
+            raise ReaderStateError("block byte input requires an unbuffered binary adapter")
+        if type(count) is not int or count < 0:
+            raise ValueError("byte count must be a nonnegative integer")
+        if not count:
+            return b""
+        self.check_position()
+        value = self.stream.read(count)
+        if self.seekable:
+            self._expected = self._tell()
+        if type(value) is not bytes or len(value) > count:
+            raise TypeError("a binary stream must return at most the requested bytes")
+        self._units += len(value)
+        self.boundary = self._checkpoint()
+        return value
+
+    def seek_bytes(self, offset: int) -> None:
+        if self.text or not self.seekable:
+            raise UnsupportedFeatureError("byte positioning requires a seekable binary adapter")
+        if type(offset) is not int or offset < self.origin.offset:
+            raise ValueError("byte position precedes the connected view")
+        self.restore(_Checkpoint(offset=offset, units=offset - self.origin.offset))
+
+    def skip_bytes(self, count: int) -> None:
+        if self.text or self._pending is not None:
+            raise ReaderStateError("byte skipping requires an unbuffered binary adapter")
+        if type(count) is not int or count < 0:
+            raise ValueError("byte count must be a nonnegative integer")
+        self.check_position()
+        if self.seekable:
+            self.seek_bytes(self._expected + count)
+            return
+        while count:
+            data = self.read_bytes(min(count, 65536))
+            if not data:
+                raise OSError("end of forward-only stream while skipping an unformatted record")
+            count -= len(data)
+
     def rewind(self) -> None:
         self.restore(self.origin)
 

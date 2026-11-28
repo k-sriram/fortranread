@@ -1,4 +1,4 @@
-"""Typed Fortran input: advancing formatted reads, sources and conversion."""
+"""Typed Fortran sequential input, record sources, positioning and conversion."""
 
 from ._sentinels import UNCHANGED, UNDEFINED
 from .errors import (
@@ -22,6 +22,9 @@ from .conversion import (
 )
 from .reader import FortranReader
 from .formats import Format
+from .binary import BinaryConverter
+from .unformatted import UnformattedEvent, UnformattedSource
+from ._real import RealNaN
 
 __version__ = "0.1.0.dev0"
 
@@ -38,4 +41,5 @@ __all__ = [
     "TextStreamPolicy", "ConnectionModes",
     "ConversionContext", "ConversionResult", "RealClass", "RealInfo",
     "RoundingMode", "TextConverter", "convert_text", "round_decimal",
+    "RealNaN", "BinaryConverter", "UnformattedSource", "UnformattedEvent",
 ]

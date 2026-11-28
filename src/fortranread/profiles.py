@@ -315,7 +315,24 @@ class ProcessorProfile:
         """Delivered statement engines for this verified processor build."""
         identity = tuple(self.data["compiler"][key] for key in ("version", "target", "sha256"))
         verified = identity == _conversion_build() and self.data["measured"] == _list_measured()
-        return frozenset({"list-directed", "explicit-formatted"}) if verified else frozenset()
+        return frozenset({"list-directed", "explicit-formatted", "sequential-unformatted"}) if verified else frozenset()
+
+    def binary_kinds(self, family: str) -> tuple[int, ...]:
+        self._family(family)
+        return self.declaration_kinds(family) if "sequential-unformatted" in self.supported_operations else ()
+
+    @property
+    def binary_policy(self) -> Mapping[str, Any]:
+        if "sequential-unformatted" not in self.supported_operations:
+            raise UnsupportedFeatureError("this processor build has no verified binary policy")
+        measured = self.data["measured"]["binary_sequential"]
+        return MappingProxyType({"byte_order": measured["byte_order"],
+                                 "record_marker_bytes": measured["record_marker_bytes"],
+                                 "forward_trailing_markers": "skip",
+                                 "seekable_unused_payload": "seek",
+                                 "forward_only_truncated_skip": "ERROR",
+                                 "logical_representation": "canonical",
+                                 "nan_carrier": "RealNaN"})
 
     @property
     def list_directed_policy(self) -> Mapping[str, Any]:

@@ -23,7 +23,8 @@ with FortranReader.internal(("1 2 3", " 4 5 ")) as reader:
 
 The same `format` argument is accepted by `read()`, `read_result()`,
 `read_array()` and `execute()`. `"*"` still selects list-directed input.
-`None` remains unsupported until sequential unformatted input is implemented.
+`None` selects [unformatted input](binary.md) on an unformatted connection;
+it is rejected on a formatted connection.
 
 The format is a parenthesized specification such as `"(I4,F10.3)"`.
 It is not a Fortran FORMAT statement, statement label or quoted source literal.

@@ -5,7 +5,8 @@ formatted READ statements.
 It uses the shared destination types, read plans, source positioning,
 conversion and result model. Normal use needs only Python 3.11 and its standard
 library. [Explicit formats](formats.md) also accept reusable `Format` objects.
-Unformatted input remains unsupported.
+[Unformatted input](binary.md) uses the same facade with an explicit connection
+form and `format=None`.
 
 ## Connections
 
@@ -22,7 +23,8 @@ bytes, preserving the profile's Latin-1 character units and record boundaries.
 Unsupported form/access/advancing requests fail before opening the path.
 
 `FortranReader.from_stream(stream, *, profile=None, text_policy=None,
-owned=False, modes=None, identity=None)` attaches a binary stream, including
+owned=False, modes=None, identity=None, form="formatted", access="sequential",
+advancing=True)` attaches a binary stream, including
 a nonseekable stream. Decoded text requires an explicit `TextStreamPolicy`
 declaring Latin-1 and no newline translation. Ownership and positioning use
 the [source-layer contracts](sources.md). Closing a borrowed reader leaves
@@ -46,7 +48,7 @@ ordinary statement restarts at the first internal record, including after
 EOF or an input error. Records are not split or silently resized. A Python
 dependency abort requires explicit `resynchronize()` before reuse.
 
-Read-only properties expose `profile`, `modes`, `identity`, `capabilities`,
+Read-only properties expose `profile`, `form`, `modes`, `identity`, `capabilities`,
 `state` and `position`. `rewind()`, `backspace()`, `resynchronize()` and
 `close()` delegate to the same source service used by other input engines.
 
@@ -76,8 +78,9 @@ Connection encoding is `UNKNOWN` or `DEFAULT`; UTF-8 character decoding is
 not implemented. It is separate from a text stream's declared byte mapping.
 
 `format="*"` selects list-directed input. A supported format string or `Format`
-selects explicit formatting. `format=None`, an unsupported edit family, kind
-or profile raises `UnsupportedFeatureError` before input consumption. Invalid
+selects explicit formatting on a formatted connection. `format=None` selects
+binary input on an unformatted connection. A form mismatch, unsupported edit
+family, kind or profile raises `UnsupportedFeatureError` before consumption. Invalid
 format syntax raises `ValueError` before consumption. Static declarations and initial capacities are checked throughout
 a plan, including zero-trip and unentered groups. A dynamic count is evaluated
 only when expansion reaches it.
@@ -162,7 +165,7 @@ distinct from the resulting file position. Excerpts are limited to 256 units.
 
 ## Verified processor policy and evidence
 
-`profile.supported_operations` advertises `"list-directed"` only for the named
+`profile.supported_operations` includes `"list-directed"` only for the named
 verified build and measured model. `profile.list_directed_policy` records
 processor behavior separately from language rules:
 

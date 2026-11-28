@@ -23,17 +23,64 @@ class RealClass(str, Enum):
 
 
 @dataclass(frozen=True)
+class RealNaN:
+    """An exact IEEE NaN representation, including signaling state and payload.
+
+    Binary input uses this carrier for every NaN. as_float() explicitly gives
+    up representation preservation where Python's conversion quiets a NaN.
+    """
+
+    bits: str
+
+    def __post_init__(self):
+        if (type(self.bits) is not str or len(self.bits) not in (8, 16) or
+                any(c not in "0123456789abcdefABCDEF" for c in self.bits)):
+            raise ValueError("NaN bits must be a binary32 or binary64 hexadecimal string")
+        object.__setattr__(self, "bits", self.bits.upper())
+        if classification(int(self.bits, 16), self.storage_bits) is not RealClass.NAN:
+            raise ValueError("RealNaN requires a NaN representation")
+
+    @property
+    def storage_bits(self) -> int:
+        return len(self.bits) * 4
+
+    @property
+    def signaling(self) -> bool:
+        return not bool(int(self.bits, 16) & (1 << (22 if self.storage_bits == 32 else 51)))
+
+    @property
+    def negative(self) -> bool:
+        return bool(int(self.bits, 16) >> (self.storage_bits - 1))
+
+    @property
+    def payload(self) -> int:
+        return int(self.bits, 16) & ((1 << (22 if self.storage_bits == 32 else 51)) - 1)
+
+    def as_float(self) -> float:
+        return value_from_bits(int(self.bits, 16), self.storage_bits)
+
+
+def representation_bits(value, width):
+    if isinstance(value, RealNaN):
+        if value.storage_bits != width:
+            raise ValueError("NaN representation and target model disagree")
+        return value.bits
+    return struct.pack(">f" if width == 32 else ">d", value).hex().upper()
+
+
+@dataclass(frozen=True)
 class RealInfo:
     bits: str
     classification: RealClass
-    rounding: RoundingMode
+    rounding: RoundingMode | None
     inexact: bool = False
     overflow: bool = False
     underflow: bool = False
     deviation: str | None = None
 
     def __post_init__(self):
-        if not isinstance(self.classification, RealClass) or not isinstance(self.rounding, RoundingMode):
+        if (not isinstance(self.classification, RealClass) or
+                self.rounding is not None and not isinstance(self.rounding, RoundingMode)):
             raise TypeError("invalid real classification or rounding mode")
         if type(self.bits) is not str or len(self.bits) not in (8, 16) or any(c not in "0123456789ABCDEF" for c in self.bits):
             raise ValueError("real bits must be an uppercase binary32 or binary64 hex string")
@@ -45,6 +92,8 @@ class RealInfo:
             raise ValueError("inconsistent real conversion flags")
         if self.deviation is not None and (type(self.deviation) is not str or not self.deviation):
             raise ValueError("a real deviation must be a nonempty string")
+        if self.rounding is None and (self.inexact or self.overflow or self.underflow or self.deviation is not None):
+            raise ValueError("unrounded binary representations have no conversion flags or deviations")
 
 
 @dataclass(frozen=True)
@@ -78,7 +127,7 @@ def value_from_bits(bits: int, width: int) -> float:
     return struct.unpack(">f" if width == 32 else ">d", bits.to_bytes(width // 8, "big"))[0]
 
 
-def info(bits: int, width: int, rounding: RoundingMode, *, inexact=False, overflow=False,
+def info(bits: int, width: int, rounding: RoundingMode | None, *, inexact=False, overflow=False,
          underflow=False, deviation=None) -> RealInfo:
     return RealInfo(f"{bits:0{width // 4}X}", classification(bits, width), rounding,
                     inexact, overflow, underflow, deviation)

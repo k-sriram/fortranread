@@ -1,4 +1,4 @@
-"""One preflight, completion and condition path for formatted input engines."""
+"""One preflight, completion and condition path for input engines."""
 
 from dataclasses import replace
 
@@ -14,7 +14,7 @@ class _Stop(Exception):
 
 
 class _Statement:
-    def __init__(self, source, plan):
+    def __init__(self, source, plan, *, converter=TextConverter):
         self.source = source
         self.execution = plan.start(source.profile)
         self.pending = None
@@ -28,7 +28,7 @@ class _Statement:
                     prepare(descriptor)
                 elif descriptor not in self.types:
                     # Validate every conversion kind, even unentered groups.
-                    self.types[descriptor] = TextConverter(descriptor, profile=source.profile).type
+                    self.types[descriptor] = converter(descriptor, profile=source.profile).type
         prepare(plan)
 
     def next_destination(self):
@@ -41,8 +41,8 @@ class _Statement:
         self.execution.retain()
         self.pending = None
 
-    def convert(self, converter, text, position):
-        converted = converter.convert(text, path=self.pending.path)
+    def convert(self, converter, data, position):
+        converted = converter.convert(data, path=self.pending.path)
         if converted.condition is not IOCondition.OK:
             raise _Stop(converted.condition, replace(converted.diagnostic, position=position,
                                                       source=self.source.identity))

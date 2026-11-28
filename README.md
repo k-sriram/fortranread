@@ -8,13 +8,11 @@ destination state, record consumption and I/O conditions.
 
 ## Project status
 
-M1-M6 are complete: the package provides typed list-directed and explicitly
-formatted reads,
-destination descriptors, validated
-processor profiles, result and position states, dependent read plans and
-sequential formatted record sources, positioning and target conversion. Normal use
-requires no compiler or runtime dependencies.
-Sequential unformatted reads follow in M7.
+M1-M7 are complete: the package provides typed list-directed, explicitly
+formatted, internal-file and sequential unformatted reads. These engines share
+destination descriptors, validated processor profiles, dependent read plans,
+result states, positioning and recovery. Normal use requires no compiler or
+runtime dependencies. M8 remains for integration and Phase 1 coverage closure.
 The design specifies the complete Phase 1 target; the compatibility document
 records the delivered boundary.
 
@@ -26,6 +24,7 @@ types, dependent input lists and positioning needed to support those operations.
 - [Phase 1 implementation plan](PLANNING.md)
 - [List-directed reader and examples](docs/reader.md)
 - [Explicit formats and internal input](docs/formats.md)
+- [Sequential unformatted input](docs/binary.md)
 - [Implemented shared contracts and examples](docs/shared-contracts.md)
 - [Record sources, positioning and recovery](docs/sources.md)
 - [Target conversion and processor policy](docs/conversion.md)
@@ -99,13 +98,16 @@ profile = ProcessorProfile.load()
 assert Integer().resolve(profile).kind == 4
 assert Real(kind=8).resolve(profile).storage_bits == 64
 assert Character(length=80).resolve(profile).length == 80
-assert profile.supported_operations == frozenset({"list-directed", "explicit-formatted"})
+assert profile.supported_operations == frozenset({
+    "list-directed", "explicit-formatted", "sequential-unformatted",
+})
 ```
 
 Only library descriptor instances declare destinations; Python type objects
 such as `float` are rejected. Python scalar values remain the carriers for
 initial values and results. Initial values must already fit their target
-representation exactly.
+representation exactly. Binary NaNs use the exact `RealNaN` value carrier;
+destination declarations still use `Real`.
 
 The [shared-contract example](examples/shared_contracts.py) demonstrates plan
 expansion and result states using already converted values. It performs no
@@ -126,6 +128,11 @@ Run `python examples/target_conversion.py` for an example.
 and mode controls. Explicit reads share the same result and recovery protocol
 as list-directed input. Run `python examples/explicit_formats.py` or see the
 [format API and parser decision](docs/formats.md).
+
+Unformatted reads require `form="unformatted"` on the connection and
+`format=None` on each statement. They decode the profile's primitive storage
+and logical records, including chained subrecords and partial-record reads.
+Run `python examples/sequential_binary.py` or see the [binary API](docs/binary.md).
 
 ## License
 

@@ -5,9 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import Enum
 from typing import Any
-import struct
 
-from ._real import RealInfo
+from ._real import RealInfo, representation_bits
 from ._sentinels import UNCHANGED, UNDEFINED, is_marker
 from .state import FilePosition, PositionKnowledge
 from .types import ResolvedType
@@ -62,7 +61,7 @@ class DestinationResult:
                 raise TypeError("real metadata must be RealInfo")
             if self.type.family != "real" or self.assignment is not AssignmentState.ASSIGNED:
                 raise ValueError("real metadata requires an assigned real destination")
-            bits = struct.pack(">f" if self.type.storage_bits == 32 else ">d", self.value).hex().upper()
+            bits = representation_bits(self.value, self.type.storage_bits)
             if self.real.bits != bits:
                 raise ValueError("real metadata disagrees with the destination representation")
 

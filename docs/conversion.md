@@ -171,7 +171,7 @@ implemented text conversion. `conversion_kinds(family)` reports this support,
 separately from measured availability and declaration carriers. An unverified
 processor build does not acquire these text policies by copying the kind
 catalogue. `supported_operations` continues to describe complete typed read
-engines and advertises list-directed and explicit-format input as of M6.
+engines and advertises list-directed, explicit-format and sequential unformatted input.
 
 ## Character conversion and engine boundaries
 
@@ -209,5 +209,7 @@ The capture writes a candidate without replacing reviewed evidence. Ordinary
 tests replay the frozen scalar cases with no compiler. The
 [runnable example](../examples/target_conversion.py) demonstrates the public
 functions. [Typed list-directed execution](reader.md) and
-[explicit formats](formats.md) are implemented; binary framing and
-primitive record decoding follow in M7.
+[explicit formats](formats.md) use these text policies. [Binary input](binary.md)
+uses `BinaryConverter` and the same `ConversionResult` contract, decoding stored
+bits without text rounding. Its `RealInfo.rounding` is `None`; binary NaNs use
+`RealNaN` so their complete representation survives.

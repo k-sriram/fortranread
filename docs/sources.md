@@ -1,5 +1,9 @@
 # Formatted sources and record positioning
 
+This page describes formatted record sources. [Unformatted sources](binary.md)
+share the ownership, lifecycle and recovery contracts, with byte transfer and
+logical-record framing in place of character records.
+
 The source layer provides sequential advancing formatted records to input
 engines. It preserves character units, record boundaries, logical positions
 and connection ownership. It does not interpret list-directed tokens, format
@@ -222,5 +226,5 @@ observations remain unchanged.
 
 The [runnable example](../examples/record_sources.py) exercises the delivered
 source API. [Target conversion](conversion.md) is implemented separately.
-The reader facade, format interpretation and binary record decoding follow
-in M5-M7.
+The [reader facade](reader.md), [format interpretation](formats.md) and
+[binary record decoding](binary.md) build on these source contracts.

@@ -184,7 +184,7 @@ def test_static_errors_consume_nothing(operation, exception):
     assert reader.read(Integer()) == (1,)
 
 
-@pytest.mark.parametrize("options", [{"form": "unformatted"}, {"access": "direct"}, {"access": "stream"}, {"advancing": False}])
+@pytest.mark.parametrize("options", [{"form": "binary"}, {"access": "direct"}, {"access": "stream"}, {"advancing": False}])
 def test_unsupported_connections_are_rejected_before_open(tmp_path, options):
     with pytest.raises(UnsupportedFeatureError):
         FortranReader(tmp_path / "missing", **options)

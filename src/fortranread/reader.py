@@ -11,6 +11,8 @@ from .errors import ReaderStateError, UnsupportedFeatureError
 from .list_directed import execute_list
 from .formats import Format
 from .formatted import execute_formatted
+from .binary import execute_unformatted
+from .unformatted import UnformattedSource
 from .plans import ReadPlan
 from .profiles import ProcessorProfile
 from .results import ReadResult
@@ -24,8 +26,9 @@ def _connection(form, access, advancing):
         raise TypeError("form and access must be strings")
     if type(advancing) is not bool:
         raise TypeError("advancing must be bool")
-    if (form.lower(), access.lower(), advancing) != ("formatted", "sequential", True):
-        raise UnsupportedFeatureError("only sequential advancing formatted input is implemented")
+    if form.lower() not in ("formatted", "unformatted") or access.lower() != "sequential" or not advancing:
+        raise UnsupportedFeatureError("only sequential advancing formatted or unformatted input is implemented")
+    return form.lower()
 
 
 class FortranReader:
@@ -38,8 +41,13 @@ class FortranReader:
     def __init__(self, path: str | Path, *, profile: ProcessorProfile | None = None,
                  modes: ConnectionModes | None = None, form: str = "formatted",
                  access: str = "sequential", advancing: bool = True):
-        _connection(form, access, advancing)
-        self._source = FormattedSource.open(path, profile=profile, modes=modes)
+        selected = _connection(form, access, advancing)
+        if selected == "unformatted":
+            if modes is not None:
+                raise UnsupportedFeatureError("formatted connection modes do not apply to unformatted input")
+            self._source = UnformattedSource.open(path, profile=profile)
+        else:
+            self._source = FormattedSource.open(path, profile=profile, modes=modes)
         self._busy = False
 
     @classmethod
@@ -47,10 +55,15 @@ class FortranReader:
                     text_policy: TextStreamPolicy | None = None, owned: bool = False,
                     modes: ConnectionModes | None = None, identity: str | None = None,
                     form: str = "formatted", access: str = "sequential", advancing: bool = True) -> FortranReader:
-        _connection(form, access, advancing)
+        selected = _connection(form, access, advancing)
         obj = cls.__new__(cls)
-        obj._source = FormattedSource.from_stream(stream, profile=profile, text_policy=text_policy,
-                                                 owned=owned, modes=modes, identity=identity)
+        if selected == "unformatted":
+            if modes is not None or text_policy is not None:
+                raise UnsupportedFeatureError("text policies and formatted modes do not apply to unformatted input")
+            obj._source = UnformattedSource.from_stream(stream, profile=profile, owned=owned, identity=identity)
+        else:
+            obj._source = FormattedSource.from_stream(stream, profile=profile, text_policy=text_policy,
+                                                     owned=owned, modes=modes, identity=identity)
         obj._busy = False
         return obj
 
@@ -67,8 +80,12 @@ class FortranReader:
         return self._source.profile
 
     @property
-    def modes(self) -> ConnectionModes:
+    def modes(self) -> ConnectionModes | None:
         return self._source.modes
+
+    @property
+    def form(self) -> str:
+        return self._source.form
 
     @property
     def state(self) -> ReaderState:
@@ -113,8 +130,7 @@ class FortranReader:
         from .types import require_descriptor
         require_descriptor(descriptor)
         if count == 0:
-            from .conversion import TextConverter
-            TextConverter(descriptor, profile=self.profile)
+            descriptor.resolve(self.profile)
         return self.read(*((descriptor,) * count), initial=initial, format=format, **controls)
 
     def execute(self, plan: ReadPlan, *, format: str | Format | None = "*", decimal: str | None = None,
@@ -124,9 +140,19 @@ class FortranReader:
         if not isinstance(plan, ReadPlan):
             raise TypeError("plan must be a ReadPlan")
         if format is None:
-            raise UnsupportedFeatureError("unformatted input is not implemented")
+            if self.form != "unformatted":
+                raise UnsupportedFeatureError("format=None requires an unformatted connection")
+            if any(value is not None for value in (decimal, blank, pad, rounding)):
+                raise UnsupportedFeatureError("formatted statement controls do not apply to unformatted input")
+            self._busy = True
+            try:
+                return execute_unformatted(self._source, plan)
+            finally:
+                self._busy = False
         if not isinstance(format, (str, Format)):
             raise TypeError("format must be a string, Format or None")
+        if self.form != "formatted":
+            raise UnsupportedFeatureError("formatted input requires a formatted connection")
         parsed = None if format == "*" else Format(format) if isinstance(format, str) else format
         operation = "list-directed" if parsed is None else "explicit-formatted"
         if operation not in self.profile.supported_operations:
