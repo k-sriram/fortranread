@@ -28,9 +28,9 @@ notes into the design.
 
 ## Implementation planning
 
-[PLANNING.md](PLANNING.md) defines the Phase 1 milestones, dependencies,
-implementation locations and acceptance criteria. Follow its dependency order
-and update progress only after the relevant checks pass.
+[PLANNING.md](PLANNING.md) records the completed Phase 1 milestones and the
+version 1.0 roadmap, with dependencies and acceptance criteria. Follow its
+dependency order and update progress only after the relevant checks pass.
 
 The [source inventory](docs/phase1-source-audit.md) provides representative cases
 and a coverage checklist for prioritizing implementation. Its statement IDs can

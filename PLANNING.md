@@ -1,6 +1,11 @@
-# Phase 1 implementation plan
+# Implementation plan
 
-## Goal and starting point
+Phase 1 (M1-M8) is complete on the recorded configuration. The next work is
+the [version 1.0 roadmap](#version-10-roadmap), delivered through M9-M14.
+The Phase 1 sections below preserve its scope, acceptance criteria and evidence.
+Version 1.0 milestones are planned and remain unchecked until their gates pass.
+
+## Phase 1 goal and starting point
 
 Implement the sequential-input scope defined in the
 [design specification](docs/design.md): typed list-directed and explicitly
@@ -17,9 +22,9 @@ The design defines behavior. This plan defines the work, its dependencies and
 the evidence required to complete it. Milestone completion is recorded in the progress checklist below.
 A milestone is checked off only after its acceptance criteria pass.
 
-## Scope and completion target
+## Phase 1 scope and completion target
 
-| Included in Phase 1 | Deferred |
+| Included in Phase 1 | Deferred from Phase 1 |
 | --- | --- |
 | Integer, real, logical and fixed-length character destinations using library descriptors. | Complex input and additional kinds without exact value support. |
 | Sequential advancing list-directed input. | Namelist and nonadvancing input. |
@@ -45,7 +50,7 @@ reference checks, the inventory has no unexplained required-operation gaps,
 and the installed package works without a Fortran compiler. Completing only
 list-directed input is an intermediate milestone.
 
-## Delivery order
+## Phase 1 delivery order
 
 | Milestone | Deliverable | Depends on |
 | --- | --- | --- |
@@ -68,7 +73,7 @@ of coherent changes. Implementation, relevant tests and capability documentation
 belong together. Update progress here; changes to behavior or public interfaces
 also update the design.
 
-## Planned file ownership
+## Phase 1 file ownership
 
 Paths below identify the initial implementation locations. They do not require
 empty modules to be created in advance. Split a module only when its actual
@@ -674,6 +679,7 @@ development environment for these commands:
 python -m pytest -q
 python -m pytest tests/reference --run-reference --fortran-compiler gfortran
 python -m build
+python tools/check_distribution.py
 ```
 
 The M1 runner implements the compiler option and enforces the profile match. Compiler-independent
@@ -685,7 +691,7 @@ For each implementation change, run the relevant tests first. Run the wider
 sequence or reference suite when a shared state, conversion or profile change
 can affect several engines. Finish milestones with the full applicable gates.
 
-## Progress checklist
+## Phase 1 progress checklist
 
 - [x] M1: Reference baseline and requirement catalogue verified.
 - [x] M2: Shared contracts implemented and verified.
@@ -696,6 +702,276 @@ can affect several engines. Finish milestones with the full applicable gates.
 - [x] M7: Sequential unformatted input verified.
 - [x] M8: Integration, coverage and distribution gates passed.
 
-Phase 1 is complete on the recorded configuration. Additional processor
-profiles, kinds, edit families, access modes and scientific-program execution
-remain separate work with their own compatibility evidence.
+Phase 1 is complete on the recorded configuration. Version 1.0 extends this
+baseline as specified below; its planned capabilities are not current support
+claims.
+
+## Version 1.0 roadmap
+
+### Goal and release boundary
+
+Deliver a stable, portable sequential-input library with broader everyday
+format support, complex destinations, verified processor policies and a
+documented public API. Version 1.0 is the point at which callers can rely on
+the published compatibility contract and backward-compatibility policy.
+
+The existing explicit destination descriptors, shared plans and results,
+definition state, positioning and recovery model remain the foundation.
+Python type objects do not become destination declarations. Normal installation
+and use remain compiler-independent and require no third-party runtime packages.
+Scientific-program computation and Fortran-source interpretation remain outside
+the library's responsibility.
+
+| Included in 1.0 | Subsequent 1.x candidates |
+| --- | --- |
+| Public API review, complete public typing and a compatibility/deprecation policy. | Namelist input. |
+| L, D, G, ES and EN editing, P scale factors, T/TL/TR positioning and colon editing. | Additional binary byte orders and record-marker widths. |
+| Explicit complex descriptors using supported real component models. | Nonadvancing input and direct/Fortran stream access. |
+| Runtime verification on Windows, Linux and macOS, plus a measured GNU/Linux profile. | Extended real/character kinds with exact value contracts. |
+| Generated differential tests, representative real inputs and large-workload measurements. | Optional NumPy integration. |
+| License, release metadata, changelog, consistent documentation and automated distribution gates. | Further compiler/runtime profiles. |
+
+These additions extend the supported sequential-input contract. A feature is
+advertised only after its semantics, exact value representation, source effects
+and processor evidence pass together. Existing Phase 1 evidence remains frozen;
+new measurements and regressions have their own provenance.
+
+### Delivery order
+
+| Milestone | Deliverable | Depends on |
+| --- | --- | --- |
+| M9 | Define the release API contract and extension decisions. | M8. |
+| M10 | Complete the common format families and controls. | M9. |
+| M11 | Add complex destinations across the three input engines. | M9 and M10. |
+| M12 | Verify runtime portability and add the GNU/Linux profile. | M9-M11. |
+| M13 | Broaden reliability and practical-workload evidence. | M10-M12. |
+| M14 | Finalize and qualify the 1.0 release. | M9-M13. |
+
+M9 records the intended API before extending it; final stabilization occurs in
+M14 after the extensions have been exercised. Test infrastructure and corpus
+collection may proceed earlier, but a milestone completes only against the
+delivered features and claimed environments. The next implementation milestone
+is M9.
+
+### M9 — Define the release API contract
+
+**Outcome:** the public surface and rules for extending it are explicit before
+the remaining features establish new user-facing contracts.
+
+#### Work
+
+- [ ] Review constructors, methods, keyword controls, result shapes, exceptions,
+  sentinels, source ownership and recovery behavior as one public API.
+- [ ] Review exports and distinguish supported user/extension interfaces from
+  implementation details, including lower-level source and plan-execution APIs.
+- [ ] Define the complex descriptor, its kind/component interpretation, initial
+  values, returned carriers and per-component representation metadata. Resolve
+  exact NaN and signed-zero handling before implementing those interfaces.
+- [ ] Define how additional measured profiles select verified policies without
+  assuming that a different compiler build inherits the Windows baseline.
+- [ ] Complete annotations for the supported public interfaces and add static
+  checking of representative public-API examples, retaining meaningful format
+  and semantic validation.
+- [ ] Document versioning, backward compatibility, deprecation and any migration
+  needed from the development API. Record these decisions in the design and
+  API documentation, with implementation status kept separate.
+
+#### Acceptance
+
+Every supported public interface has a clear contract and typed usage example.
+Ordinary callers can use the high-level reader without understanding its internal
+transfer protocol. Existing supported operations retain their value, definition,
+position and error semantics unless a reviewed development-API change explicitly
+documents a migration.
+
+Complex values and profile extensions have concrete designs that preserve exact
+representations and fit the shared execution model. No unimplemented capability
+is advertised. The compatibility/deprecation policy is ready for the final 1.0
+API review.
+
+### M10 — Complete common formats and controls
+
+**Outcome:** common explicit input layouts work through the existing reusable
+format representation and shared reader execution.
+
+#### Work
+
+- [ ] Add L editing for supported logical kinds and D, ES and EN editing for
+  supported real models.
+- [ ] Add G input with destination-specific interpretation for the supported
+  intrinsic families; extend its complex handling with M11.
+- [ ] Add signed P scale factors and their applicable input rules, including
+  interaction with decimal symbols, explicit exponents and active modes.
+- [ ] Add T, TL and TR positioning, with logical record boundaries kept distinct
+  from physical offsets and opaque text-stream cookies.
+- [ ] Add colon editing, including termination with empty or exhausted effective
+  input lists, nested repeats, reversion and trailing controls.
+- [ ] Measure family-specific conversion, type compatibility, short-record and
+  control behavior on the named processor. Record extensions or deviations as
+  explicit profile policy rather than silently aliasing descriptor families.
+- [ ] Extend parser, generic execution and native sequence coverage; update the
+  supported-format documentation and examples together.
+
+#### Acceptance
+
+Each new descriptor family and control has tests beyond individual observed
+format strings. Native comparisons check values, destination validity, conditions
+and the next read across external and internal sources. They cover relevant
+widths, modes, scale/exponent combinations, forward/backward column movement,
+record limits, nested repetition and reversion.
+
+Unsupported syntax and static errors still fail before source consumption.
+Existing source, conversion and result semantics are shared by all supported
+editing families. Phase 1 regressions continue to pass unchanged.
+
+### M11 — Add complex destinations
+
+**Outcome:** callers declare complex values explicitly and read them through
+list-directed, formatted and sequential unformatted input.
+
+#### Work
+
+- [ ] Implement the M9 complex descriptor and exact value/metadata contract,
+  initially for the supported binary32 and binary64 real component models.
+  Resolve kinds and storage through measured profile data.
+- [ ] Add declaration, initial-state, plan/context and result support, including
+  retained, unchanged and undefined complex destinations.
+- [ ] Implement list-directed complex input, including applicable delimiters,
+  decimal modes, repetition, nulls, slash and record continuation.
+- [ ] Implement formatted component transfer through the appropriate real edits
+  and G handling while preserving one effective complex destination's semantics.
+- [ ] Implement unformatted component storage decoding, including values split
+  across subrecords, without narrowing either component.
+- [ ] Add compiler measurements and exact-bit fixtures, preserving earlier
+  captures and advertising complex support only where verified.
+- [ ] Exercise mixed, repeated and dependent plans and update public typing,
+  examples and compatibility documentation.
+
+#### Acceptance
+
+Both component models pass native comparisons under all three input engines.
+Tests preserve finite precision, signed zeros, infinities and NaN representations
+per component. Defined initial values already fit their target models exactly;
+Python type objects remain invalid destination declarations.
+
+Conditions partway through component transfer apply the shared definition and
+position rules to the effective destinations. Detailed and convenience interfaces
+agree, and record completion, subsequent reads, subrecords and recovery remain
+correct for mixed real/complex lists.
+
+### M12 — Verify portability and add GNU/Linux
+
+**Outcome:** runtime support claims have automated environment coverage, and
+GNU/Linux compatibility is backed by its own native evidence.
+
+#### Work
+
+- [ ] Define a finite supported CPython-version and architecture matrix, retaining
+  or explicitly revising the declared minimum version. Record exact tested
+  environments rather than inferring verification from package metadata.
+- [ ] Add automated compiler-independent tests and clean-install distribution
+  checks on Windows, Linux and macOS across the selected Python versions.
+- [ ] Make live reference selection profile-aware, preserve the existing GNU
+  Windows baseline and add a pinned, reproducible GNU/Linux configuration.
+- [ ] Capture Linux kinds, connection modes, conversion policies, character and
+  record behavior, binary representation and the new format/complex features.
+- [ ] Implement verified profile-policy selection and classify observed
+  differences. Validate profile loading and normal reads without a compiler.
+- [ ] Update the compatibility matrix, profile documentation and reproduction
+  instructions with supported combinations and measured limitations.
+
+#### Acceptance
+
+All selected runtime CI jobs pass tests and clean-install examples, including
+byte transport, internal records, positioning, ownership and recovery. The named
+Windows and Linux processor profiles each pass their own live reference gates.
+
+Running a frozen processor profile on another Python host is explicitly distinct
+from matching that host's native Fortran runtime. macOS runtime coverage does
+not advertise an unmeasured GNU/macOS profile. Compiler observations retain build
+identity, flags, runtime settings and provenance; missing environments or skipped
+native jobs do not count as verification.
+
+### M13 — Broaden reliability and workload evidence
+
+**Outcome:** release confidence includes generated semantic coverage and
+practical input workloads beyond the bounded source witnesses.
+
+#### Work
+
+- [ ] Generate valid and malformed input/operation sequences for supported
+  families, kinds, formats, modes, dependencies and source forms; compare native
+  results only where the observables are valid and meaningful.
+- [ ] Preserve reproducible seeds and reduce unexpected differences to small
+  fixtures. Review whether each difference is a library bug, processor choice,
+  extension or invalid/nonconforming operation before accepting an expectation.
+- [ ] Add representative real input files and composed read sequences with
+  recorded provenance, expected operations, connection assumptions and rights
+  to distribute any checked-in corpus data.
+- [ ] Cover combinations involving EOF/errors, definition-state invalidation,
+  retained values, complex components, positioning and legal recovery.
+- [ ] Measure time and peak memory for representative large records, arrays,
+  repeated/dependent plans and binary subrecords, including forward-only streams.
+- [ ] Document measured practical limits and address failures or bottlenecks
+  that prevent the agreed release workloads; retain reproducible commands and
+  environment details for those measurements.
+
+#### Acceptance
+
+Generated comparisons and the real-input corpus have no unexplained differences
+within the advertised contract. Reproduction information is sufficient to rerun
+and investigate failures. Native diagnostics never evaluate undefined values,
+and invalid positions are not compared as portable exact coordinates.
+
+Large-workload results state actual sizes, environment, elapsed time, peak memory
+and any limits. Release claims follow measurements; no unmeasured throughput
+target or broad performance guarantee is implied. Regression and corpus checks
+remain usable without a compiler by replaying reviewed evidence.
+
+### M14 — Finalize the 1.0 release
+
+**Outcome:** the implemented scope, public compatibility promise and release
+artifacts agree and pass reproducible release gates.
+
+#### Work
+
+- [ ] Select the project license, add its text and complete package metadata,
+  including project/documentation links and the recorded support range.
+- [ ] Add a changelog, versioning/deprecation policy and development-API migration
+  notes. Finalize the M9 public surface after exercising the new features.
+- [ ] Review the design, API documentation, README, compatibility matrix and
+  examples for consistency, clearly separating delivered capabilities from
+  future work and processor-specific behavior.
+- [ ] Set up automated build/distribution checks, including installed profile
+  resources, public typing, examples and documentation snippets in clean
+  compiler-free environments.
+- [ ] Run all supported runtime, native-profile, generated-regression and corpus
+  gates. Resolve release-blocking differences and retain the test/matrix results.
+- [ ] Produce and inspect the 1.0 release candidate's wheel and source archive;
+  document version/tagging and package-publication procedures.
+
+#### Acceptance
+
+M9-M13 pass, and every capability in the 1.0 scope has documented behavior and
+appropriate generic and native evidence. Public signatures, result contracts,
+value carriers and exceptions match the stable API promise. Remaining limits are
+explicit and consistent across documentation and metadata.
+
+Release artifacts build and install on the claimed matrix, contain the required
+license and resources, and run public examples without a compiler or third-party
+runtime packages. Release checks are repeatable for subsequent versions. A
+pre-release version or checked-off Phase 1 baseline alone does not establish
+1.0 readiness.
+
+### Version 1.0 progress checklist
+
+- [ ] M9: Release API contract and extension decisions reviewed.
+- [ ] M10: Common formats and controls implemented and verified.
+- [ ] M11: Complex destinations verified across all input engines.
+- [ ] M12: Runtime matrix and GNU/Linux profile verified.
+- [ ] M13: Generated, real-input and large-workload evidence complete.
+- [ ] M14: Stable API and 1.0 release gates passed.
+
+Scope additions should be reviewed against this release boundary and assigned
+their own evidence. Subsequent 1.x candidates do not become implicit prerequisites
+for completing the agreed 1.0 plan.

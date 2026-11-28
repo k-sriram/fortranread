@@ -594,8 +594,9 @@ library.
 retains finite repeats and nested groups without expanding them. Invalid
 syntax and unsupported families fail before source consumption. Blank,
 decimal and round controls apply to that statement and persist across
-reversion. A type/edit mismatch is a formatted I/O error; A editing is limited
-to character destinations rather than enabling raw storage reinterpretation.
+reversion. A type/edit mismatch is a formatted I/O error. A editing supports
+character destinations and the named GNU profile's real-storage extension
+described above; other noncharacter A destinations remain outside the contract.
 
 The source service provides forward logical positioning without fabricating
 bytes, internal record completion without acquiring a following record, and
