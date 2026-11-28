@@ -20,15 +20,17 @@ result states, positioning and recovery. Normal use requires no compiler or
 runtime dependencies. All 430 audited read locations have executable mappings
 and compiler-backed regression coverage. Compatibility is verified for the
 named GNU profile on CPython 3.11.0, Windows x86-64.
-The design specifies the complete Phase 1 target; the compatibility document
-records the delivered boundary.
+Version 1.0 work has begun: M10 adds L/D/ES/EN/G editing, signed P scaling,
+T/TL/TR positioning and colon control. The [roadmap](PLANNING.md#version-10-roadmap)
+tracks the remaining milestones; the compatibility document records the
+delivered boundary.
 
 The initial scope covers sequential list-directed, explicitly formatted,
 internal-file and unformatted binary input, together with the destination
 types, dependent input lists and positioning needed to support those operations.
 
 - [Design specification](docs/design.md)
-- [Phase 1 implementation plan](PLANNING.md)
+- [Implementation plan and version 1.0 roadmap](PLANNING.md)
 - [List-directed reader and examples](docs/reader.md)
 - [Explicit formats and internal input](docs/formats.md)
 - [Sequential unformatted input](docs/binary.md)
@@ -132,10 +134,11 @@ provides mathematical rounding modes. The named processor's measured I/O
 deviations are recorded separately and exposed in conversion metadata.
 Run `python examples/target_conversion.py` for an example.
 
-`Format` parses reusable A/I/F/E/X formats, nested groups, slash transitions
-and mode controls. Explicit reads share the same result and recovery protocol
+`Format` parses reusable A/I/L/F/E/D/ES/EN/G formats, nested groups, slash
+transitions, signed P scale factors, X/T/TL/TR positions, colon and mode controls. Explicit reads share the same result and recovery protocol
 as list-directed input. Run `python examples/explicit_formats.py` or see the
-[format API and parser decision](docs/formats.md).
+[format API and parser decision](docs/formats.md). The additional
+`python examples/format_families.py` example composes the new families and controls.
 
 Unformatted reads require `form="unformatted"` on the connection and
 `format=None` on each statement. They decode the profile's primitive storage

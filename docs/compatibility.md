@@ -187,6 +187,7 @@ compare semantic results and fixture bytes rather than those incidental paths.
 | Explicit formats and internal-file execution | Implemented and verified in M6. |
 | Sequential unformatted engine | Implemented and verified in M7. |
 | Mixed-engine and recovery sequences | Implemented and verified in M8. |
+| Common format families and controls | L/D/ES/EN/G, P, T/TL/TR and colon implemented and verified in M10. |
 | GNU A input into real storage | Real kinds 4/8; exact bits, widths, short/empty fields and NaNs verified in M8. |
 | Phase 1 compatibility claim | All milestone gates pass on the named compiler and tested Python/OS configuration. |
 
@@ -202,7 +203,7 @@ verification on every such interpreter.
 | Area | Implemented boundary |
 | --- | --- |
 | List-directed | Integer/logical kinds 1/2/4/8/16, real 4/8, character 1; nulls, repetitions, delimiters and slash. |
-| Explicit formats | A/Aw, I/Iw.m, F/E, X, finite repeated/nested groups, slash and reversion; I targets integers, F/E target real, A targets character or the GNU real-storage extension. |
+| Explicit formats | A/Aw, I/Iw.m, L, F/E/D/ES/EN/G; signed P, X/T/TL/TR, colon, finite repeated/nested groups, slash and reversion. G dispatches by declared family; A includes the GNU real-storage extension. |
 | Unformatted | Integer/logical kinds 1/2/4/8/16, real 4/8 and character 1; little-endian data, four-byte signed markers and chained subrecords. |
 | Destinations and plans | Scalars, mixed types, flat arrays and ordered nested/dependent repetitions; caller defines transfer order and supplies external bounds. |
 | Decimal/blank | POINT or COMMA; NULL or ZERO; statement controls and DC/DP/BN/BZ format controls as applicable. |
@@ -211,7 +212,7 @@ verification on every such interpreter.
 | Encoding | UNKNOWN/DEFAULT with Latin-1 character units; decoded text requires an explicit lossless policy and untranslated newlines. |
 | Conditions | OK, EOF and ERROR with destination invalidation and recovery; advancing PAD=NO raw EOR normalizes to ERROR. The result model represents EOR for future nonadvancing support. |
 | Extensions and limits | Bare X, lone-CR positioning, the measured real conversion deviations and A-to-real storage transfer are explicit processor policies. Binary logical bytes must be canonical; damaged-stream skip limits are documented separately. |
-| Explicitly unsupported | Complex and namelist input, L/G/D and additional edit families, nonadvancing/direct/stream access, extended real 10/16, character 4, UTF-8 decoding, other binary byte orders/marker widths and general storage association. |
+| Explicitly unsupported | Complex and namelist input, B/O/Z, EX, sign/string editing, unlimited format groups and additional edit families, nonadvancing/direct/stream access, extended real 10/16, character 4, UTF-8 decoding, other binary byte orders/marker widths and general storage association. |
 
 ### Source capabilities
 
@@ -413,3 +414,38 @@ The full named-compiler run passes 5,290 tests. All M1-M7 reference artifacts re
 unchanged. Wheel/source builds and `tools/check_distribution.py` verify packaged
 resources, all seven examples and 16 documented Python blocks in a clean install
 with an empty PATH and no compiler, pytest, jsonschema or format-parser dependency.
+
+## M10 common format families and controls
+
+L input supports logical kinds 1/2/4/8/16; D/ES/EN support real kinds 4/8.
+G dispatches by declared integer, real, logical or character destination,
+including zero-length character values. The existing A-to-real storage
+extension remains specific to A. Complex G input awaits the complex milestone.
+Signed P scale factors apply exactly before real rounding when no explicit
+exponent appears. T/TL/TR reposition within the buffered record, including on
+forward-only streams; colon stops controls when effective destinations run out.
+All controls share the existing reversion, plan, result and recovery services.
+
+The named GNU policy records logical prefix/suffix rules, effective formatted
+exponent limits, BZ special-value handling and family-specific short fields.
+End-of-record/backtab sequences can retain a buffered suffix for the following
+READ. Its logical position remains known without treating a decoded-text
+cookie as a byte offset. Completion on unterminated external input with PAD=NO
+reports EOF even if requested fields were available. These processor behaviors
+and their source/result consequences are specified in [the format guide](formats.md).
+
+The [M10 catalogue](../tests/reference/extended_formats_cases.py) contains
+2,095 native sequences with first/following conditions, defined values, raw
+IOSTAT/IOMSG, exact real bits, compiler identity, flags, commands and hashes.
+Its separate [reviewed evidence](../tests/fixtures/reference/extended-formats.json)
+is replayed in 4,431 ordinary test executions across binary, decoded-text and
+forward-only transports. Dedicated tests cover reusable formats, preflight
+validation, scale scope, dependent-count evaluation, opaque cookies and source
+positions. M1-M8 fixture bytes, programs and the original profile are unchanged.
+
+On the recorded CPython 3.11.0 Windows x86-64 configuration, the compiler-free
+suite passes 9,780 tests with eleven live checks skipped; the full named-compiler
+suite passes 9,791 tests. Wheel/source checks and an isolated compiler-free
+installation exercise all eight examples and 18 public Python documentation
+blocks. This completes M10; it does not establish the remaining 1.0 milestones
+or additional platform compatibility.

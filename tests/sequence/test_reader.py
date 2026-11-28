@@ -160,7 +160,7 @@ def test_dependency_cannot_reenter_or_reposition_its_reader(action):
     (lambda r: r.read(Integer(), initial=(True,)), TypeError),
     (lambda r: r.read(Real(), initial=(0.1,)), ValueError),
     (lambda r: r.read(Character(2), initial=("x",)), ValueError),
-    (lambda r: r.read(Integer(), format="(G4.1)"), UnsupportedFeatureError),
+    (lambda r: r.read(Integer(), format="(EX4.1)"), UnsupportedFeatureError),
     (lambda r: r.read(Integer(), format=None), UnsupportedFeatureError),
     (lambda r: r.read(Integer(), format=3), TypeError),
     (lambda r: r.read(Integer(), decimal="invalid"), ValueError),

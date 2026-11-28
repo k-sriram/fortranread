@@ -136,7 +136,7 @@ class FormattedSource:
     advancing = True
     __slots__ = ("_profile", "_modes", "_identity", "_adapter", "_records", "_internal_scalar", "_owned",
                  "_capabilities", "_current", "_column", "_next_index", "_endfile",
-                 "_condition", "_aborted", "_state", "_scan_position", "_scan_excerpt")
+                 "_condition", "_aborted", "_state", "_scan_position", "_scan_excerpt", "_replay", "_record_units")
 
     def __init__(self):
         raise TypeError("use FormattedSource.open(), from_stream() or internal()")
@@ -170,6 +170,8 @@ class FormattedSource:
         obj._aborted = False
         obj._scan_position = None
         obj._scan_excerpt = ""
+        obj._replay = None
+        obj._record_units = 0
         obj._state = ReaderState(position=obj._boundary_position())
         return obj
 
@@ -267,6 +269,12 @@ class FormattedSource:
                             byte_offset=checkpoint.offset, cookie=checkpoint.cookie, endfile=self._endfile)
 
     def _boundary_position(self) -> FilePosition:
+        if self._replay is not None:
+            record, column, _ = self._replay
+            start = record.start
+            return self._position(record.index, column + 1, _Checkpoint(
+                offset=start.byte_offset + column if start.byte_offset is not None else None,
+                cookie=start.cookie if column == 0 else None))
         checkpoint = self._adapter.boundary if self._adapter is not None else _Checkpoint()
         return self._position(self._next_index, 1, checkpoint)
 
@@ -334,10 +342,16 @@ class FormattedSource:
         detection = self._boundary_position()
         self._scan_position = None
         self._scan_excerpt = ""
+        column = 0
         try:
             if self._records is None and self._endfile is EndfileState.AFTER:
                 raise OSError("sequential input after endfile requires positioning")
-            if self._records is None:
+            if self._replay is not None:
+                record, column, self._record_units = self._replay
+                self._replay = None
+                self._next_index = record.index
+            elif self._records is None:
+                self._record_units = self._adapter.boundary.units
                 record = self._external_record()
             elif self._next_index > len(self._records):
                 record = None
@@ -363,7 +377,17 @@ class FormattedSource:
                                diagnostic=Diagnostic("end of file", source=self.identity, category="endfile"))
         self._next_index += 1
         self._state = ReaderState(ReaderLifecycle.EXECUTING, record.start)
+        if column:
+            self.position_column(column + 1)
         return RecordEvent(IOCondition.OK, self.position, record)
+
+    def _replay_record(self, column: int) -> None:
+        """Retain unread buffered units after the GNU padded-backtab effect."""
+        self._require(ReaderLifecycle.EXECUTING)
+        if self._records is not None or self._current is None or not 0 <= column <= len(self._current.text):
+            raise ReaderStateError("record replay requires an external buffered position")
+        self._replay = self._current, column, self._record_units
+        self._next_index = self._current.index
 
     def take(self, count: int) -> str:
         """Consume at most count available units, without padding or crossing records."""
@@ -393,13 +417,23 @@ class FormattedSource:
         """
         if type(count) is not int or count < 0:
             raise ValueError("position count must be a nonnegative integer")
+        return self.position_column(self._column + count + 1)
+
+    def position_column(self, column: int) -> FilePosition:
+        """Set a one-based logical column within the buffered current record.
+
+        Moving backward reuses character units; it never adjusts a text cookie
+        or seeks the underlying stream. Internal virtual positions are allowed.
+        """
+        if type(column) is not int or column < 1:
+            raise ValueError("column must be a positive integer")
         self._require(ReaderLifecycle.EXECUTING)
         if self._condition is not IOCondition.OK:
             raise ReaderStateError("complete the current condition before positioning")
         if self._current is None and self._records is None:
             raise ReaderStateError("acquire an external record before positioning")
         self._check_stream()
-        self._column += count
+        self._column = column - 1
         if self._current is None:
             position = self._position(self._next_index, self._column + 1, _Checkpoint())
         else:
@@ -480,6 +514,8 @@ class FormattedSource:
         self._state = self._state.abort()
 
     def _reset(self) -> None:
+        self._replay = None
+        self._record_units = 0
         self._current = None
         self._column = 0
         self._next_index = 1
@@ -512,7 +548,8 @@ class FormattedSource:
             self._endfile = EndfileState.AT
             self._state = ReaderState(position=self._boundary_position())
             return self.position
-        boundary_units = self._adapter.boundary.units
+        boundary_units = (self._replay[2] + self._replay[1] if self._replay is not None else
+                          self._adapter.boundary.units)
         try:
             self._adapter.rewind()
             record_index = candidate_index = 1
@@ -560,9 +597,11 @@ class FormattedSource:
             finally:
                 self._state = state
                 self._current = None
+                self._replay = None
         else:
             self._state = state
             self._current = None
+            self._replay = None
 
     def __enter__(self) -> FormattedSource:
         if self._state.lifecycle is ReaderLifecycle.CLOSED:

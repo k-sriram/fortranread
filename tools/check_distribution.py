@@ -39,7 +39,10 @@ def check(directory):
             "docs/coverage/phase1-operations.json", "docs/coverage/phase1-features.json",
             "tests/fixtures/reference/phase1.json", "tests/reference/phase1_cases.py",
             "tests/reference/programs/integration.f90", "tests/reference/programs/binary.f90",
-            "tools/probe_phase1.py", "tools/check_distribution.py", "examples/integrated_reads.py"]
+            "tools/probe_phase1.py", "tools/check_distribution.py", "examples/integrated_reads.py",
+            "tests/fixtures/reference/extended-formats.json", "tests/reference/extended_formats_cases.py",
+            "tests/reference/programs/extended_formats.f90", "tools/probe_extended_formats.py",
+            "examples/format_families.py"]
         for name in required:
             if not any(entry.endswith("/" + name) for entry in names):
                 raise ValueError(f"source archive resource missing: {name}")

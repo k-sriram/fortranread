@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from collections.abc import Iterator
+import re
 
 from .errors import UnsupportedFeatureError
 
@@ -15,6 +16,7 @@ class _Edit:
     digits: int = 0
     exponent_width: int | None = None
     repeat: int = 1
+    scale: int = 0
 
 
 @dataclass(frozen=True)
@@ -24,7 +26,8 @@ class _Group:
 
 
 _MODES = {"BN", "BZ", "DC", "DP", "RU", "RD", "RZ", "RN", "RC", "RP"}
-_DATA = {"A", "I", "F", "E"}
+_REAL = {"F", "E", "D", "EN", "ES", "G"}
+_DATA = {"A", "I", "L"} | _REAL
 
 
 class _Parser:
@@ -69,18 +72,31 @@ class _Parser:
         while True:
             if not self.peek():
                 self.invalid("unclosed group")
-            if self.peek() in ("+", "-"):
-                tail = self.text[self.index + 1:]
-                digits = len(tail) - len(tail.lstrip("0123456789"))
-                if digits and tail[digits:digits + 1] == "P":
-                    raise UnsupportedFeatureError("scale-factor editing is not implemented")
-            count = self.number()
+            signed = self.peek() in ("+", "-")
+            sign = -1 if self.peek() == "-" else 1
+            if signed:
+                self.index += 1
+            count = self.number(positive=False)
             code = self.peek()
-            if code == "(":
+            if signed and (count is None or code != "P"):
+                self.invalid("a signed prefix is valid only for kP")
+            if count == 0 and code != "P":
+                self.invalid("repeat counts and positions must be positive")
+            if code == "P":
+                if count is None:
+                    self.invalid("P requires an explicit signed scale factor")
+                self.index += 1
+                item = _Edit("P", scale=sign * count)
+            elif code == "(":
                 item = _Group(self.group(depth + 1), count or 1)
             elif code == "/":
                 self.index += 1
                 item = _Edit("/", repeat=count or 1)
+            elif code == ":":
+                if count is not None:
+                    self.invalid("colon cannot have a repeat count")
+                self.index += 1
+                item = _Edit(":")
             elif code.isascii() and code.isalpha():
                 start = self.index
                 while self.peek() and self.peek().isascii() and self.peek().isalpha():
@@ -90,26 +106,30 @@ class _Parser:
                     width = self.number(required=code != "A")
                     digits = 0
                     exponent = None
-                    if code in ("F", "E") or code == "I" and self.peek() == ".":
+                    if code in _REAL or code == "I" and self.peek() == ".":
                         if self.peek() != ".":
-                            self.invalid("F and E require a fractional-digit specification")
+                            self.invalid("real editing requires a fractional-digit specification")
                         self.index += 1
                         digits = self.number(required=True, positive=False)
                     if code == "I" and digits > width:
                         self.invalid("minimum integer digits exceed the field width")
-                    if code == "E" and self.peek() == "E":
+                    if code in ("E", "EN", "ES", "G") and self.peek() == "E":
                         self.index += 1
-                        exponent = self.number(required=True)
+                        exponent = self.number(required=True, positive=False)
                     item = _Edit(code, width, digits, exponent, count or 1)
                 elif code == "X":
                     item = _Edit("X", repeat=count or 1)
+                elif code in ("T", "TL", "TR"):
+                    if count is not None:
+                        self.invalid("T, TL and TR do not take repeat prefixes")
+                    item = _Edit(code, width=self.number(required=True))
                 elif code in _MODES:
                     if count is not None:
                         self.invalid("mode descriptors cannot have repeat counts")
                     item = _Edit(code)
                 else:
                     raise UnsupportedFeatureError(f"edit descriptor {code[:32]!r} is not implemented")
-            elif code in ("*", ":", "'", '"', "$", "\\"):
+            elif code in ("*", "'", '"', "$", "\\"):
                 raise UnsupportedFeatureError(f"format feature {code!r} is not implemented for input")
             else:
                 self.invalid("expected an edit descriptor or group")
@@ -119,7 +139,10 @@ class _Parser:
                 return tuple(items)
             if self.peek() == ",":
                 self.index += 1
-            elif self.peek() in ("/", ":") or isinstance(item, _Edit) and item.code == "/":
+            elif self.peek() in ("/", ":") or isinstance(item, _Edit) and item.code in ("/", ":"):
+                pass
+            elif (isinstance(item, _Edit) and item.code == "P" and
+                  re.match(r"[0-9]*(?:EN|ES|E|D|G|F)", self.text[self.index:])):
                 pass
             else:
                 self.invalid("expected ',' or ')'")
@@ -130,7 +153,7 @@ def _edits(items) -> Iterator[_Edit]:
         if isinstance(item, _Group):
             for _ in range(item.repeat):
                 yield from _edits(item.items)
-        elif item.code in ("X", "/"):
+        elif item.code in ("X", "/", "T", "TL", "TR", "P", ":"):
             yield item  # Position counts are arithmetic, not expanded edits.
         else:
             for _ in range(item.repeat):
@@ -145,7 +168,7 @@ def _has_data(items):
 class Format:
     """Parse once and reuse a sequential input format across readers/statements.
 
-    Supports A, I, F, E, X, slash, finite groups and blank/decimal/round modes.
+    Supports A/I/L/F/E/D/EN/ES/G, positions, scale, colon, slash and mode controls.
     Parsing has no processor lookup, input consumption or repeat expansion.
     """
 

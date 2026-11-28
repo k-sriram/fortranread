@@ -35,7 +35,7 @@ The initial scope covers sequential input:
 | --- | --- |
 | Sources | External files, existing streams and internal character records. |
 | List-directed input | Integer, real, logical and character destinations; separators, repetitions, nulls and slash termination. |
-| Explicit formats | A, Aw, I, F, E and X editing, repeated descriptors, nested groups, slash transitions and format reversion. |
+| Explicit formats | A/Aw, I, L, F/E/D/ES/EN/G editing; P scaling, X/T/TL/TR positioning, colon, mode controls, finite repeats, nested groups, slash and reversion. |
 | Unformatted input | Sequential records in the selected processor representation. |
 | Destination lists | Scalars, mixed types, homogeneous arrays, nested repetitions and counts determined earlier in a read. |
 | Positioning | Advancing reads, REWIND and BACKSPACE on sources supporting those operations. |
@@ -243,7 +243,10 @@ The source also retains scalar versus array internal form and the fixed
 record length; format controls can depend on that distinction.
 
 Record acquisition replaces any current record suffix. Completion discards
-the remaining suffix but fetches no additional record on its own. An empty
+the remaining suffix but fetches no additional record on its own. A profile
+may require one buffered suffix to survive an explicit-format padded backtab;
+its logical position is then retained for the next acquisition, without a
+seek or an unbounded record history. An empty
 input list or a format-control action must request its record effects
 explicitly. Unit consumption neither pads nor crosses a record.
 
@@ -564,7 +567,13 @@ the first record.
 
 Data editing delegates numeric and character conversion to the same target
 conversion layer used by other input engines. Control editing updates the
-operation's modes and cursor. Trailing controls that remain effective after the
+operation's modes and cursor. I requires integer destinations, L requires
+logical destinations, and F/E/D/ES/EN require real destinations. G dispatches
+to integer, real, logical or character conversion from the declared type;
+its nonreal input ignores digits and scale. P scales exact real input only
+when no explicit exponent appears, before target rounding. T/TL/TR move
+within a buffered record without seeking, and colon terminates format control
+once the effective input list is exhausted. Trailing controls that remain effective after the
 last destination are executed before statement completion.
 
 The named GNU profile includes legacy A input into supported real storage.
@@ -592,14 +601,14 @@ library.
 
 `Format(specification)` validates a parenthesized input specification and
 retains finite repeats and nested groups without expanding them. Invalid
-syntax and unsupported families fail before source consumption. Blank,
+syntax and unsupported families fail before source consumption. Scale, blank,
 decimal and round controls apply to that statement and persist across
 reversion. A type/edit mismatch is a formatted I/O error. A editing supports
 character destinations and the named GNU profile's real-storage extension
 described above; other noncharacter A destinations remain outside the contract.
 
-The source service provides forward logical positioning without fabricating
-bytes, internal record completion without acquiring a following record, and
+The source service provides forward/backward logical column positioning
+without fabricating bytes or seeking the underlying stream, internal record completion without acquiring a following record, and
 engine-detected internal EOF. The format engine distinguishes virtual fields
 from actual source records and applies the selected profile's scalar/array
 exhaustion and short-field policies.
@@ -671,8 +680,9 @@ method converts one isolated input value. `convert_text()` is the equivalent
 prepare-and-convert convenience function. Destinations are library descriptor
 instances or already resolved types, never Python type objects.
 
-`ConversionContext` identifies LIST, I, F, E or A input and the applicable
-width, implied decimal digits, decimal symbol, blank and rounding controls.
+`ConversionContext` identifies LIST, I, L, F, E, D, ES, EN, G or A input and
+the applicable width, implied decimal digits, signed scale factor, decimal
+symbol, blank and rounding controls.
 Numeric/logical list input is one complete lexeme. Character list input is
 already decoded content. A formatted input is one complete field of its
 declared width. Record padding and source exhaustion require engine context

@@ -177,3 +177,32 @@ named-compiler suite: 5,290 passed on CPython 3.11.0, Windows x86-64.
 contents and run all seven examples and 16 public Python snippets in a fresh
 compiler-free environment with no runtime dependencies. Earlier reference
 artifacts and the original source inventory remain unchanged.
+
+## Common format families and controls
+
+`tests/reference/extended_formats_cases.py` defines 2,095 native sequences for
+L/D/ES/EN/G, signed P, T/TL/TR and colon. The owned
+`tests/reference/programs/extended_formats.f90` prints defined destinations
+only after successful input, exact real bits, raw conditions and a following
+A6 read. Integer/logical kinds 1/2/4/8/16, real 4/8 and character 1 are explicit.
+The catalogue varies decimal/blank/pad/round modes, scale and implied/explicit
+exponents, short/empty records, nested reversion, dependent counts and column
+movement. It includes GNU padding/backtab suffix reuse, LF/CRLF/CR boundaries,
+following T1 reads, BACKSPACE and error recovery.
+
+`tests/sequence/test_extended_format_evidence.py` checks catalogue/program
+provenance and replays the reviewed `extended-formats.json` artifact 4,431
+times across binary, decoded-text and forward-only streams. The latter two
+use reusable `Format` instances. Unit and generic sequence tests additionally
+check typed G dispatch, exact scaling, logical rules, context/parser preflight,
+effective colon termination, scale lifetime, known buffered positions and
+opaque-cookie positioning. All earlier native fixtures and programs are unchanged.
+
+Capture a candidate with
+`python tools/probe_extended_formats.py --compiler gfortran --output-dir build/extended-formats-reference`.
+The live reference test checks every observation and the compiler/runtime,
+program, catalogue and policy provenance. The capture tool does not replace
+reviewed evidence automatically. Compiler-free suite: 9,780 passed, eleven
+live checks skipped. Full named-compiler suite: 9,791 passed on CPython 3.11.0,
+Windows x86-64. Distribution checks run all eight examples and 18 documented
+Python blocks in an isolated install with no compiler or runtime dependencies.

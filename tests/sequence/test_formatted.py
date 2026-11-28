@@ -125,9 +125,9 @@ def test_huge_repeats_and_field_widths_do_not_allocate_virtual_input():
 
 @pytest.mark.parametrize("format,exception", [
     ("(I4", ValueError), ("(I1.3)", ValueError), ("(A0)", ValueError),
-    ("(G8.2)", UnsupportedFeatureError), ("(L1)", UnsupportedFeatureError),
+    ("(EX8.2)", UnsupportedFeatureError), ("(L0)", ValueError),
     ("(I4,'literal')", UnsupportedFeatureError), ("(*(I4))", UnsupportedFeatureError),
-    ("(-1P,F8.2)", UnsupportedFeatureError), ("(I2:/)", UnsupportedFeatureError),
+    ("(T0)", ValueError), ("(2:)", ValueError),
     (3, TypeError), (None, UnsupportedFeatureError),
 ])
 def test_syntax_and_unsupported_features_fail_before_reading(format, exception):

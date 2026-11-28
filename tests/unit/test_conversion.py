@@ -145,7 +145,7 @@ def test_conversion_errors_have_no_fabricated_source_position():
 
 
 @pytest.mark.parametrize("kwargs", [
-    {"edit":"L"}, {"edit":"Z"}, {"width":True}, {"width":0}, {"digits":-1},
+    {"edit":"EX"}, {"edit":"Z"}, {"width":True}, {"width":0}, {"digits":-1},
     {"digits":True}, {"decimal":"unknown"}, {"blank":"BAD"}, {"rounding":"bad"},
 ])
 def test_invalid_conversion_contexts_are_api_errors(kwargs):

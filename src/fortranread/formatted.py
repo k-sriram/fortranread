@@ -24,8 +24,23 @@ class _Formatted:
         self.format = format
         self.modes = modes
         self.virtual_padding = False
-        self.touched = False
         self.converters = {}
+        self.scale = 0
+        self.reset_cursor()
+
+    def reset_cursor(self):
+        # GNU distinguishes consumed field units, physical position (including
+        # a consumed terminator), and pending virtual skips. Backward tabbing
+        # can leave EOR active at an earlier physical column. Keep these apart
+        # from Source.position, which describes the logical buffered cursor.
+        self.used = self.furthest = self.pending = self.seen_eor = self.physical = self.left_limit = 0
+        self.started = False
+
+    def start_cursor(self):
+        if not self.started:
+            self.left_limit = self.source.position.column - 1
+            self.physical = self.left_limit
+            self.started = True
 
     def record(self):
         if self.source.current_record is None:
@@ -38,8 +53,69 @@ class _Formatted:
             self.statement.record()
             if skipped:
                 self.source.skip(skipped)
+        self.start_cursor()
+
+    def retain_unread(self):
+        record = self.source.current_record
+        if (self.seen_eor and record is not None and not self.source.capabilities.internal and
+                self.physical <= len(record.text)):
+            self.source._replay_record(self.physical)
+
+    def move_right(self, count):
+        source = self.source
+        length = source.record_length if source.capabilities.internal else len(source.current_record.text)
+        available = max(0, length - self.physical)
+        if source.capabilities.internal:
+            moved = min(count, available)
+        elif self.seen_eor:
+            moved = 0
+        else:
+            record = source.current_record
+            if self.modes.pad == "NO" and not record.terminator and count >= available:
+                self.statement.record()
+            moved = min(count, available)
+            if count > available and record.terminator:
+                self.seen_eor = len(record.terminator)
+                self.physical += self.seen_eor
+                self.virtual_padding = True
+        self.physical += moved
+        self.used += moved
+
+    def position(self, edit):
+        source = self.source
+        if not source.capabilities.internal:
+            self.record()
+        self.start_cursor()
+        if edit.code in ("X", "TR"):
+            count = edit.repeat if edit.code == "X" else edit.width
+            self.pending = self.used + count - self.furthest
+            self.move_right(count)
+            source.skip(count)
+        else:
+            target = edit.width - 1 if edit.code == "T" else max(0, self.used - edit.width)
+            if edit.code == "TL" and self.used == 0:
+                self.pending = max(0, self.pending - edit.width)
+            delta = target - self.used
+            self.pending = max(0, self.pending + target - self.furthest)
+            if delta:
+                if self.seen_eor and not source.capabilities.internal:
+                    delta -= self.seen_eor
+                    self.used += self.seen_eor
+                    if self.pending == 0:
+                        self.seen_eor = 0
+                if delta < 0:
+                    if self.physical + delta >= self.left_limit:
+                        self.physical += delta
+                    self.used += delta
+                    self.pending = 0
+                    source.position_column(self.physical + 1)
+                else:
+                    self.move_right(delta)
+                    source.skip(delta)
+        self.furthest = max(self.furthest, self.used)
 
     def advance(self, count=1):
+        self.retain_unread()
         if self.source.internal_scalar:
             self.source.finish_internal_record(count)
         else:
@@ -49,10 +125,15 @@ class _Formatted:
             for _ in range(count):
                 self.statement.record()
         self.virtual_padding = False
+        self.reset_cursor()
 
     def field(self, edit, destination):
         source = self.source
+        if (destination.family == "logical" and source.capabilities.internal and source.record_length == 0 and
+                source.position.record == 1):
+            self.statement.fail("empty logical field", category="lexical")
         self.record()
+        self.start_cursor()
         if source.capabilities.internal and source.record_length == 0 and self.modes.pad == "NO":
             event = source.internal_endfile()
             raise _Stop(event.condition, event.diagnostic)
@@ -63,13 +144,14 @@ class _Formatted:
         record = source.current_record
         record_text = record.text if record is not None else ""
         offset = position.column - 1
-        window = record_text[offset:offset + width]
-        end = (window.find(",") if not source.capabilities.internal and edit.code != "A" and
+        window = "" if self.seen_eor else record_text[offset:offset + width]
+        end = (window.find(",") if not source.capabilities.internal and destination.family != "character" and
+               not storage_a and
                self.modes.decimal == "POINT" else -1)
         if end >= 0:
             text = source.take(end + 1)[:-1]
         else:
-            text = source.take(width) if record is not None else ""
+            text = source.take(width) if record is not None and not self.seen_eor else ""
             missing = width - len(text)
             if missing and not source.capabilities.internal and self.modes.pad == "NO" and not self.virtual_padding:
                 if not record.terminator:
@@ -79,17 +161,24 @@ class _Formatted:
             if missing:
                 source.skip(missing)
                 self.virtual_padding = True
+                if record is not None and not source.capabilities.internal and not self.seen_eor and record.terminator:
+                    self.seen_eor = len(record.terminator)
+                    self.physical += self.seen_eor
+        self.used += len(text)
+        self.physical += len(text) + (end >= 0)
+        self.furthest = max(self.furthest, self.used)
         # Measured GNU behavior differs by editing family: integer editing
-        # interprets virtual blanks, while real/A editing use the available field.
-        if edit.code == "I" and self.modes.blank == "ZERO":
+        # interprets virtual blanks; real, logical and character use the available field.
+        if destination.family == "integer" and self.modes.blank == "ZERO":
             maximum_digits = len(str(destination.model["maximum"]))
             text += " " * min(width - len(text), maximum_digits + 1)
         if not text:
-            text = "" if edit.code == "A" and length == 0 else " "
+            text = "" if destination.family == "character" and length == 0 else " "
         effective_width = len(text) or None
         context = ConversionContext(edit.code, width=effective_width, digits=edit.digits,
                                     decimal=self.modes.decimal, blank=self.modes.blank,
-                                    rounding=self.modes.rounding)
+                                    rounding=self.modes.rounding,
+                                    scale=self.scale if edit.code in ("F", "E", "D", "EN", "ES", "G") else 0)
         key = destination.declaration, context
         if storage_a:
             # GNU's legacy A input transfers character units into real storage.
@@ -98,12 +187,10 @@ class _Formatted:
             if destination.declaration not in self.converters:
                 self.converters[destination.declaration] = BinaryConverter(destination)
             self.statement.convert(self.converters[destination.declaration], character.value.encode("latin-1"), position)
-            self.touched = True
             return
         if key not in self.converters:
             self.converters[key] = TextConverter(destination, context=context)
         self.statement.convert(self.converters[key], text, position)
-        self.touched = True
 
     def transfer(self):
         if not self.format.has_data and self.statement.next_destination() is not None:
@@ -111,17 +198,13 @@ class _Formatted:
         edits = self.format._edits()
         while True:
             for edit in edits:
-                if edit.code == "X":
-                    if not self.source.capabilities.internal:
-                        self.record()
-                        available = max(0, len(self.source.current_record.text) - self.source.position.column + 1)
-                        if (self.modes.pad == "NO" and not self.source.current_record.terminator and
-                                edit.repeat >= available):
-                            self.statement.record()
-                        if edit.repeat > available:
-                            self.virtual_padding = True
-                    self.source.skip(edit.repeat)
-                    self.touched = True
+                if edit.code in ("X", "TR", "T", "TL"):
+                    self.position(edit)
+                elif edit.code == "P":
+                    self.scale = edit.scale
+                elif edit.code == ":":
+                    if self.statement.next_destination() is None:
+                        return self.complete()
                 elif edit.code == "/":
                     self.advance(edit.repeat)
                 elif edit.code in _MODES:
@@ -131,7 +214,8 @@ class _Formatted:
                     destination = self.statement.next_destination()
                     if destination is None:
                         return self.complete()
-                    expected = {"A": "character", "I": "integer", "F": "real", "E": "real"}[edit.code]
+                    expected = {"A": "character", "I": "integer", "L": "logical", "F": "real", "E": "real",
+                                "D": "real", "EN": "real", "ES": "real", "G": destination.type.family}[edit.code]
                     storage_a = (edit.code == "A" and destination.type.family == "real" and
                                  destination.type.kind in self.source.profile.formatted_policy["a_real_storage_kinds"])
                     if destination.type.family != expected and not storage_a:
@@ -151,8 +235,10 @@ class _Formatted:
                 self.source.finish_internal_record()
         else:
             self.record()  # An empty effective input list still skips a record.
-            if not self.touched and not self.source.current_record.terminator:
+            if (not self.source.current_record.terminator and
+                    (self.modes.pad == "NO" or self.used == 0)):
                 self.statement.record()
+            self.retain_unread()
         return False
 
 

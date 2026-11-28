@@ -38,9 +38,10 @@ class ConversionContext:
     decimal: str = "POINT"
     blank: str = "NULL"
     rounding: RoundingMode | str = RoundingMode.PROCESSOR_DEFINED
+    scale: int = 0
 
     def __post_init__(self):
-        object.__setattr__(self, "edit", _choice(self.edit, "edit", ("LIST", "I", "F", "E", "A")))
+        object.__setattr__(self, "edit", _choice(self.edit, "edit", ("LIST", "I", "L", "F", "E", "D", "EN", "ES", "G", "A")))
         for key, choices in (("decimal", ("POINT", "COMMA")), ("blank", ("NULL", "ZERO"))):
             object.__setattr__(self, key, _choice(getattr(self, key), key, choices))
         object.__setattr__(self, "rounding", mode(self.rounding))
@@ -50,8 +51,12 @@ class ConversionContext:
             raise ValueError("digits must be a nonnegative integer")
         if self.edit == "LIST" and self.width is not None:
             raise ValueError("a list-directed token has no field width")
-        if self.edit not in ("F", "E", "I") and self.digits != 0:
+        if self.edit not in ("F", "E", "D", "EN", "ES", "G", "I") and self.digits != 0:
             raise ValueError("digits apply only to numeric edit descriptors")
+        if type(self.scale) is not int:
+            raise TypeError("scale must be an integer, excluding bool")
+        if self.scale and self.edit not in ("F", "E", "D", "EN", "ES", "G"):
+            raise ValueError("scale applies only to real or generalized editing")
 
 
 @dataclass(frozen=True)
@@ -106,11 +111,9 @@ class _BadValue(ValueError):
         self.category = category
 
 
-def _exponent(text, *, formatted):
+def _exponent(text):
     negative = text.startswith("-")
     digits = text.lstrip("+-").lstrip("0") or "0"
-    if formatted and (len(digits) > 4 or len(digits) == 4 and digits > "9999"):
-        raise _BadValue("formatted exponent exceeds the measured four-digit range", "range")
     # Values beyond any supported range need no huge integer exponent.
     magnitude = int(digits) if len(digits) <= 9 else 10**10
     return -magnitude if negative else magnitude
@@ -135,7 +138,14 @@ def _integer(text, resolved, context):
     return -int(digits) if negative else int(digits)
 
 
-def _logical(text):
+def _logical(text, context):
+    if context.edit != "LIST":
+        token = text.lstrip(" ")
+        if token.startswith("."):
+            token = token[1:]
+        if not token or token[0] not in "TtFf":
+            raise _BadValue("logical field must begin with optional spaces, an optional period and T or F")
+        return token[0] in "Tt"
     token = text.strip(" \t\r\n")
     if re.fullmatch(r"\.?[TtFf][^ \t\r\n,;/]*", token) is None:
         raise _BadValue("logical input must begin with T, F, .T or .F")
@@ -166,7 +176,13 @@ def _special(text, formatted, width):
 def _real(text, resolved, context, effective):
     width = resolved.storage_bits
     formatted = context.edit != "LIST"
-    special = _special(text, formatted, width)
+    special_text = text
+    if formatted and context.blank == "ZERO":
+        special_text = text.lstrip(" ")
+        if special_text[:1] in ("+", "-"):
+            special_text = special_text[0] + special_text[1:].lstrip(" ")
+        special_text = special_text.replace(" ", "0")
+    special = _special(special_text, formatted, width)
     if special is not None:
         return value_from_bits(special, width), info(special, width, effective)
     if formatted:
@@ -195,8 +211,13 @@ def _real(text, resolved, context, effective):
     if not digits and not formatted:
         raise _BadValue("real input requires at least one digit")
     exponent_text = marked_exponent or bare_exponent
-    exponent = _exponent(exponent_text, formatted=formatted) if exponent_text else 0
-    exponent -= len(fraction) if fraction is not None else context.digits if formatted else 0
+    exponent = _exponent(exponent_text) if exponent_text else -context.scale if formatted else 0
+    if formatted and fraction is None:
+        exponent -= context.digits
+    if formatted and abs(exponent) > resolved.profile.conversion_policy["formatted_exponent_maximum"]:
+        raise _BadValue("formatted exponent after scale and implied digits exceeds the measured four-digit range", "range")
+    if fraction is not None:
+        exponent -= len(fraction)
     rounded = round_digits(digits or "0", exponent, sign == "-", width, effective)
     magnitude = int(rounded.info.bits, 16) & ((1 << (width - 1)) - 1)
     power = magnitude.bit_length() - 1
@@ -225,8 +246,8 @@ class TextConverter:
         context = ConversionContext() if context is None else context
         if not isinstance(context, ConversionContext):
             raise TypeError("context must be a ConversionContext")
-        allowed = {"integer": ("LIST", "I"), "real": ("LIST", "F", "E"),
-                   "logical": ("LIST",), "character": ("LIST", "A")}
+        allowed = {"integer": ("LIST", "I", "G"), "real": ("LIST", "F", "E", "D", "EN", "ES", "G"),
+                   "logical": ("LIST", "L", "G"), "character": ("LIST", "A", "G")}
         if context.edit not in allowed[resolved.family]:
             raise ValueError("edit descriptor and destination type disagree")
         if resolved.kind not in resolved.profile.conversion_kinds(resolved.family):
@@ -245,8 +266,8 @@ class TextConverter:
         if context.edit != "LIST":
             width = context.width
             if width is None:
-                width = resolved.length if context.edit == "A" else len(text)
-            if width == 0 and context.edit != "A":
+                width = resolved.length if resolved.family == "character" else len(text)
+            if width == 0 and resolved.family != "character":
                 raise ValueError("numeric input field width must be positive")
             if len(text) != width:
                 raise ValueError("supply one complete isolated field of the declared width")
@@ -256,11 +277,11 @@ class TextConverter:
             if resolved.family == "integer":
                 value = _integer(text, resolved, context)
             elif resolved.family == "logical":
-                value = _logical(text)
+                value = _logical(text, context)
             elif resolved.family == "real":
                 value, representation = _real(text, resolved, context, self.effective_rounding)
                 return ConversionResult(IOCondition.OK, resolved, value, representation)
-            elif context.edit == "A" and width > resolved.length:
+            elif context.edit in ("A", "G") and width > resolved.length:
                 value = text[-resolved.length:] if resolved.length else ""
             else:
                 value = text[:resolved.length].ljust(resolved.length)

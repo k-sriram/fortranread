@@ -101,12 +101,16 @@ and unused suffix. `take(count)` consumes at most that many available units
 from the current record. It neither crosses a record nor invents padding.
 Explicit-format field widths and virtual padding belong to the formatted engine.
 
-`skip(count)` moves forward within the logical record, including virtual
-columns beyond its actual suffix. It returns no padding and crosses no record.
-Virtual columns have no byte offset or cookie. On internal files it can
+`skip(count)` moves forward within the logical record.
+`position_column(column)` selects a positive one-based logical column,
+including an earlier buffered column or a virtual column beyond the suffix.
+Neither changes the underlying stream position or performs arithmetic on a
+text cookie. Both require an executing source with no pending condition.
+They return no padding and cross no record. Virtual columns have no byte
+offset or cookie. On internal files either can
 position a boundary before acquisition; explicitly acquiring the actual
 record with `next_record()` starts at column one. The engine reapplies any
-desired position. External skip requires an acquired record.
+desired position. External column positioning requires an acquired record.
 
 `finish_internal_record(count=1)` ends that many logical internal records
 without fetching the following record or checking its existence. No record
@@ -127,7 +131,9 @@ plan to produce the final `ReadResult`; an event is not a typed-read result.
 execution. Omission acknowledges the most recent source condition. A later
 engine can supply ERROR for a conversion failure. Completion cannot hide an
 encountered EOF/error or invent an EOF that was never encountered.
-Ordinary success discards the current record suffix. Completion without
+Ordinary success discards the current record suffix. The explicit-format
+engine can preserve a buffered suffix for the named processor's measured
+end-of-record/backtab behavior; this does not read the underlying stream again. Completion without
 record acquisition does not fetch a record: an engine must explicitly perform
 the record effects of an empty input list or a control-only format.
 
@@ -145,7 +151,13 @@ known logical coordinates with no seek cookie.
 
 The attached stream may be physically ahead of this cursor: the source holds
 the current record and at most one unit of CR lookahead. It does not retain
-an unbounded record history. Reading the raw stream while attached bypasses
+an unbounded record history. GNU's explicit-format padding/backtab behavior
+can preserve that one record for the next read. The reported logical record
+and column then identify the retained suffix; a binary offset is known when
+its backing position is known, and a text cookie exists only at a saved
+checkpoint. The next acquisition serves the buffered record at that column.
+REWIND, resynchronization and close discard it; BACKSPACE respects its logical
+position and still uses exact checkpoints. Reading the raw stream while attached bypasses
 that state and is outside the connection contract. Closing a borrowed stream
 connection leaves the stream open at its underlying read position, which can
 include lookahead.
@@ -223,6 +235,11 @@ The checked-in fixture retains compiler identity, flags, source hash, input
 bytes, classifications and captured commands. The tool writes a candidate
 artifact without replacing reviewed evidence. M1's original profile and
 observations remain unchanged.
+
+The [format-family sequences](../tests/fixtures/reference/extended-formats.json)
+add forward-only and decoded-text left tabbing, padding/backtab suffix reuse,
+following reads and BACKSPACE. Opaque-cookie regression tests prohibit cookie
+arithmetic and ensure column positioning itself does not seek.
 
 The [runnable example](../examples/record_sources.py) exercises the delivered
 source API. [Target conversion](conversion.md) is implemented separately.

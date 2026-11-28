@@ -1,6 +1,6 @@
 # Target conversion
 
-M4 provides source-independent conversion for integer, real, logical and
+The target conversion layer provides source-independent conversion for integer, real, logical and
 fixed-length character destinations. It accepts one isolated numeric/logical
 token, decoded character content, or a complete explicitly formatted field.
 It does not traverse records, scan value separators, interpret repetitions,
@@ -36,15 +36,16 @@ objects are rejected. Omitted profiles select the packaged reference.
 
 | Field | Meaning |
 | --- | --- |
-| `edit` | `LIST`, `I`, `F`, `E` or `A`. |
+| `edit` | `LIST`, `I`, `L`, `F`, `E`, `D`, `ES`, `EN`, `G` or `A`. |
 | `width` | Explicit positive field width; LIST has none. |
-| `digits` | Implied fractional digits for F/E when no decimal symbol appears; I's minimum-digit specification has no input effect. |
+| `digits` | Implied fractional digits for real F/E/D/ES/EN/G input without a decimal symbol; ignored for I and nonreal G. |
+| `scale` | Signed P factor, initially zero; real input without an explicit exponent is multiplied by `10**(-scale)`. Nonreal G ignores it. |
 | `decimal` | POINT or COMMA. |
 | `blank` | NULL or ZERO for numeric fields; list-directed values never use blanks as zeros. |
 | `rounding` | The requested I/O rounding mode, resolved by the selected processor policy. |
 
-With no width, numeric fields use the supplied field's length and A uses the
-destination length. A complete formatted field must have exactly that width;
+With no width, noncharacter fields use the supplied field's length and
+character A/G uses the destination length. A complete formatted field must have exactly that width;
 its construction and any virtual record padding belong to the executor.
 The [formatted executor](formats.md) applies PAD according to the source and connection. The converter
 cannot decide record exhaustion from a string fragment.
@@ -90,7 +91,7 @@ reclassified as input data errors.
 ## Integer and logical conversion
 
 Integer input is a signed ASCII digit string with destination-range checking.
-Formatted I input applies the selected blank mode; an all-blank field assigns
+Formatted I or integer G input applies the selected blank mode; an all-blank field assigns
 zero. A list-directed null never reaches this layer and therefore remains
 distinct from that assignment.
 
@@ -98,18 +99,26 @@ The implementation compares magnitudes against the profile bounds before
 constructing an integer. Leading zeros and long invalid magnitudes do not
 depend on Python's process-wide integer-string limit.
 
-Logical input explicitly recognizes T or F, optionally preceded by a dot,
-with the suffix forms accepted by the reference processor. Numeric strings,
-Python truth testing and arbitrary Python values do not define logical input.
-Explicit L editing remains outside the initial edit-descriptor scope.
+Logical input explicitly recognizes T or F, optionally preceded by a dot.
+Formatted L/G skips leading ASCII spaces and ignores everything after that
+initial T/F. It accepts `"T bad"` as true, but rejects a leading tab, `". T"`
+and all-blank fields. List-directed conversion instead requires one complete
+accepted token; it rejects `"T bad"`. Numeric strings, Python truth testing
+and arbitrary Python values do not define logical input.
+
+G dispatches according to the explicit destination family: integer as I,
+logical as L, real as F/E and character as A. Digits and scale affect only
+real G input. L requires a logical destination; D/ES/EN require real storage.
 
 ## Exact real conversion
 
 Mantissa digits and the decimal exponent remain exact integers until target
 rounding. E and D exponent letters do not select a destination kind; the
 measured Q extension also retains the declared kind. Signed exponents without
-an exponent letter are accepted. F/E editing applies implied decimal digits
-only when the field has no decimal symbol. DECIMAL=COMMA requires a comma;
+an exponent letter are accepted. F/E/D/ES/EN and real G input apply implied
+decimal digits only when the field has no decimal symbol. P scaling applies
+only without an explicit exponent. Both adjustments occur exactly before
+target rounding. DECIMAL=COMMA requires a comma;
 it does not silently accept a period.
 
 The backend forms an exact integer ratio, finds the target binary exponent
@@ -152,8 +161,14 @@ It records the following observed behavior:
 - Signed infinities and canonical quiet NaNs are accepted. Payload syntax
   differs between list-directed and formatted input; payload contents are
   not preserved as NaN payload bits.
-- Formatted exponent magnitudes are limited to 9999; list-directed input
-  permits much larger exponent strings.
+- The effective formatted decimal exponent has a magnitude limit of 9999,
+  checked after scale and implied-digit adjustments, before accounting for
+  digits following a decimal symbol. Thus `1E10000` with `.2` is accepted as
+  overflow, whereas `1E-9999` with `.1` is an error. List-directed input permits
+  much larger exponent strings.
+- BZ removes leading/sign-adjacent spaces and turns remaining spaces into
+  zeros before recognizing real special values. Padded `Inf ` or `NaN ` fields
+  therefore fail with BZ, although they succeed with BN.
 - Certain exact subnormal midpoints promote to the smallest normal value.
   All affected power-of-two boundaries are enumerated by storage model in
   the policy and independently checked by the reference catalogue.
@@ -178,7 +193,8 @@ engines and advertises list-directed, explicit-format and sequential unformatted
 List-directed conversion retains the leftmost destination-length units and
 pads the right side with spaces. A editing retains the rightmost destination
 units when the field is wider; a narrower complete field is padded on the
-right to the destination length. Zero-length destinations are supported.
+right to the destination length. Character G has the same rules. Zero-length
+destinations are supported.
 No content normalization changes Latin-1 units, including NUL, CR, LF and FF.
 
 The reference artifact also preserves observations belonging to input
@@ -204,6 +220,11 @@ after successful input, never by evaluating undefined destinations.
 python tools/probe_conversion.py --compiler gfortran --output-dir build/conversion-reference
 python -m pytest tests --run-reference --fortran-compiler gfortran
 ```
+
+The additional [format-family evidence](../tests/fixtures/reference/extended-formats.json)
+checks L/D/ES/EN/G, exact scale factors, modes and effective exponent limits
+through complete statements and following reads. Reproduce it with
+`python tools/probe_extended_formats.py --compiler gfortran`.
 
 The capture writes a candidate without replacing reviewed evidence. Ordinary
 tests replay the frozen scalar cases with no compiler. The

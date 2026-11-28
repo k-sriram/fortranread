@@ -3,7 +3,8 @@
 Phase 1 (M1-M8) is complete on the recorded configuration. The next work is
 the [version 1.0 roadmap](#version-10-roadmap), delivered through M9-M14.
 The Phase 1 sections below preserve its scope, acceptance criteria and evidence.
-Version 1.0 milestones are planned and remain unchecked until their gates pass.
+M10 common formats and controls are complete; the remaining version 1.0
+milestones stay unchecked until their gates pass.
 
 ## Phase 1 goal and starting point
 
@@ -741,17 +742,17 @@ new measurements and regressions have their own provenance.
 | Milestone | Deliverable | Depends on |
 | --- | --- | --- |
 | M9 | Define the release API contract and extension decisions. | M8. |
-| M10 | Complete the common format families and controls. | M9. |
+| M10 | Complete the common format families and controls. | M8 API; final API review in M9. |
 | M11 | Add complex destinations across the three input engines. | M9 and M10. |
 | M12 | Verify runtime portability and add the GNU/Linux profile. | M9-M11. |
 | M13 | Broaden reliability and practical-workload evidence. | M10-M12. |
 | M14 | Finalize and qualify the 1.0 release. | M9-M13. |
 
-M9 records the intended API before extending it; final stabilization occurs in
-M14 after the extensions have been exercised. Test infrastructure and corpus
-collection may proceed earlier, but a milestone completes only against the
-delivered features and claimed environments. The next implementation milestone
-is M9.
+M10 was implemented first, extending the delivered Phase 1 API. M9 remains
+required to review that surface and settle the complex/profile extension
+contracts before M11-M12; final stabilization occurs in M14. A milestone
+completes only against delivered features and claimed environments. The next
+implementation milestone is M9.
 
 ### M9 — Define the release API contract
 
@@ -796,20 +797,20 @@ format representation and shared reader execution.
 
 #### Work
 
-- [ ] Add L editing for supported logical kinds and D, ES and EN editing for
+- [x] Add L editing for supported logical kinds and D, ES and EN editing for
   supported real models.
-- [ ] Add G input with destination-specific interpretation for the supported
+- [x] Add G input with destination-specific interpretation for the supported
   intrinsic families; extend its complex handling with M11.
-- [ ] Add signed P scale factors and their applicable input rules, including
+- [x] Add signed P scale factors and their applicable input rules, including
   interaction with decimal symbols, explicit exponents and active modes.
-- [ ] Add T, TL and TR positioning, with logical record boundaries kept distinct
+- [x] Add T, TL and TR positioning, with logical record boundaries kept distinct
   from physical offsets and opaque text-stream cookies.
-- [ ] Add colon editing, including termination with empty or exhausted effective
+- [x] Add colon editing, including termination with empty or exhausted effective
   input lists, nested repeats, reversion and trailing controls.
-- [ ] Measure family-specific conversion, type compatibility, short-record and
+- [x] Measure family-specific conversion, type compatibility, short-record and
   control behavior on the named processor. Record extensions or deviations as
   explicit profile policy rather than silently aliasing descriptor families.
-- [ ] Extend parser, generic execution and native sequence coverage; update the
+- [x] Extend parser, generic execution and native sequence coverage; update the
   supported-format documentation and examples together.
 
 #### Acceptance
@@ -823,6 +824,36 @@ record limits, nested repetition and reversion.
 Unsupported syntax and static errors still fail before source consumption.
 Existing source, conversion and result semantics are shared by all supported
 editing families. Phase 1 regressions continue to pass unchanged.
+
+#### Completion evidence
+
+- L supports logical kinds 1/2/4/8/16; D/ES/EN support real kinds 4/8.
+  G selects integer, real, logical or character conversion from the declared
+  destination, with complex G intentionally deferred to M11.
+- Signed P factors, T/TL/TR and colon compose with nested/reverted formats,
+  shared plans, statement modes and source recovery. Scaling remains exact
+  until target rounding and resets between statements. Column movement reuses
+  buffered units without seeking or doing arithmetic on text cookies.
+- The measured GNU policy covers family-specific padding, logical suffixes,
+  comma termination, effective exponent limits and padded-backtab record reuse.
+  The next read retains the native logical position, including on forward-only
+  streams. Unterminated PAD=NO completion and all-destination invalidation have
+  regression evidence.
+- The [2,095-sequence native catalogue](tests/reference/extended_formats_cases.py)
+  and [separate frozen artifact](tests/fixtures/reference/extended-formats.json)
+  record defined values, exact real bits, first/following conditions and full
+  capture provenance. Ordinary tests replay 4,431 transport sequences alongside
+  independent parser, conversion and public-reader tests. M1-M8 reference bytes,
+  programs, original profile and audit remain unchanged.
+- CPython 3.11.0, Windows x86-64: 9,780 compiler-independent tests pass with
+  eleven live checks skipped; 9,791 pass with the named GNU compiler. Wheel and
+  source-archive checks run all eight examples and 18 public Python blocks in a
+  clean install without a compiler or runtime dependencies.
+
+The [format guide](docs/formats.md), [conversion contract](docs/conversion.md),
+[source protocol](docs/sources.md), [compatibility matrix](docs/compatibility.md)
+and [runnable family example](examples/format_families.py) describe the delivered
+behavior. M9 API review and M11-M14 remain pending.
 
 ### M11 — Add complex destinations
 
@@ -966,7 +997,7 @@ pre-release version or checked-off Phase 1 baseline alone does not establish
 ### Version 1.0 progress checklist
 
 - [ ] M9: Release API contract and extension decisions reviewed.
-- [ ] M10: Common formats and controls implemented and verified.
+- [x] M10: Common formats and controls implemented and verified.
 - [ ] M11: Complex destinations verified across all input engines.
 - [ ] M12: Runtime matrix and GNU/Linux profile verified.
 - [ ] M13: Generated, real-input and large-workload evidence complete.

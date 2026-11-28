@@ -358,7 +358,14 @@ class ProcessorProfile:
                                  "advancing_pad_no_eor_condition": "ERROR",
                                  "pad_no_x_reaches_unterminated_end_is_eof": True,
                                  "bare_x_count": 1,
-                                 "a_real_storage_kinds": (4, 8)})
+                                 "a_real_storage_kinds": (4, 8),
+                                 "data_edits": ("A", "I", "L", "F", "E", "D", "EN", "ES", "G"),
+                                 "positions": ("X", "T", "TL", "TR"),
+                                 "scale_factor": True,
+                                 "colon": True,
+                                 "logical_leading_spaces": "ASCII_SPACE_ONLY",
+                                 "empty_logical_field": "ERROR",
+                                 "padded_backtab": "BUFFERED_RECORD_REPLAY"})
 
     def model(self, family: str, kind: int) -> Mapping[str, Any]:
         if type(kind) is not int or kind not in self.available_kinds(family):
