@@ -18,8 +18,20 @@ def load_json(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def validate_schema(value: Any, schema_path: Path) -> None:
+def validate_schema(value: Any, schema_path: Path, *, processor_identity: dict[str, Any] | None = None) -> None:
+    """Validate capture structure, binding processor constants to an explicit selection.
+
+    Without a selection, the frozen schemas retain their original Windows
+    baseline constraints. Only identity constants change for another capture;
+    required measurements, provenance and unimplemented status remain enforced.
+    """
     schema = load_json(schema_path)
+    if processor_identity is not None:
+        identifier = {"profile-schema.json": "id", "observations-schema.json": "profile_id"}[schema_path.name]
+        properties = schema["properties"]
+        properties[identifier]["const"] = processor_identity["id"]
+        for key in ("version", "target"):
+            properties["compiler"]["properties"][key]["const"] = processor_identity["compiler"][key]
     Draft202012Validator.check_schema(schema)
     errors = sorted(Draft202012Validator(schema).iter_errors(value), key=lambda e: str(e.path))
     if errors:

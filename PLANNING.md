@@ -1002,6 +1002,14 @@ executed Windows reference checks. Ten examples, 24 public Python blocks,
 three strict consumer files, 24 rejected invalid calls and both workflow lint
 checks pass. These results qualify this local environment only.
 
+The first uploaded runtime matrix was reported passing by the user. The supplied
+GNU/Linux capture log exposed a Windows-only identity constraint in profile
+schema validation. Capture validation now binds profile/observation identities
+to the selected compiler without rewriting the frozen schemas. Regression tests
+reproduce that failure with a synthetic Linux identity, reject mismatched or
+incomplete evidence, and confirm that an accepted candidate grants no runtime
+policy. Native Linux recapture and policy review remain pending.
+
 #### Acceptance
 
 All selected runtime CI jobs pass tests and clean-install examples, including

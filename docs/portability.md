@@ -109,6 +109,12 @@ Each capture checks the explicitly selected compiler identity. Candidate mode
 records observations even when they differ from Windows expectations. Ordinary
 Windows capture commands retain their strict existing expectations.
 
+Profile and observation validation bind the schema's profile ID, compiler version
+and target to the explicitly selected capture identity. Their structural,
+provenance and unimplemented-status constraints remain enforced. The frozen
+Windows schema files are preserved and still enforce the original identity
+when no alternate selection is supplied.
+
 Run in that container after installing `python3` and `python3-jsonschema`:
 
 ```console

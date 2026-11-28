@@ -63,6 +63,7 @@ def capture(compiler_name: str, output: Path, *, reference_profile=None, verify_
         "supported_kinds": {name: [] for name in ("integer", "real", "logical", "character")},
     }
     observations_path = output / "observations.json"
+    validate_schema(observations, FIXTURES / "observations-schema.json", processor_identity=reference_profile)
     write_json(observations_path, observations)
     adapter_policy = {
         "status": "initial-policy-not-implemented",
@@ -106,7 +107,7 @@ def capture(compiler_name: str, output: Path, *, reference_profile=None, verify_
             "flags": list(DEFAULT_FLAGS),
         },
     }
-    validate_schema(profile, FIXTURES / "profile-schema.json")
+    validate_schema(profile, FIXTURES / "profile-schema.json", processor_identity=reference_profile)
     write_json(output / (profile_id + ".json"), profile)
     return profile, observations
 
