@@ -182,6 +182,11 @@ identifies the verified jobs and artifacts.
 Running the Windows profile on another host does not establish native compiler
 agreement there.
 
+M13 is in progress. The [reliability evidence](docs/reliability.md) describes
+seeded generated reads, public LAPACK input decks and initial workload
+measurements, including reviewed boundaries and remaining qualification work.
+
 ## License
 
 A project license has not been selected.
+Third-party LAPACK test inputs retain their [upstream license](tests/fixtures/corpus/lapack/LICENSE).

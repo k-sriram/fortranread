@@ -55,7 +55,19 @@ def check(directory):
             "docs/portability.md", "tools/qualify_runtime.py", "tools/probe_portability.py",
             ".github/workflows/runtime.yml", ".github/workflows/native-reference.yml",
             "tools/check_native_profile.py", "tests/sequence/test_linux_evidence.py",
-            "examples/processor_profiles.py"]
+            "examples/processor_profiles.py", "docs/reliability.md",
+            "tests/generated/cases.py", "tests/generated/oracle.py", "tests/generated/replay.py",
+            "tests/generated/reduce.py", "tests/generated/reviews.json", "tests/generated/corpus.py",
+            "tests/generated/programs/corpus.f90", "tests/generated/test_evidence.py",
+            "tools/probe_generated.py", "tools/probe_corpus.py", "tools/measure_workloads.py",
+            "tests/fixtures/reference/m13/windows/generated.json", "tests/fixtures/reference/m13/windows/corpus.json",
+            "tests/fixtures/corpus/lapack/manifest.json", "tests/fixtures/corpus/lapack/LICENSE",
+            "tests/fixtures/corpus/lapack/dtest.in", "tests/fixtures/corpus/lapack/ztest.in",
+            "tests/fixtures/corpus/lapack/zgg.in", "tests/generated/expanded_cases.py",
+            "tests/generated/expanded_oracle.py", "tests/generated/expanded_replay.py",
+            "tests/generated/test_expanded.py", "tests/generated/test_reduction.py",
+            "tools/probe_generated_expanded.py", "tests/fixtures/reference/m13/windows/generated-expanded.json",
+            "docs/verification/m13-workload-sweep-windows.json"]
         required.extend(str(path.relative_to(ROOT)).replace("\\", "/") for path in
                         (ROOT / "tests/fixtures/reference/gnu-linux-15.1.0").glob("*.json"))
         for name in required:

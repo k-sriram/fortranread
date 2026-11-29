@@ -390,12 +390,13 @@ class FormattedSource:
         self._replay = self._current, column, self._record_units
         self._next_index = self._current.index
 
-    def _discard_to_lf(self) -> Diagnostic | None:
-        """Apply GNU's advancing discard after a lone CR, without inventing EOF.
+    def _discard_to_lf(self, *, detect_endfile: bool = False) -> RecordEvent | None:
+        """Apply GNU's advancing discard after a lone CR.
 
         A field which already encountered EOR does not need this operation.
-        Reaching physical EOF while discarding still completes the current read
-        successfully; a later acquisition encounters the endfile condition.
+        List input and a transferred PAD=YES formatted field defer an endfile
+        condition to the next acquisition. Empty formatted input and PAD=NO
+        instead detect it while finishing the statement.
         """
         self._require(ReaderLifecycle.EXECUTING)
         self._check_stream()
@@ -404,6 +405,8 @@ class FormattedSource:
             while True:
                 unit = self._adapter.unit()[0]
                 if not unit:
+                    if detect_endfile:
+                        return self.next_record()
                     break
                 if unit == "\r":
                     self._next_index += 1
@@ -415,7 +418,8 @@ class FormattedSource:
         except (OSError, UnicodeError, TypeError, ValueError) as error:
             self._condition = IOCondition.ERROR
             self._state = ReaderState(ReaderLifecycle.EXECUTING, FilePosition.indeterminate())
-            return Diagnostic(str(error), source=self.identity, category="source")
+            return RecordEvent(IOCondition.ERROR, self.position,
+                               diagnostic=Diagnostic(str(error), source=self.identity, category="source"))
         return None
 
     def take(self, count: int) -> str:

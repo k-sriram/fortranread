@@ -321,5 +321,11 @@ real edits, G components, per-component modes/scale, pending-imaginary colon,
 reversion and shared failure/recovery. It also extends measured lone-CR
 completion behavior: without an already detected EOR, advancing completion
 discards through the next LF. This may consume later CR-delimited data; the
-resulting position and following read reflect that discard without inventing
-an EOF for the completing statement.
+resulting position and following read reflect that discard. M13 generated
+evidence adds the corresponding reversion behavior: the lone-CR remainder is
+discarded through LF before reversion acquires another record. Completing an
+empty formatted input list or PAD=NO read reports EOF if that discard exhausts
+the file. A transferred PAD=YES field can finish successfully and leave EOF for
+the following read. The exact reviewed internal logical-field boundary is
+recorded in [reliability evidence](reliability.md); the library requires a
+logical prefix within the field and rejects an empty logical field.

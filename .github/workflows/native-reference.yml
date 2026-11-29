@@ -6,6 +6,9 @@ on:
       - '.github/workflows/native-reference.yml'
       - 'tools/probe_*.py'
       - 'tests/reference/**'
+      - 'tests/generated/**'
+      - 'tests/fixtures/corpus/**'
+      - 'tests/fixtures/reference/m13/**'
       - 'src/fortranread/**'
       - 'tests/fixtures/reference/gnu-linux-15.1.0/**'
       - 'tools/check_native_profile.py'
@@ -37,6 +40,21 @@ jobs:
           --image gcc:15.1.0@sha256:a8821110531e545aaa57a6bc27d9819db1fb09307c115513361e2633eaeb4961
       - name: Verify the reviewed native Linux profile
         run: python3 tools/check_native_profile.py --capture-dir build/native-candidate
+      - name: Capture M13 generated reads independently for review
+        run: >-
+          python3 tools/probe_generated.py
+          --profile src/fortranread/data/profiles/gfortran-15.1.0-x86_64-linux-gnu.json
+          --output-dir build/native-candidate/m13
+      - name: Capture M13 public input reads independently for review
+        run: >-
+          python3 tools/probe_corpus.py
+          --profile src/fortranread/data/profiles/gfortran-15.1.0-x86_64-linux-gnu.json
+          --output-dir build/native-candidate/m13
+      - name: Capture M13 expanded kinds and dependencies independently
+        run: >-
+          python3 tools/probe_generated_expanded.py
+          --profile src/fortranread/data/profiles/gfortran-15.1.0-x86_64-linux-gnu.json
+          --output-dir build/native-candidate/m13
       - name: Preserve captures and differences, including partial failures
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

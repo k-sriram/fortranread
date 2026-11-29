@@ -1060,6 +1060,43 @@ and any limits. Release claims follow measurements; no unmeasured throughput
 target or broad performance guarantee is implied. Regression and corpus checks
 remain usable without a compiler by replaying reviewed evidence.
 
+#### Initial implementation evidence
+
+M13 is in progress. The first increment delivers 512 seeded native Windows
+recipes with compiler-free replay, bounded mismatch reduction and result-state
+audits; three complete public LAPACK sample decks with pinned provenance and
+redistribution notices; and six measured Windows workloads. Seventeen generated
+differences were fixed. One exact GNU acceptance of an exhausted internal
+logical field is recorded as a reviewed boundary of the typed contract.
+
+See [reliability evidence](docs/reliability.md) for scope, commands, measurements
+and the explicit review. Earlier native programs, profiles and fixture bundles
+remain frozen. The Linux workflow now collects M13 candidates independently;
+those new native observations have not yet been reviewed or replayed.
+
+The expanded implementation completes the local coverage and reduction work: 564
+additional native recipes cover mixed kinds and dependent complex plans, while
+count-aware reduction updates dependent extents and binary framing together.
+The original 512 recipes and their native observations remain unchanged.
+
+The workload harness now supports explicit sizes, three-size sweeps and repeat
+samples, with medians, peak-memory summaries and retained partial failures.
+The local Windows sweep records 54 samples; four installed-wheel CI workload
+jobs collect the same sweep on the selected host architectures.
+
+Before closing M13, review the new native Linux artifacts (both generated
+catalogues and corpus), review cross-host workload reports, turn reviewed Linux
+observations into regression gates, and rerun the runtime matrix. Measured
+working sizes do not establish maximum supported sizes or a throughput promise.
+
+#### Ordered closeout steps
+
+- [x] Expand generated mixed-kind binary and dependent-complex coverage.
+- [x] Implement bounded reduction that preserves dependent counts and defects.
+- [x] Measure repeated local size sweeps and prepare cross-host collection.
+- [ ] Review native Linux and cross-host workload artifacts from the new CI run.
+- [ ] Add reviewed Linux regression gates and pass the final runtime matrix.
+
 ### M14 — Finalize the 1.0 release
 
 **Outcome:** the implemented scope, public compatibility promise and release

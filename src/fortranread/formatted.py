@@ -126,6 +126,11 @@ class _Formatted:
             if self.source.capabilities.internal and self.source.current_record is None:
                 self.source.finish_internal_record()
             for _ in range(count):
+                if (not self.source.capabilities.internal and self.source.current_record is not None and
+                        self.source.current_record.terminator == "\r" and not self.seen_eor):
+                    event = self.source._discard_to_lf()
+                    if event is not None:
+                        raise _Stop(event.condition, event.diagnostic)
                 self.statement.record()
         self.virtual_padding = False
         self.reset_cursor()
@@ -260,9 +265,9 @@ class _Formatted:
                     (self.modes.pad == "NO" or self.used == 0)):
                 self.statement.record()
             if self.source.current_record.terminator == "\r" and not self.seen_eor:
-                diagnostic = self.source._discard_to_lf()
-                if diagnostic is not None:
-                    raise _Stop(IOCondition.ERROR, diagnostic)
+                event = self.source._discard_to_lf(detect_endfile=self.modes.pad == "NO" or self.used == 0)
+                if event is not None:
+                    raise _Stop(event.condition, event.diagnostic)
             self.retain_unread()
         return False
 

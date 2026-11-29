@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "upstream": "https://github.com/Reference-LAPACK/lapack",
+  "commit": "27372733d9df060f80eb12cf7a3fe3876bca6269",
+  "license": "Upstream BSD-style LAPACK license; full unmodified text in LICENSE",
+  "scope": "Input operations only, not numerical solver execution. These control decks do not contain complex numeric values.",
+  "assumptions": {
+    "access": "sequential",
+    "form": "formatted",
+    "advancing": true,
+    "encoding": "ASCII subset of Latin-1",
+    "decimal": "POINT",
+    "blank": "NULL",
+    "pad": "YES",
+    "rounding": "NEAREST"
+  },
+  "files": {
+    "dtest.in": {
+      "path": "TESTING/dtest.in",
+      "url": "https://raw.githubusercontent.com/Reference-LAPACK/lapack/27372733d9df060f80eb12cf7a3fe3876bca6269/TESTING/dtest.in",
+      "bytes": 2593,
+      "sha256": "e29cf1e02b80bede66f67af334648e9861db7b4c4581c62f3ce7dccb6f9e55d4",
+      "git_blob_sha1": "e707c409462a42ca1c4ec1b66eac27a62e1ef898"
+    },
+    "ztest.in": {
+      "path": "TESTING/ztest.in",
+      "url": "https://raw.githubusercontent.com/Reference-LAPACK/lapack/27372733d9df060f80eb12cf7a3fe3876bca6269/TESTING/ztest.in",
+      "bytes": 2987,
+      "sha256": "739abd2d7dfb5b0ba8b55eb15505974f8acb0a5360ed4da9004dfd34a1472851",
+      "git_blob_sha1": "2d73a483912f08011199d1a61576ba02753a5f96"
+    },
+    "zgg.in": {
+      "path": "TESTING/zgg.in",
+      "url": "https://raw.githubusercontent.com/Reference-LAPACK/lapack/27372733d9df060f80eb12cf7a3fe3876bca6269/TESTING/zgg.in",
+      "bytes": 955,
+      "sha256": "d2a535981aa885a7e99a95623f64199365162336ad5b8d80ca3238b719f26b6f",
+      "git_blob_sha1": "802e5ddf67c295507e7a1547f581c530a69e142d"
+    },
+    "LICENSE": {
+      "path": "LICENSE",
+      "url": "https://raw.githubusercontent.com/Reference-LAPACK/lapack/27372733d9df060f80eb12cf7a3fe3876bca6269/LICENSE",
+      "bytes": 2266,
+      "sha256": "a1e742e31b6793e83cd36a98ed2db993ec291d0e4be79e9c0520c4d8aef7aa3a",
+      "git_blob_sha1": "8d59524fac5f386fd03a070dc75662452852c8a1"
+    }
+  },
+  "drivers": {
+    "dchkaa.F": {
+      "url": "https://github.com/Reference-LAPACK/lapack/blob/27372733d9df060f80eb12cf7a3fe3876bca6269/TESTING/LIN/dchkaa.F",
+      "sha256": "d21d80f59980a35cbec8f6362e139cd19298d22ef29a5b48be98a74f98abd6fd",
+      "read_locations": "245-436"
+    },
+    "zchkaa.F": {
+      "url": "https://github.com/Reference-LAPACK/lapack/blob/27372733d9df060f80eb12cf7a3fe3876bca6269/TESTING/LIN/zchkaa.F",
+      "sha256": "cd85385a7682f555103b197cc0d32d3730a814fad90a35da7fc094a133f3e2e2",
+      "read_locations": "input header and A72 path records"
+    },
+    "zchkee.F": {
+      "url": "https://github.com/Reference-LAPACK/lapack/blob/27372733d9df060f80eb12cf7a3fe3876bca6269/TESTING/EIG/zchkee.F",
+      "sha256": "264d9ace490cee7aafaa09985a54f1b9f5012192d9af37cd9d210475f6bd39e0",
+      "read_locations": "1195, 1308-1360, 1486-1747, 1768"
+    }
+  }
+}

@@ -328,6 +328,10 @@ records complete statements and following reads. Binary and lossless text
 adapters replay the same observations without a compiler. The named build's
 repeat restrictions, 200,000,000 count limit, unterminated final slash lookahead
 and internal byte-0xff scanner behavior are explicit processor policies.
+M13 generated Windows evidence also records acceptance of an unterminated
+quoted character literal at the end of the last internal record; requesting
+another destination still encounters EOF. Its [reliability record](reliability.md)
+separates measured compatibility boundaries from successful comparisons.
 Character lengths can differ within a repetition. Real conversion metadata
 survives successful assignment and is removed with invalid destination values.
 

@@ -28,6 +28,46 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
+  workloads:
+    needs: distributions
+    name: Workloads / ${{ matrix.target.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - {name: linux-x86_64, runner: ubuntu-24.04, python_arch: x64}
+          - {name: windows-x86_64, runner: windows-2025, python_arch: x64}
+          - {name: macos-x86_64, runner: macos-15-intel, python_arch: x64}
+          - {name: macos-arm64, runner: macos-15, python_arch: arm64}
+    runs-on: ${{ matrix.target.runner }}
+    timeout-minutes: 20
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.11'
+          architecture: ${{ matrix.target.python_arch }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: distributions
+          path: dist
+      - name: Install the built wheel without runtime dependencies
+        run: >-
+          python -c "import pathlib,subprocess,sys; wheel,=pathlib.Path('dist').glob('*.whl'); subprocess.run([sys.executable,'-m','pip','install','--no-index','--no-deps',str(wheel)],check=True)"
+      - name: Measure repeated workload size sweeps
+        run: >-
+          python tools/measure_workloads.py --scale sweep --repeats 3
+          --require-installed --output build/workloads/report.json
+      - name: Preserve completed samples and failures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: workloads-${{ matrix.target.name }}-py3.11
+          path: build/workloads/
+          if-no-files-found: error
+
   runtime:
     needs: distributions
     name: CPython ${{ matrix.python }} / ${{ matrix.target.name }}

@@ -172,7 +172,11 @@ class _Scanner:
             while True:
                 char = self.peek()
                 if char is None:
-                    if self.internal_ff and self.source.current_record.index == self.source.record_count:
+                    if (self.source.capabilities.internal and
+                            self.source.current_record.index == self.source.record_count):
+                        # GNU accepts the final internal record as the end of
+                        # an unterminated character literal. Another requested
+                        # destination still encounters EOF in the usual way.
                         return "".join(content)
                     self.record()
                     continue
@@ -308,9 +312,9 @@ def execute_list(source, plan, modes):
                 statement.convert(converters[pending.type.declaration], token.text, token.position)
             scanner.accepted()
         if not source.capabilities.internal and source.current_record.terminator == "\r":
-            diagnostic = source._discard_to_lf()
-            if diagnostic is not None:
-                raise _Stop(IOCondition.ERROR, diagnostic)
+            event = source._discard_to_lf()
+            if event is not None:
+                raise _Stop(event.condition, event.diagnostic)
         return scanner.terminated
 
     return statement.run(transfer)
