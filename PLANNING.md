@@ -1002,13 +1002,15 @@ executed Windows reference checks. Ten examples, 24 public Python blocks,
 three strict consumer files, 24 rejected invalid calls and both workflow lint
 checks pass. These results qualify this local environment only.
 
-The first uploaded runtime matrix was reported passing by the user. The supplied
-GNU/Linux capture log exposed a Windows-only identity constraint in profile
-schema validation. Capture validation now binds profile/observation identities
-to the selected compiler without rewriting the frozen schemas. Regression tests
-reproduce that failure with a synthetic Linux identity, reject mismatched or
-incomplete evidence, and confirm that an accepted candidate grants no runtime
-policy. Native Linux recapture and policy review remain pending.
+The first uploaded runtime matrix was reported passing by the user. Supplied
+GNU/Linux capture logs exposed a Windows-only schema constraint and a shared
+source helper that unnecessarily imported the uninstalled Python reader.
+Validation now binds profile/observation identities to the selected compiler
+without rewriting the frozen schemas; source inputs load independently of the
+reader. Regressions reject mismatched/incomplete evidence, confirm candidates
+grant no runtime policy, and prepare all nine native components in an isolated
+interpreter that rejects reader imports. Native Linux recapture and policy
+review remain pending.
 
 #### Acceptance
 

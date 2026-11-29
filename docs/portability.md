@@ -101,6 +101,12 @@ Python/host details, locale/GFORTRAN settings, source/input hashes, commands and
 component evidence hashes. Capture-time Python/jsonschema are development tools;
 their host details do not become runtime library dependencies.
 
+Native capture does not require the Python reader to be installed. Shared probe
+inputs and generators load independently; Python replay helpers import the
+reader only when replay is requested. A regression prepares all nine native
+components in an isolated interpreter that rejects every `fortranread` import,
+so an editable development installation cannot hide this dependency boundary.
+
 `tools/probe_portability.py` captures nine components: original kinds/models,
 connection defaults and character/record/binary probes; source sequences;
 scalar conversion; list-directed statements; explicit formats; sequential

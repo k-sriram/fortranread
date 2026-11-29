@@ -54,6 +54,12 @@ precision, padding and byte units.
 
 Generated compiler products stay in temporary directories or `build/`.
 
+Native capture inputs and generators must remain usable without the Python
+reader installed. `test_native_capture_dependencies.py` prepares all nine native
+components in a separate interpreter that rejects `fortranread` imports. Python
+replay helpers may import the reader when called; preparing native evidence
+must not depend on an editable installation in the development environment.
+
 The plan tests feed already converted target values. They verify the shared
 transfer protocol rather than simulating text parsing. Failure cases check
 both the resulting undefined destinations and the diagnostic observations;

@@ -2,8 +2,6 @@
 
 from pathlib import Path
 
-from fortranread import FormattedSource, IOCondition
-
 ROOT = Path(__file__).resolve().parents[2]
 PROGRAM = ROOT / "tests/reference/programs/source_sequences.f90"
 FIXTURE = ROOT / "tests/fixtures/reference/source-sequences.json"
@@ -45,6 +43,8 @@ def expected_for(name):
 
 
 def trace(source):
+    from fortranread import IOCondition
+
     observations = {}
 
     def record(name):
