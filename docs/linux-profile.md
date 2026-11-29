@@ -87,11 +87,15 @@ components, altered hashes or observations fail explicitly; they do not become
 an approved profile automatically. The verification report is retained inside
 the capture artifact even on failure.
 
-The original successful capture and runtime matrix predate this policy
-implementation. Local replay validates the delivered binding; a fresh remote
-runtime matrix and the new native verification step must pass before M12 is
-marked complete. Other compiler builds and native macOS profiles need their own
-measurements and bindings.
+The expanded runtime matrix and fresh native verification passed for commit
+`6e4a74b`. [Linux run 46235554657](https://github.com/k-sriram/fortranread/actions/runs/46235554657)
+completed both capture and the reviewed-profile verification step, while
+[runtime run 46235554757](https://github.com/k-sriram/fortranread/actions/runs/46235554757)
+passed all twenty Python/host combinations and the build gate. The
+[completion record](verification/m12-ci-6e4a74b.json) retains the verified run,
+job/step and artifact metadata. M12 is complete for the recorded builds and
+selected runtime matrix. Other compiler builds and native macOS profiles need
+their own measurements and bindings.
 
 Local validation of the expanded implementation on CPython 3.11.0 Windows
 x86-64 passes 22,709 tests against an isolated installed wheel, with twelve
@@ -99,4 +103,4 @@ native checks deliberately excluded. All twelve Windows native checks pass
 separately. Eleven examples and 25 public Python blocks run without compiler
 or development dependencies; three strict consumer files and 24 invalid calls
 pass typing checks. Both workflows pass actionlint, and the source archive
-reproduces every wheel member. Fresh remote qualification remains pending.
+reproduces every wheel member. The expanded remote runtime and native gates passed at `6e4a74b`.

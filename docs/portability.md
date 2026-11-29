@@ -13,14 +13,14 @@ each host below: twenty combinations. Python 3.11 remains the package minimum.
 
 | Host | Architecture | GitHub runner | Qualification |
 | --- | --- | --- | --- |
-| Windows | x86-64 | `windows-2025` | Passed at `317e543` |
-| Linux | x86-64 | `ubuntu-24.04` | Passed at `317e543` |
-| macOS | Intel x86-64 | `macos-15-intel` | Passed at `317e543` |
-| macOS | Apple Silicon arm64 | `macos-15` | Passed at `317e543` |
+| Windows | x86-64 | `windows-2025` | Passed at `6e4a74b` |
+| Linux | x86-64 | `ubuntu-24.04` | Passed at `6e4a74b` |
+| macOS | Intel x86-64 | `macos-15-intel` | Passed at `6e4a74b` |
+| macOS | Apple Silicon arm64 | `macos-15` | Passed at `6e4a74b` |
 
 All twenty runtime jobs and the distribution/build gate passed for commit
-`317e543` in [runtime run 46231285627](https://github.com/k-sriram/fortranread/actions/runs/46231285627).
-The [verification record](verification/m12-ci-317e543.json) preserves public
+`6e4a74b` in [runtime run 46235554757](https://github.com/k-sriram/fortranread/actions/runs/46235554757).
+The [completion record](verification/m12-ci-6e4a74b.json) preserves public
 run/job results and artifact identities. Exact host details and resolved Python
 patch versions remain in the twenty runtime report artifacts; their contents
 have not yet been downloaded for local review. Other architectures,
@@ -157,10 +157,13 @@ are explicit; the raw capture stays unchanged. The native workflow now also
 runs `tools/check_native_profile.py` against that reviewed Linux baseline.
 Verification failure retains a report in the uploaded capture directory.
 
-The earlier runtime matrix and capture passed at `317e543`. The new library
-binding, Linux corpus replays and native verification step still require a
-fresh remote run. M12 remains incomplete until those revised runtime/native
-gates pass. GNU/macOS and other compiler vendors require separate measurements.
+The expanded runtime matrix and fresh Linux capture/verification passed at
+`6e4a74b`. [Native run 46235554657](https://github.com/k-sriram/fortranread/actions/runs/46235554657)
+completed the reviewed-profile verification step successfully. The public job
+and required-step results are retained in the completion record, along with
+artifact identities. M12 is complete for these selected runtime targets and
+recorded native builds. GNU/macOS and other compiler vendors require separate
+measurements.
 
 Runner availability and action behavior follow the official
 [GitHub runner documentation](https://docs.github.com/en/actions/reference/runners/github-hosted-runners),

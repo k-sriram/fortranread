@@ -519,17 +519,17 @@ consumer files and all 24 invalid-call checks pass with mypy 1.20.2. Wheel/sourc
 gates execute ten examples and 24 public Python blocks in a compiler-free clean
 install with no runtime/development dependencies. M1-M10 native programs,
 fixtures, original profile and source audit remain unchanged. The package is
-still a development release; M12-M14 remain pending.
+still a development release; M12 results are recorded below, with M13-M14 pending.
 
-## M12 portability qualification in progress
+## M12 portability qualification complete
 
 The selected runtime matrix is CPython 3.11-3.15 on Windows/Linux x86-64 and
 macOS Intel/Apple Silicon (twenty combinations). The
 [portability specification](portability.md) defines the workflows, exact report
 contents and reproduction commands. All twenty runtime jobs and the
-build/distribution job passed for `317e543` in
-[CI run 46231285627](https://github.com/k-sriram/fortranread/actions/runs/46231285627).
-The [verification record](verification/m12-ci-317e543.json) retains job results
+build/distribution job passed for `6e4a74b` in
+[CI run 46235554757](https://github.com/k-sriram/fortranread/actions/runs/46235554757).
+The [completion record](verification/m12-ci-6e4a74b.json) retains job results
 and artifact identities; exact environment reports remain in the CI artifacts.
 
 A separate workflow captures GNU/Linux on capture-input changes or manual dispatch using an official GCC
@@ -539,7 +539,7 @@ all nine probe components and differences from Windows. The
 [Linux capture run](https://github.com/k-sriram/fortranread/actions/runs/46231285643)
 passed at `317e543` and published its candidate artifact. The raw
 capture is preserved; the reviewed Linux binding is described below. Its new
-native verification step and expanded runtime tests await a fresh CI run.
+native verification step and expanded runtime tests passed at `6e4a74b`.
 macOS jobs verify Python execution of reviewed semantics; native GNU/macOS and
 other compiler vendors remain outside this milestone's processor scope.
 
@@ -564,8 +564,9 @@ The [Linux profile guide](linux-profile.md) describes the delivered explicit
 `gfortran-15.1.0-x86_64-linux-gnu` profile, dependency-bound policy selection,
 complex supplement, corpus replays and native verification gate. The default
 Windows policy and its frozen evidence remain unchanged. Runtime loading and
-reads need no compiler. The revised policy and native gate still need the next
-remote CI run before M12 is marked complete.
+reads need no compiler. The revised policy's
+[native Linux gate](https://github.com/k-sriram/fortranread/actions/runs/46235554657)
+and all twenty runtime jobs passed for `6e4a74b`, completing M12.
 
 Local validation of the expanded implementation on CPython 3.11.0 Windows
 x86-64 passes 22,709 tests against an isolated installed wheel, with twelve
@@ -573,4 +574,4 @@ native checks deliberately excluded. All twelve Windows native checks pass
 separately. Eleven examples and 25 public Python blocks run without compiler
 or development dependencies; three strict consumer files and 24 invalid calls
 pass typing checks. Both workflows pass actionlint, and the source archive
-reproduces every wheel member. Fresh remote qualification remains pending.
+reproduces every wheel member. The expanded remote runtime and native gates passed at `6e4a74b`.

@@ -20,9 +20,10 @@ destination descriptors, validated processor profiles, dependent read plans,
 result states, positioning and recovery. Normal use requires no compiler or
 runtime dependencies. All 430 audited read locations have executable mappings
 and compiler-backed regression coverage. Compatibility is verified for the
-named GNU profile on CPython 3.11.0, Windows x86-64.
-M9's public API review, M10's common formats and M11's complex input are
-complete. The package includes L/D/ES/EN/G editing, signed P scaling, T/TL/TR positioning
+recorded GNU Fortran 15.1.0 Windows and Linux profiles. Runtime CI passes on
+64-bit CPython 3.11-3.15 across Windows/Linux x86-64 and macOS Intel/Apple Silicon.
+M9's public API review, M10's common formats, M11's complex input and M12's
+portability qualification are complete. The package includes L/D/ES/EN/G editing, signed P scaling, T/TL/TR positioning
 and colon control, explicit public value/stream annotations and verified
 processor-policy selection. The [roadmap](PLANNING.md#version-10-roadmap)
 tracks the remaining milestones; the compatibility document records the
@@ -175,8 +176,9 @@ snippet in a fresh environment with no compiler or development dependencies.
 
 The [portability specification](docs/portability.md) defines the twenty selected
 CPython/host CI combinations and the separate pinned GNU/Linux capture workflow.
-The first matrix and Linux capture passed; the new reviewed Linux binding and
-expanded native verification step await a fresh CI run.
+The expanded runtime matrix and reviewed native Linux verification passed for
+`6e4a74b`, completing M12. The [completion record](docs/verification/m12-ci-6e4a74b.json)
+identifies the verified jobs and artifacts.
 Running the Windows profile on another host does not establish native compiler
 agreement there.
 

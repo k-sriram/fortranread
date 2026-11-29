@@ -3,8 +3,8 @@
 Phase 1 (M1-M8) is complete on the recorded configuration. The next work is
 the [version 1.0 roadmap](#version-10-roadmap), delivered through M9-M14.
 The Phase 1 sections below preserve its scope, acceptance criteria and evidence.
-M9 public API review, M10 common formats/controls and M11 complex input are
-complete; M12-M14 remain unchecked until their gates pass.
+M9 public API review, M10 common formats/controls, M11 complex input and M12
+portability are complete. M13-M14 remain pending their acceptance gates.
 
 ## Phase 1 goal and starting point
 
@@ -885,7 +885,7 @@ editing families. Phase 1 regressions continue to pass unchanged.
 The [format guide](docs/formats.md), [conversion contract](docs/conversion.md),
 [source protocol](docs/sources.md), [compatibility matrix](docs/compatibility.md)
 and [runnable family example](examples/format_families.py) describe the delivered
-behavior. M9 and M11 completion are recorded separately; M12-M14 remain pending.
+behavior. M9, M11 and M12 completion are recorded separately; M13-M14 remain pending.
 
 ### M11 — Add complex destinations
 
@@ -956,7 +956,7 @@ correct for mixed real/complex lists.
 The [complex guide](docs/complex.md), [public API](docs/api.md) and
 [runnable example](examples/complex_reads.py) describe delivered behavior.
 M1-M10 programs, fixtures, original profile and source audit remain unchanged.
-M12 portability/profile verification is the next milestone.
+M12 portability/profile verification is recorded below.
 
 ### M12 — Verify portability and add GNU/Linux
 
@@ -979,60 +979,38 @@ GNU/Linux compatibility is backed by its own native evidence.
 - [x] Update the compatibility matrix, profile documentation and reproduction
   instructions with supported combinations and measured limitations.
 
-#### Progress
+#### Completion and verification
 
-The selected target matrix is ordinary 64-bit CPython 3.11-3.15 on Windows and
-Linux x86-64 and macOS Intel/Apple Silicon. The runtime workflow tests one built
-wheel across all twenty combinations, checks isolated examples/documentation,
-and retains machine-readable host/install/JUnit evidence. All twenty runtime
-jobs and the build/distribution gate passed at `317e543` in
-[run 46231285627](https://github.com/k-sriram/fortranread/actions/runs/46231285627).
-The [verification record](docs/verification/m12-ci-317e543.json) preserves the
-public run/job metadata and artifact identities; raw reports remain in CI.
+M12 is complete for commit `6e4a74b`. All twenty installed-wheel runtime jobs
+and the distribution/build job passed in
+[run 46235554757](https://github.com/k-sriram/fortranread/actions/runs/46235554757).
+The matrix covers ordinary 64-bit CPython 3.11-3.15 on Windows/Linux x86-64
+and macOS Intel/Apple Silicon. Its tests exercise both reviewed processor
+policies on each Python host, without a Fortran compiler.
 
-Capture tools now check an explicitly selected compiler/runtime/environment
-identity. A separate workflow uses a digest-pinned official GCC 15.1.0
-Linux/amd64 image and captures all nine evidence components, retaining raw
-observations and Windows differences without granting a runtime binding.
-The original Windows native gate remains strict. Linux capture review, an
-explicit reviewed Linux policy and its own native regression gates are still
-required. See [portability verification](docs/portability.md) for commands,
-provenance and the distinction between capture success and qualification.
+[Native Linux run 46235554657](https://github.com/k-sriram/fortranread/actions/runs/46235554657)
+passed both fresh capture and **Verify the reviewed native Linux profile**.
+That gate checks the recorded compiler, libgfortran, frontend and linked
+libraries, environment/flags, native sources and all nine observation
+components against the reviewed Linux baseline. The preserved initial capture
+matches GitHub's ZIP digest; all 1,265 Windows/Linux difference entries are
+classified, with no unexplained changes.
 
-Local validation passes against an isolated installed wheel: 12,741 runtime
-tests with twelve deliberate native exclusions, plus all twelve separately
-executed Windows reference checks. Ten examples, 24 public Python blocks,
-three strict consumer files, 24 rejected invalid calls and both workflow lint
-checks pass. These results qualify this local environment only.
+The original Windows profile and evidence remain unchanged. Its twelve local
+native reference checks passed during implementation validation. Local
+installed-wheel checks passed 22,709 tests, eleven examples and 25 public
+Python blocks; three strict consumer files and 24 rejected invalid calls passed
+with mypy 1.20.2. Both workflow files passed actionlint, and rebuilding the source
+archive reproduced every wheel member. The remote runtime matrix now confirms
+the expanded implementation across all selected combinations.
 
-The first uploaded runtime matrix was reported passing by the user. Supplied
-GNU/Linux capture logs exposed a Windows-only schema constraint and a shared
-source helper that unnecessarily imported the uninstalled Python reader.
-Validation now binds profile/observation identities to the selected compiler
-without rewriting the frozen schemas; source inputs load independently of the
-reader. Regressions reject mismatched/incomplete evidence, confirm candidates
-grant no runtime policy, and prepare all nine native components in an isolated
-interpreter that rejects reader imports. The
-[Linux capture run](https://github.com/k-sriram/fortranread/actions/runs/46231285643)
-passes at `317e543` and publishes `gnu-linux-candidate`. The supplied ZIP matches
-its published digest; all capture/input hashes are verified. All 1,265
-observable differences are classified. The explicit Linux policy selects its
-own rounding behavior and complex supplement, binds recorded frontend/runtime
-dependencies, and passes compiler-independent native-evidence replays. The
-new native gate verifies fresh captures against the reviewed Linux baseline.
-See the [Linux profile guide](docs/linux-profile.md) and frozen review record.
-
-Implementation is complete locally; acceptance remains pending a fresh remote
-runtime matrix and the newly added native Linux verification step. The earlier
-green runs qualify `317e543`, before these policy changes. M12 remains open.
-
-Local validation of the expanded implementation on CPython 3.11.0 Windows
-x86-64 passes 22,709 tests against an isolated installed wheel, with twelve
-native checks deliberately excluded. All twelve Windows native checks pass
-separately. Eleven examples and 25 public Python blocks run without compiler
-or development dependencies; three strict consumer files and 24 invalid calls
-pass typing checks. Both workflows pass actionlint, and the source archive
-reproduces every wheel member. Fresh remote qualification remains pending.
+The [completion record](docs/verification/m12-ci-6e4a74b.json) preserves run,
+job, required-step and artifact identities. Exact Python patch versions and host
+details remain in each runtime report artifact. The
+[Linux profile guide](docs/linux-profile.md) records explicit profile selection,
+dependency binding, observed rounding/subnormal differences and shared behavior.
+Native macOS profiles and other compiler vendors remain outside M12's scope.
+M13 is the next milestone.
 
 #### Acceptance
 
@@ -1122,7 +1100,7 @@ pre-release version or checked-off Phase 1 baseline alone does not establish
 - [x] M9: Release API contract and extension decisions reviewed.
 - [x] M10: Common formats and controls implemented and verified.
 - [x] M11: Complex destinations verified across all input engines.
-- [ ] M12: Runtime matrix and GNU/Linux profile verified.
+- [x] M12: Runtime matrix and GNU/Linux profile verified.
 - [ ] M13: Generated, real-input and large-workload evidence complete.
 - [ ] M14: Stable API and 1.0 release gates passed.
 
