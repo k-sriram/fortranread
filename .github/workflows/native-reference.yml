@@ -6,7 +6,9 @@ on:
       - '.github/workflows/native-reference.yml'
       - 'tools/probe_*.py'
       - 'tests/reference/**'
-      - 'src/fortranread/data/profiles/**'
+      - 'src/fortranread/**'
+      - 'tests/fixtures/reference/gnu-linux-15.1.0/**'
+      - 'tools/check_native_profile.py'
   workflow_dispatch:
 
 permissions:
@@ -33,6 +35,8 @@ jobs:
           python3 tools/probe_portability.py
           --expected-version 15.1.0 --expected-target x86_64-linux-gnu
           --image gcc:15.1.0@sha256:a8821110531e545aaa57a6bc27d9819db1fb09307c115513361e2633eaeb4961
+      - name: Verify the reviewed native Linux profile
+        run: python3 tools/check_native_profile.py --capture-dir build/native-candidate
       - name: Preserve captures and differences, including partial failures
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

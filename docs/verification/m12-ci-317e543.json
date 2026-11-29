@@ -1,0 +1,357 @@
+{
+  "schema_version": 1,
+  "verified_utc": "2026-11-29T06:06:22.5551150Z",
+  "commit": "317e543503aaf4cc35eef8e694def1c9f2847188",
+  "verification_basis": "Public GitHub run, job and artifact metadata; supplied Linux ZIP digest and all captured content/provenance verified locally; runtime artifact contents not downloaded",
+  "runtime_run": {
+    "id": 46231285627,
+    "head_sha": "317e543503aaf4cc35eef8e694def1c9f2847188",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46231285627",
+    "created_at": "2026-11-29T05:56:38Z",
+    "updated_at": "2026-11-29T06:02:33Z"
+  },
+  "runtime_jobs": [
+    {
+      "name": "distributions",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46231285627/job/141247431034",
+      "started_at": "2026-11-29T05:56:41Z",
+      "completed_at": "2026-11-29T05:57:00Z"
+    },
+    {
+      "name": "CPython 3.11 / windows-x86_64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46231285627/job/141247502365",
+      "started_at": "2026-11-29T05:57:02Z",
+      "completed_at": "2026-11-29T05:58:45Z"
+    },
+    {
+      "name": "CPython 3.12 / macos-x86_64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46231285627/job/141247502370",
+      "started_at": "2026-11-29T05:57:04Z",
+      "completed_at": "2026-11-29T05:59:18Z"
+    },
+    {
+      "name": "CPython 3.13 / windows-x86_64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46231285627/job/141247502378",
+      "started_at": "2026-11-29T05:57:02Z",
+      "completed_at": "2026-11-29T05:58:50Z"
+    },
+    {
+      "name": "CPython 3.12 / linux-x86_64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46231285627/job/141247502379",
+      "started_at": "2026-11-29T05:57:03Z",
+      "completed_at": "2026-11-29T05:58:24Z"
+    },
+    {
+      "name": "CPython 3.11 / macos-x86_64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46231285627/job/141247502389",
+      "started_at": "2026-11-29T05:57:05Z",
+      "completed_at": "2026-11-29T06:01:29Z"
+    },
+    {
+      "name": "CPython 3.12 / windows-x86_64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46231285627/job/141247502391",
+      "started_at": "2026-11-29T05:57:02Z",
+      "completed_at": "2026-11-29T05:58:46Z"
+    },
+    {
+      "name": "CPython 3.13 / macos-arm64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46231285627/job/141247502395",
+      "started_at": "2026-11-29T05:57:03Z",
+      "completed_at": "2026-11-29T05:57:56Z"
+    },
+    {
+      "name": "CPython 3.11 / macos-arm64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46231285627/job/141247502399",
+      "started_at": "2026-11-29T05:59:21Z",
+      "completed_at": "2026-11-29T06:00:08Z"
+    },
+    {
+      "name": "CPython 3.11 / linux-x86_64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46231285627/job/141247502402",
+      "started_at": "2026-11-29T05:57:03Z",
+      "completed_at": "2026-11-29T05:58:08Z"
+    },
+    {
+      "name": "CPython 3.14 / macos-x86_64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46231285627/job/141247502418",
+      "started_at": "2026-11-29T05:58:00Z",
+      "completed_at": "2026-11-29T06:01:23Z"
+    },
+    {
+      "name": "CPython 3.13 / linux-x86_64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46231285627/job/141247502419",
+      "started_at": "2026-11-29T05:57:03Z",
+      "completed_at": "2026-11-29T05:58:08Z"
+    },
+    {
+      "name": "CPython 3.12 / macos-arm64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46231285627/job/141247502422",
+      "started_at": "2026-11-29T05:58:59Z",
+      "completed_at": "2026-11-29T06:00:00Z"
+    },
+    {
+      "name": "CPython 3.14 / macos-arm64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46231285627/job/141247502429",
+      "started_at": "2026-11-29T06:00:03Z",
+      "completed_at": "2026-11-29T06:01:20Z"
+    },
+    {
+      "name": "CPython 3.14 / windows-x86_64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46231285627/job/141247502432",
+      "started_at": "2026-11-29T05:57:03Z",
+      "completed_at": "2026-11-29T05:58:17Z"
+    },
+    {
+      "name": "CPython 3.15 / windows-x86_64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46231285627/job/141247502433",
+      "started_at": "2026-11-29T05:57:03Z",
+      "completed_at": "2026-11-29T05:58:56Z"
+    },
+    {
+      "name": "CPython 3.15 / macos-x86_64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46231285627/job/141247502434",
+      "started_at": "2026-11-29T05:57:04Z",
+      "completed_at": "2026-11-29T06:02:32Z"
+    },
+    {
+      "name": "CPython 3.13 / macos-x86_64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46231285627/job/141247502435",
+      "started_at": "2026-11-29T05:57:04Z",
+      "completed_at": "2026-11-29T05:58:56Z"
+    },
+    {
+      "name": "CPython 3.15 / macos-arm64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46231285627/job/141247502441",
+      "started_at": "2026-11-29T06:00:10Z",
+      "completed_at": "2026-11-29T06:01:12Z"
+    },
+    {
+      "name": "CPython 3.14 / linux-x86_64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46231285627/job/141247502449",
+      "started_at": "2026-11-29T05:57:03Z",
+      "completed_at": "2026-11-29T05:58:10Z"
+    },
+    {
+      "name": "CPython 3.15 / linux-x86_64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46231285627/job/141247502507",
+      "started_at": "2026-11-29T05:57:03Z",
+      "completed_at": "2026-11-29T05:58:14Z"
+    }
+  ],
+  "runtime_artifacts": [
+    {
+      "id": 15298590149,
+      "name": "runtime-windows-x86_64-py3.13",
+      "size_in_bytes": 70037,
+      "digest": "sha256:0b046e67d75c899b278137802e4f3b060e99a32198d8411fdc40edf6ee21435a",
+      "expired": false
+    },
+    {
+      "id": 15298560241,
+      "name": "runtime-macos-x86_64-py3.13",
+      "size_in_bytes": 70864,
+      "digest": "sha256:5efdfd87cb85521255bad20ea4b204275dfe07d1994d69d33b62e92155987ebe",
+      "expired": false
+    },
+    {
+      "id": 15298535270,
+      "name": "runtime-macos-x86_64-py3.12",
+      "size_in_bytes": 72687,
+      "digest": "sha256:9c25b50f2ea68e8152ee5a3a2abafe37edc562c7b370c8ef00c4f20d19981b42",
+      "expired": false
+    },
+    {
+      "id": 15298510264,
+      "name": "runtime-linux-x86_64-py3.11",
+      "size_in_bytes": 68207,
+      "digest": "sha256:67d01ff2a0de9d8e7ebaac6ca1bcced8743a10777f75f236ee82aa44764c3f47",
+      "expired": false
+    },
+    {
+      "id": 15298495577,
+      "name": "runtime-macos-arm64-py3.14",
+      "size_in_bytes": 74517,
+      "digest": "sha256:e0be161947d31eddb1195380850c3ad7ad76b01f1f6ed92432d3d941c2bcb3ef",
+      "expired": false
+    },
+    {
+      "id": 15298445473,
+      "name": "runtime-windows-x86_64-py3.14",
+      "size_in_bytes": 69094,
+      "digest": "sha256:e66894973833cfefa8fca769646dc9f609e5f68203823916f6b15b3445d83ee3",
+      "expired": false
+    },
+    {
+      "id": 15298405291,
+      "name": "distributions",
+      "size_in_bytes": 747584,
+      "digest": "sha256:5f13ee5170b240a908799ac8d75e57d3e6906d18d06d4c5ff80641cd18f29f6a",
+      "expired": false
+    },
+    {
+      "id": 15298286499,
+      "name": "runtime-linux-x86_64-py3.12",
+      "size_in_bytes": 69175,
+      "digest": "sha256:7a4a0e1572bad28429a92105c71f8f2340b9d474e03814f5a38598a9fc5fe436",
+      "expired": false
+    },
+    {
+      "id": 15298236808,
+      "name": "runtime-macos-arm64-py3.11",
+      "size_in_bytes": 68492,
+      "digest": "sha256:5fc004678ff7b4f5b0f111d416ea8622005e529221449af80848d965a2a6c978",
+      "expired": false
+    },
+    {
+      "id": 15298216230,
+      "name": "runtime-macos-x86_64-py3.11",
+      "size_in_bytes": 80862,
+      "digest": "sha256:7fc547473e4a7ed6fd0e2760a02a94ea76a8ad5d9dda43ea08f5c5ceb56a64f0",
+      "expired": false
+    },
+    {
+      "id": 15298207284,
+      "name": "runtime-macos-x86_64-py3.15",
+      "size_in_bytes": 75951,
+      "digest": "sha256:e28ca95e8e713eef27f476ef939b4a2af740c26f84054aa17d402edee632adee",
+      "expired": false
+    },
+    {
+      "id": 15298176783,
+      "name": "runtime-linux-x86_64-py3.15",
+      "size_in_bytes": 69381,
+      "digest": "sha256:aa7effb3ea196330a7d9c0e6fcc2e3ef64c070bac20478ad35b193a7b74dec34",
+      "expired": false
+    },
+    {
+      "id": 15298142344,
+      "name": "runtime-macos-arm64-py3.15",
+      "size_in_bytes": 72955,
+      "digest": "sha256:b67d659fc74702ab84e0e8d1968df60c29398dd5102fd871aae719997c302fec",
+      "expired": false
+    },
+    {
+      "id": 15298052140,
+      "name": "runtime-windows-x86_64-py3.11",
+      "size_in_bytes": 69866,
+      "digest": "sha256:5c56686c0bb94b44eeaf46b88ff29f8b8b9a1ceb6d8183548c71c41d4e9b6dbe",
+      "expired": false
+    },
+    {
+      "id": 15297937565,
+      "name": "runtime-linux-x86_64-py3.13",
+      "size_in_bytes": 68077,
+      "digest": "sha256:75c6220dae090eee44a0ae3df15f5de679583d417a40b19e827fc8eca61aac76",
+      "expired": false
+    },
+    {
+      "id": 15297908072,
+      "name": "runtime-macos-arm64-py3.12",
+      "size_in_bytes": 70236,
+      "digest": "sha256:721df763548759c0b12ea8a08385b6b9a6d388a89918de5ca859c65e9043252b",
+      "expired": false
+    },
+    {
+      "id": 15297898267,
+      "name": "runtime-macos-x86_64-py3.14",
+      "size_in_bytes": 78576,
+      "digest": "sha256:bb5b7e560f62f41a6989f937426ef9e232aa458ae99bd01f8908ab577d9c2983",
+      "expired": false
+    },
+    {
+      "id": 15297897849,
+      "name": "runtime-macos-arm64-py3.13",
+      "size_in_bytes": 69094,
+      "digest": "sha256:a64714b3015f5ebb2362f299c9d2493312c969b795dd78c4beedd54f8a86a2d2",
+      "expired": false
+    },
+    {
+      "id": 15297832942,
+      "name": "runtime-linux-x86_64-py3.14",
+      "size_in_bytes": 68225,
+      "digest": "sha256:8f40667ed6474a931c238bdbac23aba0aeecc897c8bc58d4cd101dcac31293fd",
+      "expired": false
+    },
+    {
+      "id": 15297733708,
+      "name": "runtime-windows-x86_64-py3.12",
+      "size_in_bytes": 69823,
+      "digest": "sha256:0883a5b661e4c618cdf829a7d476a0ff968f7ba485dafd9418e92fb8440c4660",
+      "expired": false
+    },
+    {
+      "id": 15297709168,
+      "name": "runtime-windows-x86_64-py3.15",
+      "size_in_bytes": 70746,
+      "digest": "sha256:b5dacdfb8e8b452673806a9ef87a0d2c50a3c956bb7584a62649ba1fe83a12e8",
+      "expired": false
+    }
+  ],
+  "native_run": {
+    "id": 46231285643,
+    "head_sha": "317e543503aaf4cc35eef8e694def1c9f2847188",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46231285643",
+    "created_at": "2026-11-29T05:56:38Z",
+    "updated_at": "2026-11-29T05:57:45Z"
+  },
+  "native_artifacts": [
+    {
+      "id": 15298062078,
+      "name": "gnu-linux-candidate",
+      "size_in_bytes": 362834,
+      "digest": "sha256:b877d4c78d34955a6e30a78a09f1dc6f82b871c0cf0ffa9ecc452b99eb04abf7",
+      "expired": false
+    }
+  ],
+  "linux_runtime_policy": "gnu-15.1.0-linux-gnu-v1; revised native gate and runtime CI pending",
+  "native_artifact_contents_reviewed": true,
+  "runtime_artifact_contents_reviewed": false,
+  "native_review_path": "tests/fixtures/reference/gnu-linux-15.1.0/review.json",
+  "all_artifact_contents_reviewed": false
+}

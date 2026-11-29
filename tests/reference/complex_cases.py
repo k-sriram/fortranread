@@ -234,24 +234,24 @@ def expected_observation(case, observation):
     return expected
 
 
-def python_observation(case, files, transport="binary", reusable=False):
+def python_observation(case, files, transport="binary", reusable=False, *, profile=None):
     from io import BytesIO, TextIOWrapper
     from fortranread import (Character, Complex, ComplexValue, ConnectionModes, Field, Format,
                             FortranReader, Integer, IOCondition, ReadPlan, Real, Repeat, TextStreamPolicy, UNCHANGED)
     from fortranread._real import representation_bits
     controls = {key: case[key] for key in ["decimal", "blank", "pad", "rounding"]}
     if case["source"] != "external":
-        reader = FortranReader.internal(case["records"] if case["records"] is not None else case["data"])
+        reader = FortranReader.internal(case["records"] if case["records"] is not None else case["data"], profile=profile)
     else:
         payload = binary_data(case, files) if case["engine"] == "binary" else case["data"].encode("latin-1")
         stream = ForwardBytes(payload) if transport == "forward" else BytesIO(payload)
         if case["engine"] == "binary":
-            reader = FortranReader.from_stream(stream, form="unformatted")
+            reader = FortranReader.from_stream(stream, profile=profile, form="unformatted")
         elif transport == "text":
-            reader = FortranReader.from_stream(TextIOWrapper(stream, encoding="latin-1", newline=""),
+            reader = FortranReader.from_stream(TextIOWrapper(stream, encoding="latin-1", newline=""), profile=profile,
                 text_policy=TextStreamPolicy(), modes=ConnectionModes(**controls))
         else:
-            reader = FortranReader.from_stream(stream, modes=ConnectionModes(**controls))
+            reader = FortranReader.from_stream(stream, profile=profile, modes=ConnectionModes(**controls))
     complex_type = Complex(case["kind"])
     initial = ComplexValue(99.0, -99.0)
     if case["layout"] == "array":

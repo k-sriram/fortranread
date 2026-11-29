@@ -34,7 +34,7 @@ def test_complex_kind_identifiers_do_not_determine_storage_or_component_kind(mon
     supplement["catalogue"]["complex_kinds"] = [77]
     supplement["catalogue"]["default_complex"] = 77
     supplement["models"] = {"77": supplement["models"]["8"]}
-    monkeypatch.setattr(profiles, "_complex_supplement", lambda: profiles._freeze(supplement))
+    monkeypatch.setattr(profiles, "_complex_supplement", lambda policy_id: profiles._freeze(supplement))
     resolved = Complex().resolve(ProcessorProfile.load())
     assert resolved.kind == 77 and resolved.storage_bits == 128
     assert resolved.model["component_kind"] == 8

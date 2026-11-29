@@ -26,6 +26,7 @@ assert 'fortranread' not in sys.modules
 sys.meta_path.insert(0, NoReader())
 sys.path.insert(0, sys.argv[1])
 from tools.probe_portability import COMPONENTS
+import tools.check_native_profile
 for _, module_name in COMPONENTS.values():
     importlib.import_module(module_name)
 

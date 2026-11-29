@@ -1,0 +1,307 @@
+{
+  "captured_utc": "2026-11-29T05:57:05.445295+00:00",
+  "cases": {
+    "cr": {
+      "input_hex": "410d0d420d",
+      "observations": {
+        "blank": "OK 2020202020202020",
+        "blank_after_rewind": "OK 2020202020202020",
+        "blank_again": "OK 4120202020202020",
+        "endfile": "OK 4220202020202020",
+        "endfile_after_rewind": "EOF",
+        "endfile_again": "OK 4120202020202020",
+        "first": "OK 4120202020202020",
+        "internal_after_eof": "OK 3137202020202020",
+        "internal_after_error": "OK 6F6F707320202020",
+        "internal_eof": "EOF",
+        "internal_error": "ERROR",
+        "last": "OK 2020202020202020",
+        "last_after_rewind": "OK 4220202020202020",
+        "last_again": "OK 4120202020202020",
+        "past_endfile": "ERROR",
+        "recovered": "OK 4120202020202020",
+        "rewound": "OK 4120202020202020"
+      }
+    },
+    "cr_unterminated": {
+      "input_hex": "410d0d42",
+      "observations": {
+        "blank": "OK 2020202020202020",
+        "blank_after_rewind": "OK 2020202020202020",
+        "blank_again": "OK 4120202020202020",
+        "endfile": "OK 4220202020202020",
+        "endfile_after_rewind": "EOF",
+        "endfile_again": "OK 4120202020202020",
+        "first": "OK 4120202020202020",
+        "internal_after_eof": "OK 3137202020202020",
+        "internal_after_error": "OK 6F6F707320202020",
+        "internal_eof": "EOF",
+        "internal_error": "ERROR",
+        "last": "OK 2020202020202020",
+        "last_after_rewind": "OK 4220202020202020",
+        "last_again": "OK 4120202020202020",
+        "past_endfile": "ERROR",
+        "recovered": "OK 4120202020202020",
+        "rewound": "OK 4120202020202020"
+      }
+    },
+    "crlf": {
+      "input_hex": "410d0a0d0a420d0a",
+      "observations": {
+        "blank": "OK 2020202020202020",
+        "blank_after_rewind": "OK 2020202020202020",
+        "blank_again": "OK 2020202020202020",
+        "endfile": "EOF",
+        "endfile_after_rewind": "EOF",
+        "endfile_again": "EOF",
+        "first": "OK 4120202020202020",
+        "internal_after_eof": "OK 3137202020202020",
+        "internal_after_error": "OK 6F6F707320202020",
+        "internal_eof": "EOF",
+        "internal_error": "ERROR",
+        "last": "OK 4220202020202020",
+        "last_after_rewind": "OK 4220202020202020",
+        "last_again": "OK 4220202020202020",
+        "past_endfile": "ERROR",
+        "recovered": "OK 4120202020202020",
+        "rewound": "OK 4120202020202020"
+      }
+    },
+    "crlf_unterminated": {
+      "input_hex": "410d0a0d0a42",
+      "observations": {
+        "blank": "OK 2020202020202020",
+        "blank_after_rewind": "OK 2020202020202020",
+        "blank_again": "OK 2020202020202020",
+        "endfile": "EOF",
+        "endfile_after_rewind": "EOF",
+        "endfile_again": "EOF",
+        "first": "OK 4120202020202020",
+        "internal_after_eof": "OK 3137202020202020",
+        "internal_after_error": "OK 6F6F707320202020",
+        "internal_eof": "EOF",
+        "internal_error": "ERROR",
+        "last": "OK 4220202020202020",
+        "last_after_rewind": "OK 4220202020202020",
+        "last_again": "OK 4220202020202020",
+        "past_endfile": "ERROR",
+        "recovered": "OK 4120202020202020",
+        "rewound": "OK 4120202020202020"
+      }
+    },
+    "lf": {
+      "input_hex": "410a0a420a",
+      "observations": {
+        "blank": "OK 2020202020202020",
+        "blank_after_rewind": "OK 2020202020202020",
+        "blank_again": "OK 2020202020202020",
+        "endfile": "EOF",
+        "endfile_after_rewind": "EOF",
+        "endfile_again": "EOF",
+        "first": "OK 4120202020202020",
+        "internal_after_eof": "OK 3137202020202020",
+        "internal_after_error": "OK 6F6F707320202020",
+        "internal_eof": "EOF",
+        "internal_error": "ERROR",
+        "last": "OK 4220202020202020",
+        "last_after_rewind": "OK 4220202020202020",
+        "last_again": "OK 4220202020202020",
+        "past_endfile": "ERROR",
+        "recovered": "OK 4120202020202020",
+        "rewound": "OK 4120202020202020"
+      }
+    },
+    "lf_unterminated": {
+      "input_hex": "410a0a42",
+      "observations": {
+        "blank": "OK 2020202020202020",
+        "blank_after_rewind": "OK 2020202020202020",
+        "blank_again": "OK 2020202020202020",
+        "endfile": "EOF",
+        "endfile_after_rewind": "EOF",
+        "endfile_again": "EOF",
+        "first": "OK 4120202020202020",
+        "internal_after_eof": "OK 3137202020202020",
+        "internal_after_error": "OK 6F6F707320202020",
+        "internal_eof": "EOF",
+        "internal_error": "ERROR",
+        "last": "OK 4220202020202020",
+        "last_after_rewind": "OK 4220202020202020",
+        "last_again": "OK 4220202020202020",
+        "past_endfile": "ERROR",
+        "recovered": "OK 4120202020202020",
+        "rewound": "OK 4120202020202020"
+      }
+    },
+    "mixed_cr": {
+      "input_hex": "410d0a0d42",
+      "observations": {
+        "blank": "OK 2020202020202020",
+        "blank_after_rewind": "OK 2020202020202020",
+        "blank_again": "OK 2020202020202020",
+        "endfile": "EOF",
+        "endfile_after_rewind": "EOF",
+        "endfile_again": "EOF",
+        "first": "OK 4120202020202020",
+        "internal_after_eof": "OK 3137202020202020",
+        "internal_after_error": "OK 6F6F707320202020",
+        "internal_eof": "EOF",
+        "internal_error": "ERROR",
+        "last": "OK 4220202020202020",
+        "last_after_rewind": "OK 4220202020202020",
+        "last_again": "OK 2020202020202020",
+        "past_endfile": "ERROR",
+        "recovered": "OK 4120202020202020",
+        "rewound": "OK 4120202020202020"
+      }
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        "/usr/local/bin/gfortran",
+        "-ffree-form",
+        "-std=f2023",
+        "-fno-automatic",
+        "-fno-align-commons",
+        "-fcheck=mem",
+        "-O3",
+        "-Wall",
+        "/__w/fortranread/fortranread/tests/reference/programs/source_sequences.f90",
+        "-o",
+        "/tmp/fortranread-source-probe-zty_t0fl/reference"
+      ],
+      "cwd": "/tmp/fortranread-source-probe-zty_t0fl",
+      "operation": "compile",
+      "path_prepend": "/usr/local/bin",
+      "returncode": 0,
+      "source_sha256": "95e854294a8a1d1bd08a9806baefc14f2a7c8bb1bab3eb75731f4d553daceff1",
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "/tmp/fortranread-source-probe-zty_t0fl/reference",
+        "/tmp/fortranread-source-probe-zty_t0fl/lf.dat"
+      ],
+      "cwd": "/tmp/fortranread-source-probe-zty_t0fl",
+      "operation": "execute",
+      "path_prepend": "/usr/local/bin",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "first OK 4120202020202020\nblank OK 2020202020202020\nblank_again OK 2020202020202020\nlast OK 4220202020202020\nendfile EOF\nendfile_again EOF\nlast_again OK 4220202020202020\nrewound OK 4120202020202020\nblank_after_rewind OK 2020202020202020\nlast_after_rewind OK 4220202020202020\nendfile_after_rewind EOF\npast_endfile ERROR\nrecovered OK 4120202020202020\ninternal_eof EOF\ninternal_after_eof OK 3137202020202020\ninternal_error ERROR\ninternal_after_error OK 6F6F707320202020\n"
+    },
+    {
+      "argv": [
+        "/tmp/fortranread-source-probe-zty_t0fl/reference",
+        "/tmp/fortranread-source-probe-zty_t0fl/lf_unterminated.dat"
+      ],
+      "cwd": "/tmp/fortranread-source-probe-zty_t0fl",
+      "operation": "execute",
+      "path_prepend": "/usr/local/bin",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "first OK 4120202020202020\nblank OK 2020202020202020\nblank_again OK 2020202020202020\nlast OK 4220202020202020\nendfile EOF\nendfile_again EOF\nlast_again OK 4220202020202020\nrewound OK 4120202020202020\nblank_after_rewind OK 2020202020202020\nlast_after_rewind OK 4220202020202020\nendfile_after_rewind EOF\npast_endfile ERROR\nrecovered OK 4120202020202020\ninternal_eof EOF\ninternal_after_eof OK 3137202020202020\ninternal_error ERROR\ninternal_after_error OK 6F6F707320202020\n"
+    },
+    {
+      "argv": [
+        "/tmp/fortranread-source-probe-zty_t0fl/reference",
+        "/tmp/fortranread-source-probe-zty_t0fl/crlf.dat"
+      ],
+      "cwd": "/tmp/fortranread-source-probe-zty_t0fl",
+      "operation": "execute",
+      "path_prepend": "/usr/local/bin",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "first OK 4120202020202020\nblank OK 2020202020202020\nblank_again OK 2020202020202020\nlast OK 4220202020202020\nendfile EOF\nendfile_again EOF\nlast_again OK 4220202020202020\nrewound OK 4120202020202020\nblank_after_rewind OK 2020202020202020\nlast_after_rewind OK 4220202020202020\nendfile_after_rewind EOF\npast_endfile ERROR\nrecovered OK 4120202020202020\ninternal_eof EOF\ninternal_after_eof OK 3137202020202020\ninternal_error ERROR\ninternal_after_error OK 6F6F707320202020\n"
+    },
+    {
+      "argv": [
+        "/tmp/fortranread-source-probe-zty_t0fl/reference",
+        "/tmp/fortranread-source-probe-zty_t0fl/crlf_unterminated.dat"
+      ],
+      "cwd": "/tmp/fortranread-source-probe-zty_t0fl",
+      "operation": "execute",
+      "path_prepend": "/usr/local/bin",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "first OK 4120202020202020\nblank OK 2020202020202020\nblank_again OK 2020202020202020\nlast OK 4220202020202020\nendfile EOF\nendfile_again EOF\nlast_again OK 4220202020202020\nrewound OK 4120202020202020\nblank_after_rewind OK 2020202020202020\nlast_after_rewind OK 4220202020202020\nendfile_after_rewind EOF\npast_endfile ERROR\nrecovered OK 4120202020202020\ninternal_eof EOF\ninternal_after_eof OK 3137202020202020\ninternal_error ERROR\ninternal_after_error OK 6F6F707320202020\n"
+    },
+    {
+      "argv": [
+        "/tmp/fortranread-source-probe-zty_t0fl/reference",
+        "/tmp/fortranread-source-probe-zty_t0fl/mixed_cr.dat"
+      ],
+      "cwd": "/tmp/fortranread-source-probe-zty_t0fl",
+      "operation": "execute",
+      "path_prepend": "/usr/local/bin",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "first OK 4120202020202020\nblank OK 2020202020202020\nblank_again OK 2020202020202020\nlast OK 4220202020202020\nendfile EOF\nendfile_again EOF\nlast_again OK 2020202020202020\nrewound OK 4120202020202020\nblank_after_rewind OK 2020202020202020\nlast_after_rewind OK 4220202020202020\nendfile_after_rewind EOF\npast_endfile ERROR\nrecovered OK 4120202020202020\ninternal_eof EOF\ninternal_after_eof OK 3137202020202020\ninternal_error ERROR\ninternal_after_error OK 6F6F707320202020\n"
+    },
+    {
+      "argv": [
+        "/tmp/fortranread-source-probe-zty_t0fl/reference",
+        "/tmp/fortranread-source-probe-zty_t0fl/cr.dat"
+      ],
+      "cwd": "/tmp/fortranread-source-probe-zty_t0fl",
+      "operation": "execute",
+      "path_prepend": "/usr/local/bin",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "first OK 4120202020202020\nblank OK 2020202020202020\nblank_again OK 4120202020202020\nlast OK 2020202020202020\nendfile OK 4220202020202020\nendfile_again OK 4120202020202020\nlast_again OK 4120202020202020\nrewound OK 4120202020202020\nblank_after_rewind OK 2020202020202020\nlast_after_rewind OK 4220202020202020\nendfile_after_rewind EOF\npast_endfile ERROR\nrecovered OK 4120202020202020\ninternal_eof EOF\ninternal_after_eof OK 3137202020202020\ninternal_error ERROR\ninternal_after_error OK 6F6F707320202020\n"
+    },
+    {
+      "argv": [
+        "/tmp/fortranread-source-probe-zty_t0fl/reference",
+        "/tmp/fortranread-source-probe-zty_t0fl/cr_unterminated.dat"
+      ],
+      "cwd": "/tmp/fortranread-source-probe-zty_t0fl",
+      "operation": "execute",
+      "path_prepend": "/usr/local/bin",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "first OK 4120202020202020\nblank OK 2020202020202020\nblank_again OK 4120202020202020\nlast OK 2020202020202020\nendfile OK 4220202020202020\nendfile_again OK 4120202020202020\nlast_again OK 4120202020202020\nrewound OK 4120202020202020\nblank_after_rewind OK 2020202020202020\nlast_after_rewind OK 4220202020202020\nendfile_after_rewind EOF\npast_endfile ERROR\nrecovered OK 4120202020202020\ninternal_eof EOF\ninternal_after_eof OK 3137202020202020\ninternal_error ERROR\ninternal_after_error OK 6F6F707320202020\n"
+    }
+  ],
+  "compiler": {
+    "banner": "GNU Fortran (GCC) 15.1.0\nCopyright (C) 2025 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+    "environment": {
+      "GFORTRAN_CONVERT_UNIT": null,
+      "GFORTRAN_DEFAULT_RECL": null,
+      "GFORTRAN_FORMATTED_BUFFER_SIZE": null,
+      "GFORTRAN_LIST_SEPARATOR": null,
+      "GFORTRAN_OPTIONAL_PLUS": null,
+      "GFORTRAN_STDERR_UNIT": null,
+      "GFORTRAN_STDIN_UNIT": null,
+      "GFORTRAN_STDOUT_UNIT": null,
+      "GFORTRAN_UNBUFFERED_ALL": null,
+      "GFORTRAN_UNBUFFERED_PRECONNECTED": null,
+      "GFORTRAN_UNFORMATTED_BUFFER_SIZE": null,
+      "LANG": "C.UTF-8",
+      "LC_ALL": "C.UTF-8",
+      "LC_NUMERIC": "C.UTF-8"
+    },
+    "executable": "/usr/local/bin/gfortran",
+    "runtime": {
+      "path": "/usr/local/lib64/libgfortran.so.5.0.0",
+      "sha256": "0a784f3165db487fc0f492c83e346db4cda44bbcd459904ad467ad355e7c4ec1"
+    },
+    "sha256": "f40c54f5dc2021ec345f47c576b55c6624d8b5b1beabc0e7f6ce2cf601ba16bc",
+    "target": "x86_64-linux-gnu",
+    "version": "15.1.0"
+  },
+  "flags": [
+    "-ffree-form",
+    "-std=f2023",
+    "-fno-automatic",
+    "-fno-align-commons",
+    "-fcheck=mem",
+    "-O3",
+    "-Wall"
+  ],
+  "profile_id": "gfortran-15.1.0-x86_64-linux-gnu",
+  "program_sha256": "95e854294a8a1d1bd08a9806baefc14f2a7c8bb1bab3eb75731f4d553daceff1",
+  "review_status": "unreviewed",
+  "schema_version": 1
+}

@@ -13,14 +13,17 @@ each host below: twenty combinations. Python 3.11 remains the package minimum.
 
 | Host | Architecture | GitHub runner | Qualification |
 | --- | --- | --- | --- |
-| Windows | x86-64 | `windows-2025` | Remote runs pending |
-| Linux | x86-64 | `ubuntu-24.04` | Remote runs pending |
-| macOS | Intel x86-64 | `macos-15-intel` | Remote runs pending |
-| macOS | Apple Silicon arm64 | `macos-15` | Remote runs pending |
+| Windows | x86-64 | `windows-2025` | Passed at `317e543` |
+| Linux | x86-64 | `ubuntu-24.04` | Passed at `317e543` |
+| macOS | Intel x86-64 | `macos-15-intel` | Passed at `317e543` |
+| macOS | Apple Silicon arm64 | `macos-15` | Passed at `317e543` |
 
-These are selected qualification targets, not completed support claims.
-CPython 3.11.0 on Windows x86-64 has local evidence; the complete matrix needs
-successful remote jobs for the revision being qualified. Other architectures,
+All twenty runtime jobs and the distribution/build gate passed for commit
+`317e543` in [runtime run 46231285627](https://github.com/k-sriram/fortranread/actions/runs/46231285627).
+The [verification record](verification/m12-ci-317e543.json) preserves public
+run/job results and artifact identities. Exact host details and resolved Python
+patch versions remain in the twenty runtime report artifacts; their contents
+have not yet been downloaded for local review. Other architectures,
 interpreters, prereleases and free-threaded Python are outside this matrix.
 
 The [runtime workflow](../.github/workflows/runtime.yml) builds one wheel and
@@ -132,24 +135,32 @@ unset. Pass `--image` with the digest when capturing in a container. The output
 directory must be empty. Interrupted/failed captures retain a failed manifest
 and available partial evidence; native process timeouts remain timeouts.
 
-The resulting profile is measured data with **no runtime policy binding**.
+[Linux capture run 46231285643](https://github.com/k-sriram/fortranread/actions/runs/46231285643)
+passed for the same `317e543` commit and uploaded `gnu-linux-candidate`
+(artifact ID `15298062078`). Its published ZIP SHA-256 is
+`b877d4c78d34955a6e30a78a09f1dc6f82b871c0cf0ffa9ecc452b99eb04abf7`.
+The ZIP was supplied locally and verified against that digest. All component,
+profile and original input hashes were checked. Its differences now have a
+[complete review](../tests/fixtures/reference/gnu-linux-15.1.0/review.json).
+
+The raw capture remains measured data. The derived [Linux profile](linux-profile.md)
+has a separately reviewed runtime policy binding.
 Per-component difference reports retain changed values, conditions, model/layout
 facts and raw diagnostics. Diagnostic changes are separated for review, rather
 than discarded or interpreted as universal error codes. Probe classification
 prose from the Windows baseline is not copied into Linux conclusions.
 
-Before GNU/Linux can be advertised, review and freeze its complete capture;
-classify each semantic difference as a processor choice, supported extension,
-invalid-operation boundary or library defect; implement any required behavior;
-and add an explicit reviewed binding with its own native regression gates.
-Shared policies need evidence of equivalence for their full supported boundary.
-Names, compiler versions, kind catalogues and copied hashes cannot grant a
-binding. Profile loading and subsequent reads must still work compiler-free.
+The reviewed Linux policy selects directed rounding and omits the Windows
+subnormal-promotion exceptions. Shared behavior is backed by Linux corpus
+replays. Its compiler, libgfortran, frontend and linked dependency identities
+are explicit; the raw capture stays unchanged. The native workflow now also
+runs `tools/check_native_profile.py` against that reviewed Linux baseline.
+Verification failure retains a report in the uploaded capture directory.
 
-The capture job succeeding means evidence was collected. M12 remains incomplete
-until the runtime matrix passes and both reviewed native profiles pass their
-own gates. GNU/macOS and other compiler vendors require separate future native
-measurements; macOS runtime jobs do not imply those profiles are supported.
+The earlier runtime matrix and capture passed at `317e543`. The new library
+binding, Linux corpus replays and native verification step still require a
+fresh remote run. M12 remains incomplete until those revised runtime/native
+gates pass. GNU/macOS and other compiler vendors require separate measurements.
 
 Runner availability and action behavior follow the official
 [GitHub runner documentation](https://docs.github.com/en/actions/reference/runners/github-hosted-runners),

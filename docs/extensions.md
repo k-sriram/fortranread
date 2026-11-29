@@ -106,7 +106,7 @@ supplement does not invent complex availability.
 A profile is validated measured data, not executable code or permission to
 reuse any compiler's behavior. `ProcessorProfile.policy_id` identifies a
 reviewed library policy binding, or is None for data-only profiles. The current
-binding is `gnu-15.1.0-mingw32-v1`. Its selection compares:
+bindings are `gnu-15.1.0-mingw32-v1` and `gnu-15.1.0-linux-gnu-v1`. Selection compares:
 
 - Recorded compiler version, target and executable SHA-256, and runtime SHA-256
   when present. A null runtime record stays null; it does not establish that
@@ -142,13 +142,18 @@ unverified processor behavior raise `UnsupportedFeatureError`; they do not
 silently use the Windows reference. Character record-service capabilities are
 checked separately against the actual adapter's documented representation.
 
-M12 will add a second reviewed binding for an independently captured GNU/Linux
-configuration. The internal selection can become a table of immutable evidence
-keys and policy identifiers without changing the public `policy_id`/capability
-queries. Each binding must explicitly select conversion, list-directed,
-formatted, source-positioning and binary policies plus supported kinds, with
-regression links for shared policies as well as any differences. Equality of
-a compiler version or kind catalogue alone is insufficient. There is no public
+M12 adds the [GNU/Linux binding](linux-profile.md) from independently captured
+and replayed evidence. Its dependency closure (including libc and the Fortran
+frontend) and original capture-manifest digest additionally participate in the
+key. Original captures stay frozen; the packaged Linux profile adds those
+binding fields to provenance and derives its own complex supplement. Removing
+or changing them produces a data-only profile.
+
+The immutable bindings explicitly select their conversion policies and complex
+measurements. Shared list/formatted/source/binary behavior has Linux evidence
+and compiler-independent replays as well as the original Windows regressions.
+The Linux native gate compares fresh captures with the reviewed Linux baseline.
+A compiler version or kind catalogue alone is insufficient. There is no public
 policy-registration hook, JSON code loading or automatic approval of a new build.
 
 Policy identifiers are opaque revision identifiers, not a compiler-name parser.

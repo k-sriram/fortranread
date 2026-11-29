@@ -1,0 +1,1037 @@
+{
+  "captured_utc": "2026-11-29T05:57:05.329247+00:00",
+  "case_manifest_sha256": "fd4ff956e13269152f6280f833f098310d5ce52857210338481efe0456324b30",
+  "cases": [
+    {
+      "compile_flags": [
+        "-ffree-form",
+        "-std=f2023",
+        "-fno-automatic",
+        "-fno-align-commons",
+        "-fcheck=mem",
+        "-O3",
+        "-Wall"
+      ],
+      "generated_files": {},
+      "id": "mixed-values",
+      "observations": {
+        "character_hex": "612062202020",
+        "condition": "OK",
+        "condition_iostat": "0",
+        "integer": "42",
+        "logical": "1",
+        "real32_bits": "3FC00000",
+        "real64_bits": "3DDB7CDFD9D7BDBB"
+      },
+      "program_sha256": "d4f89114401373e3c3a969561f7fe95e2406534551b809e2175e4954a48364bb"
+    },
+    {
+      "compile_flags": [
+        "-ffree-form",
+        "-std=f2023",
+        "-fno-automatic",
+        "-fno-align-commons",
+        "-fcheck=mem",
+        "-O3",
+        "-Wall"
+      ],
+      "generated_files": {},
+      "id": "record-consumption",
+      "observations": {
+        "first": "1 2 3",
+        "first_condition": "OK",
+        "first_condition_iostat": "0",
+        "last_condition": "EOF",
+        "last_condition_iostat": "-1",
+        "second": "7 8",
+        "second_condition": "OK",
+        "second_condition_iostat": "0"
+      },
+      "program_sha256": "d4f89114401373e3c3a969561f7fe95e2406534551b809e2175e4954a48364bb"
+    },
+    {
+      "compile_flags": [
+        "-ffree-form",
+        "-std=f2023",
+        "-fno-automatic",
+        "-fno-align-commons",
+        "-fcheck=mem",
+        "-O3",
+        "-Wall"
+      ],
+      "generated_files": {},
+      "id": "empty-file",
+      "observations": {
+        "condition": "EOF",
+        "condition_iostat": "-1"
+      },
+      "program_sha256": "d4f89114401373e3c3a969561f7fe95e2406534551b809e2175e4954a48364bb"
+    },
+    {
+      "compile_flags": [
+        "-ffree-form",
+        "-std=f2023",
+        "-fno-automatic",
+        "-fno-align-commons",
+        "-fcheck=mem",
+        "-O3",
+        "-Wall"
+      ],
+      "generated_files": {},
+      "id": "conversion-error",
+      "observations": {
+        "condition": "ERROR",
+        "condition_iostat": "5010"
+      },
+      "program_sha256": "d4f89114401373e3c3a969561f7fe95e2406534551b809e2175e4954a48364bb"
+    },
+    {
+      "compile_flags": [
+        "-ffree-form",
+        "-std=f2023",
+        "-fno-automatic",
+        "-fno-align-commons",
+        "-fcheck=mem",
+        "-O3",
+        "-Wall"
+      ],
+      "generated_files": {},
+      "id": "null-retains-value",
+      "observations": {
+        "condition": "OK",
+        "condition_iostat": "0",
+        "values": "1 20 3"
+      },
+      "program_sha256": "d4f89114401373e3c3a969561f7fe95e2406534551b809e2175e4954a48364bb"
+    },
+    {
+      "compile_flags": [
+        "-ffree-form",
+        "-std=f2023",
+        "-fno-automatic",
+        "-fno-align-commons",
+        "-fcheck=mem",
+        "-O3",
+        "-Wall"
+      ],
+      "generated_files": {},
+      "id": "slash-retains-suffix",
+      "observations": {
+        "condition": "OK",
+        "condition_iostat": "0",
+        "values": "1 20 30"
+      },
+      "program_sha256": "d4f89114401373e3c3a969561f7fe95e2406534551b809e2175e4954a48364bb"
+    },
+    {
+      "compile_flags": [
+        "-ffree-form",
+        "-std=f2023",
+        "-fno-automatic",
+        "-fno-align-commons",
+        "-fcheck=mem",
+        "-O3",
+        "-Wall"
+      ],
+      "generated_files": {},
+      "id": "empty-input-list",
+      "observations": {
+        "empty_condition": "OK",
+        "empty_condition_iostat": "0",
+        "next": "99",
+        "next_condition": "OK",
+        "next_condition_iostat": "0"
+      },
+      "program_sha256": "d4f89114401373e3c3a969561f7fe95e2406534551b809e2175e4954a48364bb"
+    },
+    {
+      "compile_flags": [
+        "-ffree-form",
+        "-std=f2023",
+        "-fno-automatic",
+        "-fno-align-commons",
+        "-fcheck=mem",
+        "-O3",
+        "-Wall"
+      ],
+      "generated_files": {},
+      "id": "records-lf",
+      "observations": {
+        "last_condition": "EOF",
+        "last_condition_iostat": "-1",
+        "record_1": "414220202020",
+        "record_2": "434445462020",
+        "record_3": "5A2020202020",
+        "records": "3"
+      },
+      "program_sha256": "d4f89114401373e3c3a969561f7fe95e2406534551b809e2175e4954a48364bb"
+    },
+    {
+      "compile_flags": [
+        "-ffree-form",
+        "-std=f2023",
+        "-fno-automatic",
+        "-fno-align-commons",
+        "-fcheck=mem",
+        "-O3",
+        "-Wall"
+      ],
+      "generated_files": {},
+      "id": "records-crlf",
+      "observations": {
+        "last_condition": "EOF",
+        "last_condition_iostat": "-1",
+        "record_1": "414220202020",
+        "record_2": "434445462020",
+        "record_3": "5A2020202020",
+        "records": "3"
+      },
+      "program_sha256": "d4f89114401373e3c3a969561f7fe95e2406534551b809e2175e4954a48364bb"
+    },
+    {
+      "compile_flags": [
+        "-ffree-form",
+        "-std=f2023",
+        "-fno-automatic",
+        "-fno-align-commons",
+        "-fcheck=mem",
+        "-O3",
+        "-Wall"
+      ],
+      "generated_files": {},
+      "id": "records-cr",
+      "observations": {
+        "last_condition": "EOF",
+        "last_condition_iostat": "-1",
+        "record_1": "414220202020",
+        "record_2": "434445462020",
+        "record_3": "5A2020202020",
+        "records": "3"
+      },
+      "program_sha256": "d4f89114401373e3c3a969561f7fe95e2406534551b809e2175e4954a48364bb"
+    },
+    {
+      "compile_flags": [
+        "-ffree-form",
+        "-std=f2023",
+        "-fno-automatic",
+        "-fno-align-commons",
+        "-fcheck=mem",
+        "-O3",
+        "-Wall"
+      ],
+      "generated_files": {},
+      "id": "incomplete-final-record",
+      "observations": {
+        "last_condition": "EOF",
+        "last_condition_iostat": "-1",
+        "record_1": "414220202020",
+        "record_2": "434445462020",
+        "record_3": "5A2020202020",
+        "records": "3"
+      },
+      "program_sha256": "d4f89114401373e3c3a969561f7fe95e2406534551b809e2175e4954a48364bb"
+    },
+    {
+      "compile_flags": [
+        "-ffree-form",
+        "-std=f2023",
+        "-fno-automatic",
+        "-fno-align-commons",
+        "-fcheck=mem",
+        "-O3",
+        "-Wall"
+      ],
+      "generated_files": {},
+      "id": "embedded-cr-separator",
+      "observations": {
+        "last_condition": "EOF",
+        "last_condition_iostat": "-1",
+        "record_1": "412020202020",
+        "record_2": "422020202020",
+        "records": "2"
+      },
+      "program_sha256": "d4f89114401373e3c3a969561f7fe95e2406534551b809e2175e4954a48364bb"
+    },
+    {
+      "compile_flags": [
+        "-ffree-form",
+        "-std=f2023",
+        "-fno-automatic",
+        "-fno-align-commons",
+        "-fcheck=mem",
+        "-O3",
+        "-Wall"
+      ],
+      "generated_files": {},
+      "id": "external-multibyte-data",
+      "observations": {
+        "last_condition": "EOF",
+        "last_condition_iostat": "-1",
+        "record_1": "41C3A980FF5A",
+        "records": "1"
+      },
+      "program_sha256": "d4f89114401373e3c3a969561f7fe95e2406534551b809e2175e4954a48364bb"
+    },
+    {
+      "compile_flags": [
+        "-ffree-form",
+        "-std=f2023",
+        "-fno-automatic",
+        "-fno-align-commons",
+        "-fcheck=mem",
+        "-O3",
+        "-Wall"
+      ],
+      "generated_files": {},
+      "id": "internal-control-bytes",
+      "observations": {
+        "character_hex": "410A420D435A2020",
+        "condition": "OK",
+        "condition_iostat": "0"
+      },
+      "program_sha256": "d4f89114401373e3c3a969561f7fe95e2406534551b809e2175e4954a48364bb"
+    },
+    {
+      "compile_flags": [
+        "-ffree-form",
+        "-std=f2023",
+        "-fno-automatic",
+        "-fno-align-commons",
+        "-fcheck=mem",
+        "-O3",
+        "-Wall"
+      ],
+      "generated_files": {},
+      "id": "internal-statement-restart",
+      "observations": {
+        "first": "12",
+        "first_condition": "OK",
+        "first_condition_iostat": "0",
+        "second": "12",
+        "second_condition": "OK",
+        "second_condition_iostat": "0"
+      },
+      "program_sha256": "d4f89114401373e3c3a969561f7fe95e2406534551b809e2175e4954a48364bb"
+    },
+    {
+      "compile_flags": [
+        "-ffree-form",
+        "-std=f2023",
+        "-fno-automatic",
+        "-fno-align-commons",
+        "-fcheck=mem",
+        "-O3",
+        "-Wall"
+      ],
+      "generated_files": {},
+      "id": "internal-record-array",
+      "observations": {
+        "first": "1 2 3",
+        "first_condition": "OK",
+        "first_condition_iostat": "0",
+        "second": "1",
+        "second_condition": "OK",
+        "second_condition_iostat": "0"
+      },
+      "program_sha256": "d4f89114401373e3c3a969561f7fe95e2406534551b809e2175e4954a48364bb"
+    },
+    {
+      "compile_flags": [
+        "-ffree-form",
+        "-std=f2023",
+        "-fno-automatic",
+        "-fno-align-commons",
+        "-fcheck=mem",
+        "-O3",
+        "-Wall"
+      ],
+      "generated_files": {},
+      "id": "all-internal-character-codes",
+      "observations": {
+        "character_hex": "000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F303132333435363738393A3B3C3D3E3F404142434445464748494A4B4C4D4E4F505152535455565758595A5B5C5D5E5F606162636465666768696A6B6C6D6E6F707172737475767778797A7B7C7D7E7F808182838485868788898A8B8C8D8E8F909192939495969798999A9B9C9D9E9FA0A1A2A3A4A5A6A7A8A9AAABACADAEAFB0B1B2B3B4B5B6B7B8B9BABBBCBDBEBFC0C1C2C3C4C5C6C7C8C9CACBCCCDCECFD0D1D2D3D4D5D6D7D8D9DADBDCDDDEDFE0E1E2E3E4E5E6E7E8E9EAEBECEDEEEFF0F1F2F3F4F5F6F7F8F9FAFBFCFDFEFF",
+        "condition": "OK",
+        "condition_iostat": "0"
+      },
+      "program_sha256": "d4f89114401373e3c3a969561f7fe95e2406534551b809e2175e4954a48364bb"
+    },
+    {
+      "compile_flags": [
+        "-ffree-form",
+        "-std=f2023",
+        "-fno-automatic",
+        "-fno-align-commons",
+        "-fcheck=mem",
+        "-O3",
+        "-Wall"
+      ],
+      "generated_files": {},
+      "id": "all-external-data-codes",
+      "observations": {
+        "character_hex": "000102030405060708090B0C0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F303132333435363738393A3B3C3D3E3F404142434445464748494A4B4C4D4E4F505152535455565758595A5B5C5D5E5F606162636465666768696A6B6C6D6E6F707172737475767778797A7B7C7D7E7F808182838485868788898A8B8C8D8E8F909192939495969798999A9B9C9D9E9FA0A1A2A3A4A5A6A7A8A9AAABACADAEAFB0B1B2B3B4B5B6B7B8B9BABBBCBDBEBFC0C1C2C3C4C5C6C7C8C9CACBCCCDCECFD0D1D2D3D4D5D6D7D8D9DADBDCDDDEDFE0E1E2E3E4E5E6E7E8E9EAEBECEDEEEFF0F1F2F3F4F5F6F7F8F9FAFBFCFDFEFF",
+        "condition": "OK",
+        "condition_iostat": "0"
+      },
+      "program_sha256": "d4f89114401373e3c3a969561f7fe95e2406534551b809e2175e4954a48364bb"
+    },
+    {
+      "compile_flags": [
+        "-ffree-form",
+        "-std=f2023",
+        "-fno-automatic",
+        "-fno-align-commons",
+        "-fcheck=mem",
+        "-O3",
+        "-Wall"
+      ],
+      "generated_files": {},
+      "id": "character-field-width",
+      "observations": {
+        "short_condition": "OK",
+        "short_condition_iostat": "0",
+        "short_hex": "414243202020",
+        "wide_condition": "OK",
+        "wide_condition_iostat": "0",
+        "wide_hex": "48494A4B4C4D"
+      },
+      "program_sha256": "d4f89114401373e3c3a969561f7fe95e2406534551b809e2175e4954a48364bb"
+    },
+    {
+      "compile_flags": [
+        "-ffree-form",
+        "-std=f2023",
+        "-fno-automatic",
+        "-fno-align-commons",
+        "-fcheck=mem",
+        "-O3",
+        "-Wall"
+      ],
+      "generated_files": {},
+      "id": "default-connection-modes",
+      "observations": {
+        "blank": "NULL",
+        "decimal": "POINT",
+        "encoding": "UNKNOWN",
+        "pad": "YES",
+        "round": "PROCESSOR_DEFINED"
+      },
+      "program_sha256": "d4f89114401373e3c3a969561f7fe95e2406534551b809e2175e4954a48364bb"
+    },
+    {
+      "compile_flags": [
+        "-ffree-form",
+        "-std=f2023",
+        "-fno-automatic",
+        "-fno-align-commons",
+        "-fcheck=mem",
+        "-O3",
+        "-Wall"
+      ],
+      "generated_files": {
+        "records.bin": {
+          "hex": "0c0000000100000002000000030000000c00000004000000f9ffffff04000000",
+          "sha256": "506d7b928823d1e4b3b0572fefbdd2d49da8309c213b23ef2b91969e0e982bb8"
+        }
+      },
+      "id": "binary-records",
+      "observations": {
+        "backspace_condition": "OK",
+        "backspace_condition_iostat": "0",
+        "backspace_values": "1 2 3",
+        "first": "1",
+        "first_condition": "OK",
+        "first_condition_iostat": "0",
+        "second": "-7",
+        "second_condition": "OK",
+        "second_condition_iostat": "0"
+      },
+      "program_sha256": "d4f89114401373e3c3a969561f7fe95e2406534551b809e2175e4954a48364bb"
+    },
+    {
+      "compile_flags": [
+        "-ffree-form",
+        "-std=f2023",
+        "-fno-automatic",
+        "-fno-align-commons",
+        "-fcheck=mem",
+        "-O3",
+        "-Wall",
+        "-fmax-subrecord-length=8"
+      ],
+      "generated_files": {
+        "records.bin": {
+          "hex": "f8ffffff0100000002000000080000000400000003000000fcffffff04000000f9ffffff04000000",
+          "sha256": "60bd4ce1e1864a0f679b5e0e82ce49e2ecc05d70e503b33854682009b41ef683"
+        }
+      },
+      "id": "binary-chained-records",
+      "observations": {
+        "backspace_condition": "OK",
+        "backspace_condition_iostat": "0",
+        "backspace_values": "1 2 3",
+        "first": "1",
+        "first_condition": "OK",
+        "first_condition_iostat": "0",
+        "second": "-7",
+        "second_condition": "OK",
+        "second_condition_iostat": "0"
+      },
+      "program_sha256": "d4f89114401373e3c3a969561f7fe95e2406534551b809e2175e4954a48364bb"
+    }
+  ],
+  "catalogue": {
+    "character_kinds": [
+      1,
+      4
+    ],
+    "character_storage_size": 8,
+    "default_character": 1,
+    "default_integer": 4,
+    "default_logical": 4,
+    "default_real": 4,
+    "double_precision": 8,
+    "file_storage_size": 8,
+    "integer_kinds": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "logical_kinds": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "numeric_storage_size": 32,
+    "real_kinds": [
+      4,
+      8,
+      10,
+      16
+    ]
+  },
+  "commands": [
+    {
+      "argv": [
+        "/usr/local/bin/gfortran",
+        "-ffree-form",
+        "-std=f2023",
+        "-fno-automatic",
+        "-fno-align-commons",
+        "-fcheck=mem",
+        "-O3",
+        "-Wall",
+        "/__w/fortranread/fortranread/tests/reference/programs/catalogue.f90",
+        "-o",
+        "/tmp/fortranread-probe-0kqxt86n/catalogue/reference"
+      ],
+      "cwd": "/tmp/fortranread-probe-0kqxt86n/catalogue",
+      "operation": "compile",
+      "path_prepend": "/usr/local/bin",
+      "returncode": 0,
+      "source_sha256": "6e45d46b95ea19c0112fe3b05c5a2b3610e56e7212b57d12d444d66dd738e486",
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "/tmp/fortranread-probe-0kqxt86n/catalogue/reference"
+      ],
+      "cwd": "/tmp/fortranread-probe-0kqxt86n/catalogue",
+      "operation": "execute",
+      "path_prepend": "/usr/local/bin",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "integer_kinds 1 2 4 8 16\nreal_kinds 4 8 10 16\nlogical_kinds 1 2 4 8 16\ncharacter_kinds 1 4\ndefault_integer 4\ndefault_real 4\ndouble_precision 8\ndefault_logical 4\ndefault_character 1\nfile_storage_size 8\nnumeric_storage_size 32\ncharacter_storage_size 8\n"
+    },
+    {
+      "argv": [
+        "/usr/local/bin/gfortran",
+        "-ffree-form",
+        "-std=f2023",
+        "-fno-automatic",
+        "-fno-align-commons",
+        "-fcheck=mem",
+        "-O3",
+        "-Wall",
+        "/tmp/fortranread-probe-0kqxt86n/models.f90",
+        "-o",
+        "/tmp/fortranread-probe-0kqxt86n/models/reference"
+      ],
+      "cwd": "/tmp/fortranread-probe-0kqxt86n/models",
+      "operation": "compile",
+      "path_prepend": "/usr/local/bin",
+      "returncode": 0,
+      "source_sha256": "4e4469615f19af76491cf8e3307ad8a7d8e0566f2c44c191229729229f5300a0",
+      "stderr": "/tmp/fortranread-probe-0kqxt86n/models.f90:33:51:\n\n   33 | print '(a,1x,z16.16)', 'real_4_one_bits', transfer(1.0_4,0_int64)\n      |                                                   1\nWarning: Intrinsic TRANSFER at (1) has partly undefined result: source size 4 < result size 8 [-Wsurprising]\n",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "/tmp/fortranread-probe-0kqxt86n/models/reference"
+      ],
+      "cwd": "/tmp/fortranread-probe-0kqxt86n/models",
+      "operation": "execute",
+      "path_prepend": "/usr/local/bin",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "integer_1 8 -128 127\ninteger_2 16 -32768 32767\ninteger_4 32 -2147483648 2147483647\ninteger_8 64 -9223372036854775808 9223372036854775807\ninteger_16 128 -170141183460469231731687303715884105728 170141183460469231731687303715884105727\nreal_4 32 2 24 -125 128 6 37\nreal_4_huge      3.402823466385288598117041834845169254E+00038\nreal_4_tiny      1.175494350822287507968736537222245678E-00038\nreal_4_one_bits 3F800000\nreal_8 64 2 53 -1021 1024 15 307\nreal_8_huge      1.797693134862315708145274237317043568E+00308\nreal_8_tiny      2.225073858507201383090232717332404064E-00308\nreal_8_one_bits 3FF0000000000000\nreal_10 128 2 64 -16381 16384 18 4931\nreal_10_huge      1.189731495357231765021263853030970205E+04932\nreal_10_tiny      3.362103143112093506262677817321752603E-04932\nreal_16 128 2 113 -16381 16384 33 4931\nreal_16_huge      1.189731495357231765085759326628007016E+04932\nreal_16_tiny      3.362103143112093506262677817321752603E-04932\nlogical_1 8\nlogical_1_true_hex 01\nlogical_1_false_hex 00\nlogical_2 16\nlogical_2_true_hex 0100\nlogical_2_false_hex 0000\nlogical_4 32\nlogical_4_true_hex 01000000\nlogical_4_false_hex 00000000\nlogical_8 64\nlogical_8_true_hex 0100000000000000\nlogical_8_false_hex 0000000000000000\nlogical_16 128\nlogical_16_true_hex 01000000000000000000000000000000\nlogical_16_false_hex 00000000000000000000000000000000\ncharacter_1 8 65\ncharacter_4 32 65\n"
+    },
+    {
+      "argv": [
+        "/usr/local/bin/gfortran",
+        "-ffree-form",
+        "-std=f2023",
+        "-fno-automatic",
+        "-fno-align-commons",
+        "-fcheck=mem",
+        "-O3",
+        "-Wall",
+        "/__w/fortranread/fortranread/tests/reference/programs/cases.f90",
+        "-o",
+        "/tmp/fortranread-probe-0kqxt86n/cases/compile-0/reference"
+      ],
+      "cwd": "/tmp/fortranread-probe-0kqxt86n/cases/compile-0",
+      "operation": "compile",
+      "path_prepend": "/usr/local/bin",
+      "returncode": 0,
+      "source_sha256": "d4f89114401373e3c3a969561f7fe95e2406534551b809e2175e4954a48364bb",
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "/tmp/fortranread-probe-0kqxt86n/cases/compile-0/reference",
+        "mixed"
+      ],
+      "cwd": "/tmp/fortranread-probe-0kqxt86n/cases/mixed-values",
+      "operation": "execute",
+      "path_prepend": "/usr/local/bin",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "condition OK\ncondition_iostat 0\ninteger 42\nreal32_bits 3FC00000\nreal64_bits 3DDB7CDFD9D7BDBB\nlogical 1\ncharacter_hex 612062202020\n"
+    },
+    {
+      "argv": [
+        "/tmp/fortranread-probe-0kqxt86n/cases/compile-0/reference",
+        "sequence"
+      ],
+      "cwd": "/tmp/fortranread-probe-0kqxt86n/cases/record-consumption",
+      "operation": "execute",
+      "path_prepend": "/usr/local/bin",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "first_condition OK\nfirst_condition_iostat 0\nfirst 1 2 3\nsecond_condition OK\nsecond_condition_iostat 0\nsecond 7 8\nlast_condition EOF\nlast_condition_iostat -1\n"
+    },
+    {
+      "argv": [
+        "/tmp/fortranread-probe-0kqxt86n/cases/compile-0/reference",
+        "eof"
+      ],
+      "cwd": "/tmp/fortranread-probe-0kqxt86n/cases/empty-file",
+      "operation": "execute",
+      "path_prepend": "/usr/local/bin",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "condition EOF\ncondition_iostat -1\n"
+    },
+    {
+      "argv": [
+        "/tmp/fortranread-probe-0kqxt86n/cases/compile-0/reference",
+        "error"
+      ],
+      "cwd": "/tmp/fortranread-probe-0kqxt86n/cases/conversion-error",
+      "operation": "execute",
+      "path_prepend": "/usr/local/bin",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "condition ERROR\ncondition_iostat 5010\n"
+    },
+    {
+      "argv": [
+        "/tmp/fortranread-probe-0kqxt86n/cases/compile-0/reference",
+        "null_slash"
+      ],
+      "cwd": "/tmp/fortranread-probe-0kqxt86n/cases/null-retains-value",
+      "operation": "execute",
+      "path_prepend": "/usr/local/bin",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "condition OK\ncondition_iostat 0\nvalues 1 20 3\n"
+    },
+    {
+      "argv": [
+        "/tmp/fortranread-probe-0kqxt86n/cases/compile-0/reference",
+        "null_slash"
+      ],
+      "cwd": "/tmp/fortranread-probe-0kqxt86n/cases/slash-retains-suffix",
+      "operation": "execute",
+      "path_prepend": "/usr/local/bin",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "condition OK\ncondition_iostat 0\nvalues 1 20 30\n"
+    },
+    {
+      "argv": [
+        "/tmp/fortranread-probe-0kqxt86n/cases/compile-0/reference",
+        "empty"
+      ],
+      "cwd": "/tmp/fortranread-probe-0kqxt86n/cases/empty-input-list",
+      "operation": "execute",
+      "path_prepend": "/usr/local/bin",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "empty_condition OK\nempty_condition_iostat 0\nnext_condition OK\nnext_condition_iostat 0\nnext 99\n"
+    },
+    {
+      "argv": [
+        "/tmp/fortranread-probe-0kqxt86n/cases/compile-0/reference",
+        "lines"
+      ],
+      "cwd": "/tmp/fortranread-probe-0kqxt86n/cases/records-lf",
+      "operation": "execute",
+      "path_prepend": "/usr/local/bin",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "record_1 414220202020\nrecord_2 434445462020\nrecord_3 5A2020202020\nrecords 3\nlast_condition EOF\nlast_condition_iostat -1\n"
+    },
+    {
+      "argv": [
+        "/tmp/fortranread-probe-0kqxt86n/cases/compile-0/reference",
+        "lines"
+      ],
+      "cwd": "/tmp/fortranread-probe-0kqxt86n/cases/records-crlf",
+      "operation": "execute",
+      "path_prepend": "/usr/local/bin",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "record_1 414220202020\nrecord_2 434445462020\nrecord_3 5A2020202020\nrecords 3\nlast_condition EOF\nlast_condition_iostat -1\n"
+    },
+    {
+      "argv": [
+        "/tmp/fortranread-probe-0kqxt86n/cases/compile-0/reference",
+        "lines"
+      ],
+      "cwd": "/tmp/fortranread-probe-0kqxt86n/cases/records-cr",
+      "operation": "execute",
+      "path_prepend": "/usr/local/bin",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "record_1 414220202020\nrecord_2 434445462020\nrecord_3 5A2020202020\nrecords 3\nlast_condition EOF\nlast_condition_iostat -1\n"
+    },
+    {
+      "argv": [
+        "/tmp/fortranread-probe-0kqxt86n/cases/compile-0/reference",
+        "lines"
+      ],
+      "cwd": "/tmp/fortranread-probe-0kqxt86n/cases/incomplete-final-record",
+      "operation": "execute",
+      "path_prepend": "/usr/local/bin",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "record_1 414220202020\nrecord_2 434445462020\nrecord_3 5A2020202020\nrecords 3\nlast_condition EOF\nlast_condition_iostat -1\n"
+    },
+    {
+      "argv": [
+        "/tmp/fortranread-probe-0kqxt86n/cases/compile-0/reference",
+        "lines"
+      ],
+      "cwd": "/tmp/fortranread-probe-0kqxt86n/cases/embedded-cr-separator",
+      "operation": "execute",
+      "path_prepend": "/usr/local/bin",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "record_1 412020202020\nrecord_2 422020202020\nrecords 2\nlast_condition EOF\nlast_condition_iostat -1\n"
+    },
+    {
+      "argv": [
+        "/tmp/fortranread-probe-0kqxt86n/cases/compile-0/reference",
+        "lines"
+      ],
+      "cwd": "/tmp/fortranread-probe-0kqxt86n/cases/external-multibyte-data",
+      "operation": "execute",
+      "path_prepend": "/usr/local/bin",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "record_1 41C3A980FF5A\nrecords 1\nlast_condition EOF\nlast_condition_iostat -1\n"
+    },
+    {
+      "argv": [
+        "/tmp/fortranread-probe-0kqxt86n/cases/compile-0/reference",
+        "internal_bytes"
+      ],
+      "cwd": "/tmp/fortranread-probe-0kqxt86n/cases/internal-control-bytes",
+      "operation": "execute",
+      "path_prepend": "/usr/local/bin",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "condition OK\ncondition_iostat 0\ncharacter_hex 410A420D435A2020\n"
+    },
+    {
+      "argv": [
+        "/tmp/fortranread-probe-0kqxt86n/cases/compile-0/reference",
+        "internal_restart"
+      ],
+      "cwd": "/tmp/fortranread-probe-0kqxt86n/cases/internal-statement-restart",
+      "operation": "execute",
+      "path_prepend": "/usr/local/bin",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "first_condition OK\nfirst_condition_iostat 0\nfirst 12\nsecond_condition OK\nsecond_condition_iostat 0\nsecond 12\n"
+    },
+    {
+      "argv": [
+        "/tmp/fortranread-probe-0kqxt86n/cases/compile-0/reference",
+        "internal_array"
+      ],
+      "cwd": "/tmp/fortranread-probe-0kqxt86n/cases/internal-record-array",
+      "operation": "execute",
+      "path_prepend": "/usr/local/bin",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "first_condition OK\nfirst_condition_iostat 0\nfirst 1 2 3\nsecond_condition OK\nsecond_condition_iostat 0\nsecond 1\n"
+    },
+    {
+      "argv": [
+        "/tmp/fortranread-probe-0kqxt86n/cases/compile-0/reference",
+        "all_codes"
+      ],
+      "cwd": "/tmp/fortranread-probe-0kqxt86n/cases/all-internal-character-codes",
+      "operation": "execute",
+      "path_prepend": "/usr/local/bin",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "condition OK\ncondition_iostat 0\ncharacter_hex 000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F303132333435363738393A3B3C3D3E3F404142434445464748494A4B4C4D4E4F505152535455565758595A5B5C5D5E5F606162636465666768696A6B6C6D6E6F707172737475767778797A7B7C7D7E7F808182838485868788898A8B8C8D8E8F909192939495969798999A9B9C9D9E9FA0A1A2A3A4A5A6A7A8A9AAABACADAEAFB0B1B2B3B4B5B6B7B8B9BABBBCBDBEBFC0C1C2C3C4C5C6C7C8C9CACBCCCDCECFD0D1D2D3D4D5D6D7D8D9DADBDCDDDEDFE0E1E2E3E4E5E6E7E8E9EAEBECEDEEEFF0F1F2F3F4F5F6F7F8F9FAFBFCFDFEFF\n"
+    },
+    {
+      "argv": [
+        "/tmp/fortranread-probe-0kqxt86n/cases/compile-0/reference",
+        "external_codes"
+      ],
+      "cwd": "/tmp/fortranread-probe-0kqxt86n/cases/all-external-data-codes",
+      "operation": "execute",
+      "path_prepend": "/usr/local/bin",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "condition OK\ncondition_iostat 0\ncharacter_hex 000102030405060708090B0C0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F303132333435363738393A3B3C3D3E3F404142434445464748494A4B4C4D4E4F505152535455565758595A5B5C5D5E5F606162636465666768696A6B6C6D6E6F707172737475767778797A7B7C7D7E7F808182838485868788898A8B8C8D8E8F909192939495969798999A9B9C9D9E9FA0A1A2A3A4A5A6A7A8A9AAABACADAEAFB0B1B2B3B4B5B6B7B8B9BABBBCBDBEBFC0C1C2C3C4C5C6C7C8C9CACBCCCDCECFD0D1D2D3D4D5D6D7D8D9DADBDCDDDEDFE0E1E2E3E4E5E6E7E8E9EAEBECEDEEEFF0F1F2F3F4F5F6F7F8F9FAFBFCFDFEFF\n"
+    },
+    {
+      "argv": [
+        "/tmp/fortranread-probe-0kqxt86n/cases/compile-0/reference",
+        "fields"
+      ],
+      "cwd": "/tmp/fortranread-probe-0kqxt86n/cases/character-field-width",
+      "operation": "execute",
+      "path_prepend": "/usr/local/bin",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "wide_condition OK\nwide_condition_iostat 0\nwide_hex 48494A4B4C4D\nshort_condition OK\nshort_condition_iostat 0\nshort_hex 414243202020\n"
+    },
+    {
+      "argv": [
+        "/tmp/fortranread-probe-0kqxt86n/cases/compile-0/reference",
+        "modes"
+      ],
+      "cwd": "/tmp/fortranread-probe-0kqxt86n/cases/default-connection-modes",
+      "operation": "execute",
+      "path_prepend": "/usr/local/bin",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "decimal POINT\nblank NULL\npad YES\nround PROCESSOR_DEFINED\nencoding UNKNOWN\n"
+    },
+    {
+      "argv": [
+        "/tmp/fortranread-probe-0kqxt86n/cases/compile-0/reference",
+        "binary"
+      ],
+      "cwd": "/tmp/fortranread-probe-0kqxt86n/cases/binary-records",
+      "operation": "execute",
+      "path_prepend": "/usr/local/bin",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "first_condition OK\nfirst_condition_iostat 0\nfirst 1\nsecond_condition OK\nsecond_condition_iostat 0\nsecond -7\nbackspace_condition OK\nbackspace_condition_iostat 0\nbackspace_values 1 2 3\n"
+    },
+    {
+      "argv": [
+        "/usr/local/bin/gfortran",
+        "-ffree-form",
+        "-std=f2023",
+        "-fno-automatic",
+        "-fno-align-commons",
+        "-fcheck=mem",
+        "-O3",
+        "-Wall",
+        "-fmax-subrecord-length=8",
+        "/__w/fortranread/fortranread/tests/reference/programs/cases.f90",
+        "-o",
+        "/tmp/fortranread-probe-0kqxt86n/cases/compile-1/reference"
+      ],
+      "cwd": "/tmp/fortranread-probe-0kqxt86n/cases/compile-1",
+      "operation": "compile",
+      "path_prepend": "/usr/local/bin",
+      "returncode": 0,
+      "source_sha256": "d4f89114401373e3c3a969561f7fe95e2406534551b809e2175e4954a48364bb",
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "/tmp/fortranread-probe-0kqxt86n/cases/compile-1/reference",
+        "binary"
+      ],
+      "cwd": "/tmp/fortranread-probe-0kqxt86n/cases/binary-chained-records",
+      "operation": "execute",
+      "path_prepend": "/usr/local/bin",
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "first_condition OK\nfirst_condition_iostat 0\nfirst 1\nsecond_condition OK\nsecond_condition_iostat 0\nsecond -7\nbackspace_condition OK\nbackspace_condition_iostat 0\nbackspace_values 1 2 3\n"
+    }
+  ],
+  "compiler": {
+    "banner": "GNU Fortran (GCC) 15.1.0\nCopyright (C) 2025 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+    "environment": {
+      "GFORTRAN_CONVERT_UNIT": null,
+      "GFORTRAN_DEFAULT_RECL": null,
+      "GFORTRAN_FORMATTED_BUFFER_SIZE": null,
+      "GFORTRAN_LIST_SEPARATOR": null,
+      "GFORTRAN_OPTIONAL_PLUS": null,
+      "GFORTRAN_STDERR_UNIT": null,
+      "GFORTRAN_STDIN_UNIT": null,
+      "GFORTRAN_STDOUT_UNIT": null,
+      "GFORTRAN_UNBUFFERED_ALL": null,
+      "GFORTRAN_UNBUFFERED_PRECONNECTED": null,
+      "GFORTRAN_UNFORMATTED_BUFFER_SIZE": null,
+      "LANG": "C.UTF-8",
+      "LC_ALL": "C.UTF-8",
+      "LC_NUMERIC": "C.UTF-8"
+    },
+    "executable": "/usr/local/bin/gfortran",
+    "runtime": {
+      "path": "/usr/local/lib64/libgfortran.so.5.0.0",
+      "sha256": "0a784f3165db487fc0f492c83e346db4cda44bbcd459904ad467ad355e7c4ec1"
+    },
+    "sha256": "f40c54f5dc2021ec345f47c576b55c6624d8b5b1beabc0e7f6ce2cf601ba16bc",
+    "target": "x86_64-linux-gnu",
+    "version": "15.1.0"
+  },
+  "generated_model_source_sha256": "4e4469615f19af76491cf8e3307ad8a7d8e0566f2c44c191229729229f5300a0",
+  "models": {
+    "character": {
+      "1": {
+        "A_code": 65,
+        "unit_bits": 8
+      },
+      "4": {
+        "A_code": 65,
+        "unit_bits": 32
+      }
+    },
+    "integer": {
+      "1": {
+        "maximum": "127",
+        "minimum": "-128",
+        "storage_bits": 8
+      },
+      "16": {
+        "maximum": "170141183460469231731687303715884105727",
+        "minimum": "-170141183460469231731687303715884105728",
+        "storage_bits": 128
+      },
+      "2": {
+        "maximum": "32767",
+        "minimum": "-32768",
+        "storage_bits": 16
+      },
+      "4": {
+        "maximum": "2147483647",
+        "minimum": "-2147483648",
+        "storage_bits": 32
+      },
+      "8": {
+        "maximum": "9223372036854775807",
+        "minimum": "-9223372036854775808",
+        "storage_bits": 64
+      }
+    },
+    "logical": {
+      "1": {
+        "false_hex": "00",
+        "storage_bits": 8,
+        "true_hex": "01"
+      },
+      "16": {
+        "false_hex": "00000000000000000000000000000000",
+        "storage_bits": 128,
+        "true_hex": "01000000000000000000000000000000"
+      },
+      "2": {
+        "false_hex": "0000",
+        "storage_bits": 16,
+        "true_hex": "0100"
+      },
+      "4": {
+        "false_hex": "00000000",
+        "storage_bits": 32,
+        "true_hex": "01000000"
+      },
+      "8": {
+        "false_hex": "0000000000000000",
+        "storage_bits": 64,
+        "true_hex": "0100000000000000"
+      }
+    },
+    "real": {
+      "10": {
+        "decimal_precision": 18,
+        "decimal_range": 4931,
+        "digits": 64,
+        "huge_decimal": "1.189731495357231765021263853030970205E+04932",
+        "max_exponent": 16384,
+        "min_exponent": -16381,
+        "radix": 2,
+        "storage_bits": 128,
+        "tiny_decimal": "3.362103143112093506262677817321752603E-04932"
+      },
+      "16": {
+        "decimal_precision": 33,
+        "decimal_range": 4931,
+        "digits": 113,
+        "huge_decimal": "1.189731495357231765085759326628007016E+04932",
+        "max_exponent": 16384,
+        "min_exponent": -16381,
+        "radix": 2,
+        "storage_bits": 128,
+        "tiny_decimal": "3.362103143112093506262677817321752603E-04932"
+      },
+      "4": {
+        "decimal_precision": 6,
+        "decimal_range": 37,
+        "digits": 24,
+        "huge_decimal": "3.402823466385288598117041834845169254E+00038",
+        "max_exponent": 128,
+        "min_exponent": -125,
+        "one_bits": "3F800000",
+        "radix": 2,
+        "storage_bits": 32,
+        "tiny_decimal": "1.175494350822287507968736537222245678E-00038"
+      },
+      "8": {
+        "decimal_precision": 15,
+        "decimal_range": 307,
+        "digits": 53,
+        "huge_decimal": "1.797693134862315708145274237317043568E+00308",
+        "max_exponent": 1024,
+        "min_exponent": -1021,
+        "one_bits": "3FF0000000000000",
+        "radix": 2,
+        "storage_bits": 64,
+        "tiny_decimal": "2.225073858507201383090232717332404064E-00308"
+      }
+    }
+  },
+  "profile_id": "gfortran-15.1.0-x86_64-linux-gnu",
+  "schema_version": 1
+}

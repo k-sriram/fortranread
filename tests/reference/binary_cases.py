@@ -95,7 +95,7 @@ def controls(case):
     return "".join(f'{s["label"]} {s["operation"]} {s["count"]} {s["length"]}\n' for s in case["steps"])
 
 
-def python_observation(case, data, *, forward=False):
+def python_observation(case, data, *, forward=False, profile=None):
     from io import BytesIO
     from fortranread import (Character, Field, FortranReader, Integer, IOCondition, Logical,
                             ReadPlan, Real, Repeat)
@@ -107,7 +107,7 @@ def python_observation(case, data, *, forward=False):
         stream=Forward()
     else:
         stream=BytesIO(data)
-    reader=FortranReader.from_stream(stream,form="unformatted")
+    reader=FortranReader.from_stream(stream, profile=profile,form="unformatted")
     observations={}
     for s in case["steps"]:
         label,operation=s["label"],s["operation"]

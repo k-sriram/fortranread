@@ -1,0 +1,305 @@
+{
+  "adapter_policy": {
+    "allowed_codepoints": [
+      0,
+      255
+    ],
+    "basis_cases": [
+      "all-internal-character-codes",
+      "all-external-data-codes",
+      "external-multibyte-data"
+    ],
+    "decoded_text_streams": "Require an explicit lossless one-byte mapping and no newline translation.",
+    "lossless_codec": "latin-1",
+    "path_and_binary_streams": "Preserve bytes; interpret record delimiters before decoding.",
+    "seek_positions": "Opaque text cookies must not be used in offset arithmetic.",
+    "status": "initial-policy-not-implemented"
+  },
+  "compiler": {
+    "banner": "GNU Fortran (GCC) 15.1.0\nCopyright (C) 2025 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+    "environment": {
+      "GFORTRAN_CONVERT_UNIT": null,
+      "GFORTRAN_DEFAULT_RECL": null,
+      "GFORTRAN_FORMATTED_BUFFER_SIZE": null,
+      "GFORTRAN_LIST_SEPARATOR": null,
+      "GFORTRAN_OPTIONAL_PLUS": null,
+      "GFORTRAN_STDERR_UNIT": null,
+      "GFORTRAN_STDIN_UNIT": null,
+      "GFORTRAN_STDOUT_UNIT": null,
+      "GFORTRAN_UNBUFFERED_ALL": null,
+      "GFORTRAN_UNBUFFERED_PRECONNECTED": null,
+      "GFORTRAN_UNFORMATTED_BUFFER_SIZE": null,
+      "LANG": "C.UTF-8",
+      "LC_ALL": "C.UTF-8",
+      "LC_NUMERIC": "C.UTF-8"
+    },
+    "executable": "/usr/local/bin/gfortran",
+    "runtime": {
+      "path": "/usr/local/lib64/libgfortran.so.5.0.0",
+      "sha256": "0a784f3165db487fc0f492c83e346db4cda44bbcd459904ad467ad355e7c4ec1"
+    },
+    "sha256": "f40c54f5dc2021ec345f47c576b55c6624d8b5b1beabc0e7f6ce2cf601ba16bc",
+    "target": "x86_64-linux-gnu",
+    "version": "15.1.0"
+  },
+  "id": "gfortran-15.1.0-x86_64-linux-gnu",
+  "implementation": {
+    "state": "unimplemented",
+    "supported_kinds": {
+      "character": [],
+      "integer": [],
+      "logical": [],
+      "real": []
+    },
+    "supported_operations": []
+  },
+  "measured": {
+    "binary_sequential": {
+      "byte_order": "little",
+      "chained_fixture_flags": [
+        "-fmax-subrecord-length=8"
+      ],
+      "chained_hex": "f8ffffff0100000002000000080000000400000003000000fcffffff04000000f9ffffff04000000",
+      "default_hex": "0c0000000100000002000000030000000c00000004000000f9ffffff04000000",
+      "record_marker_bytes": 4
+    },
+    "catalogue": {
+      "character_kinds": [
+        1,
+        4
+      ],
+      "character_storage_size": 8,
+      "default_character": 1,
+      "default_integer": 4,
+      "default_logical": 4,
+      "default_real": 4,
+      "double_precision": 8,
+      "file_storage_size": 8,
+      "integer_kinds": [
+        1,
+        2,
+        4,
+        8,
+        16
+      ],
+      "logical_kinds": [
+        1,
+        2,
+        4,
+        8,
+        16
+      ],
+      "numeric_storage_size": 32,
+      "real_kinds": [
+        4,
+        8,
+        10,
+        16
+      ]
+    },
+    "characters": {
+      "all_external_data_codes_preserved": true,
+      "all_internal_codes_preserved": true,
+      "default_kind": 1,
+      "unit_bits": 8
+    },
+    "connection_modes": {
+      "blank": "NULL",
+      "decimal": "POINT",
+      "encoding": "UNKNOWN",
+      "pad": "YES",
+      "round": "PROCESSOR_DEFINED"
+    },
+    "external_records": {
+      "cr": {
+        "last_condition": "EOF",
+        "last_condition_iostat": "-1",
+        "record_1": "414220202020",
+        "record_2": "434445462020",
+        "record_3": "5A2020202020",
+        "records": "3"
+      },
+      "crlf": {
+        "last_condition": "EOF",
+        "last_condition_iostat": "-1",
+        "record_1": "414220202020",
+        "record_2": "434445462020",
+        "record_3": "5A2020202020",
+        "records": "3"
+      },
+      "embedded_cr": {
+        "last_condition": "EOF",
+        "last_condition_iostat": "-1",
+        "record_1": "412020202020",
+        "record_2": "422020202020",
+        "records": "2"
+      },
+      "incomplete_final_record": {
+        "last_condition": "EOF",
+        "last_condition_iostat": "-1",
+        "record_1": "414220202020",
+        "record_2": "434445462020",
+        "record_3": "5A2020202020",
+        "records": "3"
+      },
+      "lf": {
+        "last_condition": "EOF",
+        "last_condition_iostat": "-1",
+        "record_1": "414220202020",
+        "record_2": "434445462020",
+        "record_3": "5A2020202020",
+        "records": "3"
+      }
+    },
+    "models": {
+      "character": {
+        "1": {
+          "A_code": 65,
+          "unit_bits": 8
+        },
+        "4": {
+          "A_code": 65,
+          "unit_bits": 32
+        }
+      },
+      "integer": {
+        "1": {
+          "maximum": "127",
+          "minimum": "-128",
+          "storage_bits": 8
+        },
+        "16": {
+          "maximum": "170141183460469231731687303715884105727",
+          "minimum": "-170141183460469231731687303715884105728",
+          "storage_bits": 128
+        },
+        "2": {
+          "maximum": "32767",
+          "minimum": "-32768",
+          "storage_bits": 16
+        },
+        "4": {
+          "maximum": "2147483647",
+          "minimum": "-2147483648",
+          "storage_bits": 32
+        },
+        "8": {
+          "maximum": "9223372036854775807",
+          "minimum": "-9223372036854775808",
+          "storage_bits": 64
+        }
+      },
+      "logical": {
+        "1": {
+          "false_hex": "00",
+          "storage_bits": 8,
+          "true_hex": "01"
+        },
+        "16": {
+          "false_hex": "00000000000000000000000000000000",
+          "storage_bits": 128,
+          "true_hex": "01000000000000000000000000000000"
+        },
+        "2": {
+          "false_hex": "0000",
+          "storage_bits": 16,
+          "true_hex": "0100"
+        },
+        "4": {
+          "false_hex": "00000000",
+          "storage_bits": 32,
+          "true_hex": "01000000"
+        },
+        "8": {
+          "false_hex": "0000000000000000",
+          "storage_bits": 64,
+          "true_hex": "0100000000000000"
+        }
+      },
+      "real": {
+        "10": {
+          "decimal_precision": 18,
+          "decimal_range": 4931,
+          "digits": 64,
+          "huge_decimal": "1.189731495357231765021263853030970205E+04932",
+          "max_exponent": 16384,
+          "min_exponent": -16381,
+          "radix": 2,
+          "storage_bits": 128,
+          "tiny_decimal": "3.362103143112093506262677817321752603E-04932"
+        },
+        "16": {
+          "decimal_precision": 33,
+          "decimal_range": 4931,
+          "digits": 113,
+          "huge_decimal": "1.189731495357231765085759326628007016E+04932",
+          "max_exponent": 16384,
+          "min_exponent": -16381,
+          "radix": 2,
+          "storage_bits": 128,
+          "tiny_decimal": "3.362103143112093506262677817321752603E-04932"
+        },
+        "4": {
+          "decimal_precision": 6,
+          "decimal_range": 37,
+          "digits": 24,
+          "huge_decimal": "3.402823466385288598117041834845169254E+00038",
+          "max_exponent": 128,
+          "min_exponent": -125,
+          "one_bits": "3F800000",
+          "radix": 2,
+          "storage_bits": 32,
+          "tiny_decimal": "1.175494350822287507968736537222245678E-00038"
+        },
+        "8": {
+          "decimal_precision": 15,
+          "decimal_range": 307,
+          "digits": 53,
+          "huge_decimal": "1.797693134862315708145274237317043568E+00308",
+          "max_exponent": 1024,
+          "min_exponent": -1021,
+          "one_bits": "3FF0000000000000",
+          "radix": 2,
+          "storage_bits": 64,
+          "tiny_decimal": "2.225073858507201383090232717332404064E-00308"
+        }
+      }
+    }
+  },
+  "provenance": {
+    "capture_manifest_sha256": "24cafc2aed576afae879c51e4a5b2e6e813ef07437d1cceffff1272b0d3ac8fc",
+    "flags": [
+      "-ffree-form",
+      "-std=f2023",
+      "-fno-automatic",
+      "-fno-align-commons",
+      "-fcheck=mem",
+      "-O3",
+      "-Wall"
+    ],
+    "observations_path": "tests/fixtures/reference/gnu-linux-15.1.0/observations.json",
+    "observations_sha256": "3fa9046dc66d9ef38ef3293706bbb1ad3571c12ec2d02f70f4e057abd34d3f6d",
+    "program_sha256": {
+      "binary.f90": "47ba1e9d9946888f7e699de03032c5c5eec1535fd4816a487d5783e4097a7058",
+      "cases.f90": "d4f89114401373e3c3a969561f7fe95e2406534551b809e2175e4954a48364bb",
+      "catalogue.f90": "6e45d46b95ea19c0112fe3b05c5a2b3610e56e7212b57d12d444d66dd738e486",
+      "complex.f90": "1b70a8c80ff3eaddf2c4d7f6f52eb1527e15e1d222d494379044a9a7ac5e9eb3",
+      "conversion.f90": "611ac62baad80107b89dd2712ef3babe3a8de2151508b783f44bee38d417f601",
+      "extended_formats.f90": "4fb636a1f9f9b5173cf5ad3e9803df9dc661276bce50cf592e44d3aac53f923a",
+      "formatted.f90": "f787a83705710f41995e970416351336ebde6479a2847de32e48c9d386f0a82a",
+      "integration.f90": "ef67750f4593d3b83d0ab3d825eebcf435f6d07414595ee53a9e9cc21aced85c",
+      "list_directed.f90": "614ce94276310efc53d9984d49d74693228b114f8991557c7b178cebc22eb4c0",
+      "source_sequences.f90": "95e854294a8a1d1bd08a9806baefc14f2a7c8bb1bab3eb75731f4d553daceff1"
+    },
+    "runtime_dependencies": {
+      "f951": "0f0f6f393bf45dd59d71078b67a2d68629b2e57d3db4621df5499114c6cf2978",
+      "ld-linux-x86-64.so.2": "582f2d3d4edab86d601c54b37f04bd18fa2cda28be30e9f8c87df73c1c581354",
+      "libc.so.6": "1d25fd63234b59e4c581564c7a6d8f5c6cf36eee757e3d26f4b0808dd36a4896",
+      "libgcc_s.so.1": "541c13772ee9af18f011d3fcb499523c8101735e07b8e5b24f0780c012710851",
+      "libgfortran.so.5.0.0": "0a784f3165db487fc0f492c83e346db4cda44bbcd459904ad467ad355e7c4ec1",
+      "libm.so.6": "067650d84b8f554cedf0b9ff26137bdd10cd03d4bbcdba1029a543c59d1798e5"
+    }
+  },
+  "schema_version": 1,
+  "status": "measured-reference-not-runtime-support"
+}

@@ -159,6 +159,10 @@ A editing into real storage, preserving bytes rather than parsing a number.
 Run `python examples/complex_reads.py` for complex destinations across all
 three engines, exact component metadata and dependent plans.
 
+Select the separate [GNU/Linux processor profile](docs/linux-profile.md) explicitly
+when reproducing its measured rounding and subnormal behavior.
+`python examples/processor_profiles.py` compares both profiles on any Python host.
+
 Run `python examples/typed_api.py` for annotated reader/plan/result usage.
 With the development extra installed, `python tools/check_typing.py` checks
 strict consumer examples and rejects intentionally invalid calls. The
@@ -171,8 +175,9 @@ snippet in a fresh environment with no compiler or development dependencies.
 
 The [portability specification](docs/portability.md) defines the twenty selected
 CPython/host CI combinations and the separate pinned GNU/Linux capture workflow.
-Remote qualification and a reviewed Linux processor binding remain pending;
-running the Windows profile on another host does not establish native compiler
+The first matrix and Linux capture passed; the new reviewed Linux binding and
+expanded native verification step await a fresh CI run.
+Running the Windows profile on another host does not establish native compiler
 agreement there.
 
 ## License

@@ -187,10 +187,10 @@ def encode(destination):
     return str(destination.value)
 
 
-def python_observation(spec, data):
+def python_observation(spec, data, *, profile=None):
     from fortranread import Character, FortranReader, Integer, IOCondition
-    reader = (FortranReader.internal(data.decode("latin-1")) if spec["source"] == "internal-file" else
-              FortranReader.from_stream(BytesIO(data), form=spec["form"]))
+    reader = (FortranReader.internal(data.decode("latin-1"), profile=profile) if spec["source"] == "internal-file" else
+              FortranReader.from_stream(BytesIO(data), profile=profile, form=spec["form"]))
     with reader:
         result = reader.execute(read_plan(spec), format=spec["format"])
         observed = {"condition": result.condition.value}

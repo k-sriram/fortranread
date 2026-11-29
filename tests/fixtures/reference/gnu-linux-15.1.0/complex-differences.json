@@ -1,0 +1,247 @@
+{
+  "compared_to": "gfortran-15.1.0-x86_64-w64-mingw32",
+  "diagnostic_difference_count": 0,
+  "differences": [
+    {
+      "actual": "3F800000:BF800001",
+      "category": "unreviewed-semantic",
+      "expected": "3F800001:BF800001",
+      "path": [
+        "observations",
+        "formatted_round_4_array_RD",
+        "value_1"
+      ]
+    },
+    {
+      "actual": "3F800001:BF800000",
+      "category": "unreviewed-semantic",
+      "expected": "3F800001:BF800001",
+      "path": [
+        "observations",
+        "formatted_round_4_array_RU",
+        "value_1"
+      ]
+    },
+    {
+      "actual": "3F800000:BF800000",
+      "category": "unreviewed-semantic",
+      "expected": "3F800001:BF800001",
+      "path": [
+        "observations",
+        "formatted_round_4_array_RZ",
+        "value_1"
+      ]
+    },
+    {
+      "actual": "3F800000:BF800001",
+      "category": "unreviewed-semantic",
+      "expected": "3F800001:BF800001",
+      "path": [
+        "observations",
+        "formatted_round_4_external_RD",
+        "value_1"
+      ]
+    },
+    {
+      "actual": "3F800001:BF800000",
+      "category": "unreviewed-semantic",
+      "expected": "3F800001:BF800001",
+      "path": [
+        "observations",
+        "formatted_round_4_external_RU",
+        "value_1"
+      ]
+    },
+    {
+      "actual": "3F800000:BF800000",
+      "category": "unreviewed-semantic",
+      "expected": "3F800001:BF800001",
+      "path": [
+        "observations",
+        "formatted_round_4_external_RZ",
+        "value_1"
+      ]
+    },
+    {
+      "actual": "3F800000:BF800001",
+      "category": "unreviewed-semantic",
+      "expected": "3F800001:BF800001",
+      "path": [
+        "observations",
+        "formatted_round_4_scalar_RD",
+        "value_1"
+      ]
+    },
+    {
+      "actual": "3F800001:BF800000",
+      "category": "unreviewed-semantic",
+      "expected": "3F800001:BF800001",
+      "path": [
+        "observations",
+        "formatted_round_4_scalar_RU",
+        "value_1"
+      ]
+    },
+    {
+      "actual": "3F800000:BF800000",
+      "category": "unreviewed-semantic",
+      "expected": "3F800001:BF800001",
+      "path": [
+        "observations",
+        "formatted_round_4_scalar_RZ",
+        "value_1"
+      ]
+    },
+    {
+      "actual": "3FF0000000000000:BFF0000000000001",
+      "category": "unreviewed-semantic",
+      "expected": "3FF0000000000000:BFF0000000000000",
+      "path": [
+        "observations",
+        "formatted_round_8_array_RD",
+        "value_1"
+      ]
+    },
+    {
+      "actual": "3FF0000000000001:BFF0000000000000",
+      "category": "unreviewed-semantic",
+      "expected": "3FF0000000000000:BFF0000000000000",
+      "path": [
+        "observations",
+        "formatted_round_8_array_RU",
+        "value_1"
+      ]
+    },
+    {
+      "actual": "3FF0000000000000:BFF0000000000001",
+      "category": "unreviewed-semantic",
+      "expected": "3FF0000000000000:BFF0000000000000",
+      "path": [
+        "observations",
+        "formatted_round_8_external_RD",
+        "value_1"
+      ]
+    },
+    {
+      "actual": "3FF0000000000001:BFF0000000000000",
+      "category": "unreviewed-semantic",
+      "expected": "3FF0000000000000:BFF0000000000000",
+      "path": [
+        "observations",
+        "formatted_round_8_external_RU",
+        "value_1"
+      ]
+    },
+    {
+      "actual": "3FF0000000000000:BFF0000000000001",
+      "category": "unreviewed-semantic",
+      "expected": "3FF0000000000000:BFF0000000000000",
+      "path": [
+        "observations",
+        "formatted_round_8_scalar_RD",
+        "value_1"
+      ]
+    },
+    {
+      "actual": "3FF0000000000001:BFF0000000000000",
+      "category": "unreviewed-semantic",
+      "expected": "3FF0000000000000:BFF0000000000000",
+      "path": [
+        "observations",
+        "formatted_round_8_scalar_RU",
+        "value_1"
+      ]
+    },
+    {
+      "actual": "3F800000:BF800001",
+      "category": "unreviewed-semantic",
+      "expected": "3F800001:BF800000",
+      "path": [
+        "observations",
+        "round_list_4_array_DOWN",
+        "value_1"
+      ]
+    },
+    {
+      "actual": "3F800000:BF800000",
+      "category": "unreviewed-semantic",
+      "expected": "3F800001:BF800000",
+      "path": [
+        "observations",
+        "round_list_4_array_ZERO",
+        "value_1"
+      ]
+    },
+    {
+      "actual": "3F800000:BF800001",
+      "category": "unreviewed-semantic",
+      "expected": "3F800001:BF800000",
+      "path": [
+        "observations",
+        "round_list_4_external_DOWN",
+        "value_1"
+      ]
+    },
+    {
+      "actual": "3F800000:BF800000",
+      "category": "unreviewed-semantic",
+      "expected": "3F800001:BF800000",
+      "path": [
+        "observations",
+        "round_list_4_external_ZERO",
+        "value_1"
+      ]
+    },
+    {
+      "actual": "3F800000:BF800001",
+      "category": "unreviewed-semantic",
+      "expected": "3F800001:BF800000",
+      "path": [
+        "observations",
+        "round_list_4_scalar_DOWN",
+        "value_1"
+      ]
+    },
+    {
+      "actual": "3F800000:BF800000",
+      "category": "unreviewed-semantic",
+      "expected": "3F800001:BF800000",
+      "path": [
+        "observations",
+        "round_list_4_scalar_ZERO",
+        "value_1"
+      ]
+    },
+    {
+      "actual": "3FF0000010000001:BFF0000010000000",
+      "category": "unreviewed-semantic",
+      "expected": "3FF0000010000000:BFF0000010000000",
+      "path": [
+        "observations",
+        "round_list_8_array_UP",
+        "value_1"
+      ]
+    },
+    {
+      "actual": "3FF0000010000001:BFF0000010000000",
+      "category": "unreviewed-semantic",
+      "expected": "3FF0000010000000:BFF0000010000000",
+      "path": [
+        "observations",
+        "round_list_8_external_UP",
+        "value_1"
+      ]
+    },
+    {
+      "actual": "3FF0000010000001:BFF0000010000000",
+      "category": "unreviewed-semantic",
+      "expected": "3FF0000010000000:BFF0000010000000",
+      "path": [
+        "observations",
+        "round_list_8_scalar_UP",
+        "value_1"
+      ]
+    }
+  ],
+  "semantic_difference_count": 24
+}

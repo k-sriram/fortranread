@@ -968,15 +968,15 @@ GNU/Linux compatibility is backed by its own native evidence.
 - [x] Define a finite supported CPython-version and architecture matrix, retaining
   or explicitly revising the declared minimum version. Record exact tested
   environments rather than inferring verification from package metadata.
-- [ ] Add automated compiler-independent tests and clean-install distribution
+- [x] Add automated compiler-independent tests and clean-install distribution
   checks on Windows, Linux and macOS across the selected Python versions.
-- [ ] Make live reference selection profile-aware, preserve the existing GNU
+- [x] Make live reference selection profile-aware, preserve the existing GNU
   Windows baseline and add a pinned, reproducible GNU/Linux configuration.
-- [ ] Capture Linux kinds, connection modes, conversion policies, character and
+- [x] Capture Linux kinds, connection modes, conversion policies, character and
   record behavior, binary representation and the new format/complex features.
-- [ ] Implement verified profile-policy selection and classify observed
+- [x] Implement verified profile-policy selection and classify observed
   differences. Validate profile loading and normal reads without a compiler.
-- [ ] Update the compatibility matrix, profile documentation and reproduction
+- [x] Update the compatibility matrix, profile documentation and reproduction
   instructions with supported combinations and measured limitations.
 
 #### Progress
@@ -984,8 +984,11 @@ GNU/Linux compatibility is backed by its own native evidence.
 The selected target matrix is ordinary 64-bit CPython 3.11-3.15 on Windows and
 Linux x86-64 and macOS Intel/Apple Silicon. The runtime workflow tests one built
 wheel across all twenty combinations, checks isolated examples/documentation,
-and retains machine-readable host/install/JUnit evidence. Configuration is
-implemented; remote cells remain unqualified until their jobs run and pass.
+and retains machine-readable host/install/JUnit evidence. All twenty runtime
+jobs and the build/distribution gate passed at `317e543` in
+[run 46231285627](https://github.com/k-sriram/fortranread/actions/runs/46231285627).
+The [verification record](docs/verification/m12-ci-317e543.json) preserves the
+public run/job metadata and artifact identities; raw reports remain in CI.
 
 Capture tools now check an explicitly selected compiler/runtime/environment
 identity. A separate workflow uses a digest-pinned official GCC 15.1.0
@@ -1009,8 +1012,27 @@ Validation now binds profile/observation identities to the selected compiler
 without rewriting the frozen schemas; source inputs load independently of the
 reader. Regressions reject mismatched/incomplete evidence, confirm candidates
 grant no runtime policy, and prepare all nine native components in an isolated
-interpreter that rejects reader imports. Native Linux recapture and policy
-review remain pending.
+interpreter that rejects reader imports. The
+[Linux capture run](https://github.com/k-sriram/fortranread/actions/runs/46231285643)
+passes at `317e543` and publishes `gnu-linux-candidate`. The supplied ZIP matches
+its published digest; all capture/input hashes are verified. All 1,265
+observable differences are classified. The explicit Linux policy selects its
+own rounding behavior and complex supplement, binds recorded frontend/runtime
+dependencies, and passes compiler-independent native-evidence replays. The
+new native gate verifies fresh captures against the reviewed Linux baseline.
+See the [Linux profile guide](docs/linux-profile.md) and frozen review record.
+
+Implementation is complete locally; acceptance remains pending a fresh remote
+runtime matrix and the newly added native Linux verification step. The earlier
+green runs qualify `317e543`, before these policy changes. M12 remains open.
+
+Local validation of the expanded implementation on CPython 3.11.0 Windows
+x86-64 passes 22,709 tests against an isolated installed wheel, with twelve
+native checks deliberately excluded. All twelve Windows native checks pass
+separately. Eleven examples and 25 public Python blocks run without compiler
+or development dependencies; three strict consumer files and 24 invalid calls
+pass typing checks. Both workflows pass actionlint, and the source archive
+reproduces every wheel member. Fresh remote qualification remains pending.
 
 #### Acceptance
 

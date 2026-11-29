@@ -139,17 +139,17 @@ def cases():
     return result
 
 
-def python_observation(case, transport='binary', reusable=False):
+def python_observation(case, transport='binary', reusable=False, *, profile=None):
     from fortranread import (Character, Field, Format, FortranReader, Integer, Logical, Real,
                             ReadPlan, Repeat, TextStreamPolicy, IOCondition)
     stream=BytesIO(case['data'].encode('latin-1'))
     if case['source']=='external':
         if transport=='text':
-            reader=FortranReader.from_stream(TextIOWrapper(stream,encoding='latin-1',newline=''),text_policy=TextStreamPolicy())
+            reader=FortranReader.from_stream(TextIOWrapper(stream,encoding='latin-1',newline=''), profile=profile,text_policy=TextStreamPolicy())
         else:
-            reader=FortranReader.from_stream(ForwardBytes(case['data'].encode('latin-1')) if transport=='forward' else stream)
+            reader=FortranReader.from_stream(ForwardBytes(case['data'].encode('latin-1')) if transport=='forward' else stream, profile=profile)
     else:
-        reader=FortranReader.internal(case['records'] if case['records'] is not None else case['data'])
+        reader=FortranReader.internal(case['records'] if case['records'] is not None else case['data'], profile=profile)
     if case['operation']=='all_types':
         types=(Integer(),Real(8),Logical(),Character(6))
     elif case['operation'].startswith(('integer_','logical_')):

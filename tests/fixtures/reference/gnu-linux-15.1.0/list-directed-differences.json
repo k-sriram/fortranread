@@ -1,0 +1,47 @@
+{
+  "compared_to": "gfortran-15.1.0-x86_64-w64-mingw32",
+  "diagnostic_difference_count": 0,
+  "differences": [
+    {
+      "actual": "3DCCCCCC",
+      "category": "unreviewed-semantic",
+      "expected": "3DCCCCCD",
+      "path": [
+        "observations",
+        "round_DOWN",
+        "value_1"
+      ]
+    },
+    {
+      "actual": "BDCCCCCC",
+      "category": "unreviewed-semantic",
+      "expected": "BDCCCCCD",
+      "path": [
+        "observations",
+        "round_UP",
+        "value_2"
+      ]
+    },
+    {
+      "actual": "3DCCCCCC",
+      "category": "unreviewed-semantic",
+      "expected": "3DCCCCCD",
+      "path": [
+        "observations",
+        "round_ZERO",
+        "value_1"
+      ]
+    },
+    {
+      "actual": "BDCCCCCC",
+      "category": "unreviewed-semantic",
+      "expected": "BDCCCCCD",
+      "path": [
+        "observations",
+        "round_ZERO",
+        "value_2"
+      ]
+    }
+  ],
+  "semantic_difference_count": 4
+}

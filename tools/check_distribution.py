@@ -18,7 +18,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_DOCS = ("README.md", "docs/reader.md", "docs/formats.md", "docs/binary.md",
                "docs/shared-contracts.md", "docs/conversion.md", "docs/sources.md", "docs/integration.md",
-               "docs/api.md", "docs/extensions.md", "docs/complex.md")
+               "docs/api.md", "docs/extensions.md", "docs/complex.md", "docs/linux-profile.md")
 
 
 def check(directory):
@@ -32,7 +32,9 @@ def check(directory):
         for name in ("fortranread/reader.py", "fortranread/formatted.py", "fortranread/unformatted.py",
                      "fortranread/binary.py", "fortranread/py.typed",
                      "fortranread/data/profiles/gfortran-15.1.0-x86_64-w64-mingw32.json",
-                     "fortranread/data/supplements/gnu-15.1.0-mingw32-v1-complex.json"):
+                     "fortranread/data/supplements/gnu-15.1.0-mingw32-v1-complex.json",
+                     "fortranread/data/profiles/gfortran-15.1.0-x86_64-linux-gnu.json",
+                     "fortranread/data/supplements/gnu-15.1.0-linux-gnu-v1-complex.json"):
             if name not in names:
                 raise ValueError(f"wheel resource missing: {name}")
         if any(name.startswith(("tests/", "tools/", "examples/")) for name in names):
@@ -51,7 +53,11 @@ def check(directory):
             "tests/fixtures/reference/complex.json", "tests/reference/complex_cases.py",
             "tests/reference/programs/complex.f90", "tools/probe_complex.py",
             "docs/portability.md", "tools/qualify_runtime.py", "tools/probe_portability.py",
-            ".github/workflows/runtime.yml", ".github/workflows/native-reference.yml"]
+            ".github/workflows/runtime.yml", ".github/workflows/native-reference.yml",
+            "tools/check_native_profile.py", "tests/sequence/test_linux_evidence.py",
+            "examples/processor_profiles.py"]
+        required.extend(str(path.relative_to(ROOT)).replace("\\", "/") for path in
+                        (ROOT / "tests/fixtures/reference/gnu-linux-15.1.0").glob("*.json"))
         for name in required:
             if not any(entry.endswith("/" + name) for entry in names):
                 raise ValueError(f"source archive resource missing: {name}")

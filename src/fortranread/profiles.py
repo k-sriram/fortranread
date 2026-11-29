@@ -60,6 +60,25 @@ _CONVERSION_POLICY = _freeze({
 })
 
 
+# Each entry has its own captured build, dependency closure and measured I/O
+# boundary. Resource names are explicit registration, never inferred from IDs.
+_REVIEWED_PROFILES = {
+    DEFAULT_PROFILE: "gnu-15.1.0-mingw32-v1",
+    "gfortran-15.1.0-x86_64-linux-gnu": "gnu-15.1.0-linux-gnu-v1",
+}
+_CONVERSION_POLICIES = MappingProxyType({
+    "gnu-15.1.0-mingw32-v1": _CONVERSION_POLICY,
+    "gnu-15.1.0-linux-gnu-v1": _freeze({
+        "rounding": {"PROCESSOR_DEFINED": "NEAREST", "NEAREST": "NEAREST", "COMPATIBLE": "NEAREST",
+                     "UP": "UP", "DOWN": "DOWN", "ZERO": "ZERO"},
+        "finite_overflow": "BY_EFFECTIVE_ROUNDING",
+        "formatted_exponent_maximum": 9999,
+        "nan": "CANONICAL_SIGNED_QUIET",
+        "subnormal_midpoint_promotions": {"32": (), "64": ()},
+    }),
+})
+
+
 def _integer(value: Any, path: str, *, minimum: int = 1) -> int:
     if type(value) is not int or value < minimum:
         raise ValueError(f"{path}: expected an integer >= {minimum}")
@@ -279,7 +298,7 @@ class ProcessorProfile:
         base = self.data["measured"]["catalogue"]
         if self.policy_id is None:
             return base
-        return MappingProxyType({**base, **_complex_supplement()["catalogue"]})
+        return MappingProxyType({**base, **_complex_supplement(self.policy_id)["catalogue"]})
 
     def available_kinds(self, family: str) -> tuple[int, ...]:
         self._family(family)
@@ -319,13 +338,17 @@ class ProcessorProfile:
         compares the recorded build, runtime, environment, flags, measurements
         and adapter representation; it never inspects the current host toolchain.
         """
-        return "gnu-15.1.0-mingw32-v1" if _policy_key(self.data) == _reference_policy_key() else None
+        key = _policy_key(self.data)
+        for resource, policy in _REVIEWED_PROFILES.items():
+            if key == _reference_policy_key(resource):
+                return policy
+        return None
 
     @property
     def conversion_policy(self) -> Mapping[str, Any]:
         if self.policy_id is None:
             raise UnsupportedFeatureError("this processor build has no verified conversion policy")
-        return _CONVERSION_POLICY
+        return _CONVERSION_POLICIES[self.policy_id]
 
     @property
     def supported_operations(self) -> frozenset[str]:
@@ -392,7 +415,7 @@ class ProcessorProfile:
         if type(kind) is not int or kind not in self.available_kinds(family):
             raise UnsupportedFeatureError(f"{self.id}: unavailable {family} kind {kind!r}")
         if family == "complex":
-            return _complex_supplement()["models"][str(kind)]
+            return _complex_supplement(self.policy_id)["models"][str(kind)]
         return self.data["measured"]["models"][family][str(kind)]
 
     @staticmethod
@@ -408,19 +431,20 @@ def _policy_key(data: Mapping[str, Any]) -> tuple[Any, ...]:
     return (compiler["version"], compiler["target"], compiler["sha256"],
             runtime["sha256"] if runtime is not None else None, compiler["environment"],
             data["provenance"]["flags"], data["measured"],
-            adapter["lossless_codec"], adapter["allowed_codepoints"])
+            adapter["lossless_codec"], adapter["allowed_codepoints"],
+            data["provenance"].get("runtime_dependencies"), data["provenance"].get("capture_manifest_sha256"))
 
 
-@lru_cache(maxsize=1)
-def _reference_policy_key() -> tuple[Any, ...]:
-    return _policy_key(ProcessorProfile.load().data)
+@lru_cache(maxsize=None)
+def _reference_policy_key(resource: str = DEFAULT_PROFILE) -> tuple[Any, ...]:
+    return _policy_key(ProcessorProfile.load(resource).data)
 
 
-@lru_cache(maxsize=1)
-def _complex_supplement() -> Mapping[str, Any]:
+@lru_cache(maxsize=None)
+def _complex_supplement(policy_id: str = "gnu-15.1.0-mingw32-v1") -> Mapping[str, Any]:
     data = json.loads(files("fortranread.data.supplements").joinpath(
-        "gnu-15.1.0-mingw32-v1-complex.json").read_text(encoding="utf-8"))
-    if data["schema_version"] != 1 or data["policy_id"] != "gnu-15.1.0-mingw32-v1":
+        policy_id + "-complex.json").read_text(encoding="utf-8"))
+    if data["schema_version"] != 1 or data["policy_id"] != policy_id or policy_id not in _REVIEWED_PROFILES.values():
         raise ValueError("complex supplement has no approved policy binding")
     catalogue = data["catalogue"]
     kinds = catalogue["complex_kinds"]

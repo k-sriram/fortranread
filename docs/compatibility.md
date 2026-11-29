@@ -526,15 +526,20 @@ still a development release; M12-M14 remain pending.
 The selected runtime matrix is CPython 3.11-3.15 on Windows/Linux x86-64 and
 macOS Intel/Apple Silicon (twenty combinations). The
 [portability specification](portability.md) defines the workflows, exact report
-contents and reproduction commands. All remote matrix cells remain pending
-until their installed-distribution jobs run and pass for this revision.
+contents and reproduction commands. All twenty runtime jobs and the
+build/distribution job passed for `317e543` in
+[CI run 46231285627](https://github.com/k-sriram/fortranread/actions/runs/46231285627).
+The [verification record](verification/m12-ci-317e543.json) retains job results
+and artifact identities; exact environment reports remain in the CI artifacts.
 
 A separate workflow captures GNU/Linux on capture-input changes or manual dispatch using an official GCC
 15.1.0 Linux/amd64 image pinned by digest. It records independently identified
 compiler/runtime/frontend/linkage, locale and input/program provenance, plus
-all nine probe components and differences from Windows. These are candidate
-observations, with no Linux runtime policy binding. Review, policy
-implementation and Linux-specific native regression gates remain outstanding.
+all nine probe components and differences from Windows. The
+[Linux capture run](https://github.com/k-sriram/fortranread/actions/runs/46231285643)
+passed at `317e543` and published its candidate artifact. The raw
+capture is preserved; the reviewed Linux binding is described below. Its new
+native verification step and expanded runtime tests await a fresh CI run.
 macOS jobs verify Python execution of reviewed semantics; native GNU/macOS and
 other compiler vendors remain outside this milestone's processor scope.
 
@@ -545,3 +550,27 @@ The clean distribution gate runs ten examples and 24 public Python blocks.
 Three strict consumer files and 24 invalid-call checks pass with mypy 1.20.2;
 both workflow files pass actionlint 1.7.12. These local results do not qualify
 the remote matrix or an unmeasured Linux processor policy.
+
+## Reviewed GNU/Linux policy
+
+The supplied `gnu-linux-candidate.zip` matches GitHub's published digest and
+all captured profile/component/input hashes. Its 1,265 reported differences are
+classified: 57 directed-rounding value fields, 348 subnormal observations and
+430 LF/CRLF fixture changes plus their 430 digest changes. Type models, character/
+source behavior and binary representations match the Windows corpus. No
+observed difference remains unexplained.
+
+The [Linux profile guide](linux-profile.md) describes the delivered explicit
+`gfortran-15.1.0-x86_64-linux-gnu` profile, dependency-bound policy selection,
+complex supplement, corpus replays and native verification gate. The default
+Windows policy and its frozen evidence remain unchanged. Runtime loading and
+reads need no compiler. The revised policy and native gate still need the next
+remote CI run before M12 is marked complete.
+
+Local validation of the expanded implementation on CPython 3.11.0 Windows
+x86-64 passes 22,709 tests against an isolated installed wheel, with twelve
+native checks deliberately excluded. All twelve Windows native checks pass
+separately. Eleven examples and 25 public Python blocks run without compiler
+or development dependencies; three strict consumer files and 24 invalid calls
+pass typing checks. Both workflows pass actionlint, and the source archive
+reproduces every wheel member. Fresh remote qualification remains pending.

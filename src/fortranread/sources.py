@@ -159,7 +159,7 @@ class FormattedSource:
         internal = records is not None
         seekable = adapter is not None and adapter.seekable
         measured = ProcessorProfile.load().data["compiler"]
-        known_backspace = all(profile.data["compiler"][key] == measured[key]
+        known_backspace = profile.policy_id is not None or all(profile.data["compiler"][key] == measured[key]
                               for key in ("version", "target", "sha256"))
         obj._capabilities = SourceCapabilities(internal, seekable, seekable, seekable and known_backspace,
                                               internal or seekable)

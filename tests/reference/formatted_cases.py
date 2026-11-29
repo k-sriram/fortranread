@@ -153,7 +153,7 @@ def arguments(case, path):
             case["post"], case["blank"], case["pad"], case["rounding"], case["format"])
 
 
-def python_observation(case, transport="binary", reusable=False):
+def python_observation(case, transport="binary", reusable=False, *, profile=None):
     from io import BytesIO, TextIOWrapper
     from fortranread import (Character, DoublePrecision, Field, Format, FortranReader, Integer,
                             IOCondition, Logical, ReadPlan, Real, Repeat, TextStreamPolicy)
@@ -161,11 +161,11 @@ def python_observation(case, transport="binary", reusable=False):
     if case["source"] == "external":
         if transport == "text":
             stream = TextIOWrapper(stream, encoding="latin-1", newline="")
-            reader = FortranReader.from_stream(stream, text_policy=TextStreamPolicy())
+            reader = FortranReader.from_stream(stream, profile=profile, text_policy=TextStreamPolicy())
         else:
-            reader = FortranReader.from_stream(stream)
+            reader = FortranReader.from_stream(stream, profile=profile)
     else:
-        reader = FortranReader.internal(case["records"] if case["records"] is not None else case["data"])
+        reader = FortranReader.internal(case["records"] if case["records"] is not None else case["data"], profile=profile)
     operation = case["operation"]
     format = Format(case["format"]) if reusable else case["format"]
     controls = dict(format=format, decimal=case["decimal"], blank=case["blank"],
