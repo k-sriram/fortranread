@@ -1,14 +1,24 @@
 """Exercise shared contracts with already converted values; no input parsing."""
 
 from fortranread import (
-    UNCHANGED, UNDEFINED, AssignmentState, Field, Integer, IOCondition,
-    ProcessorProfile, ReadPlan, Real, Repeat,
+    UNCHANGED,
+    UNDEFINED,
+    AssignmentState,
+    Field,
+    Integer,
+    IOCondition,
+    ProcessorProfile,
+    ReadPlan,
+    Real,
+    Repeat,
 )
 
 
 def main() -> None:
     profile = ProcessorProfile.load()
-    assert profile.supported_operations == frozenset({"list-directed", "explicit-formatted", "sequential-unformatted"})
+    assert profile.supported_operations == frozenset(
+        {"list-directed", "explicit-formatted", "sequential-unformatted"}
+    )
     plan = ReadPlan(
         Field("count", Integer(), initial=2),
         Repeat("samples", Real(kind=8), count=lambda values: values["count"]),

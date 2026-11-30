@@ -6,18 +6,27 @@ handled by the engine. No function here traverses records or changes a source.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import re
-from .typing import ScalarValue
-from ._complex import ComplexInfo, ComplexValue, _validate_metadata
+from dataclasses import dataclass
 
-from ._real import (RealClass, RealInfo, RoundingMode, info, int_to_digits, mode,
-                    round_digits, value_from_bits, representation_bits)
+from ._complex import ComplexInfo, ComplexValue, _validate_metadata
+from ._real import (
+    RealClass,
+    RealInfo,
+    RoundingMode,
+    info,
+    int_to_digits,
+    mode,
+    representation_bits,
+    round_digits,
+    value_from_bits,
+)
 from ._sentinels import UNDEFINED, is_marker
 from .errors import UnsupportedFeatureError
 from .profiles import ProcessorProfile
-from .results import Diagnostic, DestinationPath, IOCondition, validate_path
-from .types import DestinationType, ResolvedType, require_descriptor, _component_type
+from .results import DestinationPath, Diagnostic, IOCondition, validate_path
+from .types import DestinationType, ResolvedType, _component_type, require_descriptor
+from .typing import ScalarValue
 
 _ASCII_UPPER = str.maketrans("abcdefghijklmnopqrstuvwxyz", "ABCDEFGHIJKLMNOPQRSTUVWXYZ")
 
@@ -77,8 +86,19 @@ class ConversionContext:
     scale: int = 0
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "edit", _choice(self.edit, "edit", ("LIST", "I", "L", "F", "E", "D", "EN", "ES", "G", "A")))
-        for key, choices in (("decimal", ("POINT", "COMMA")), ("blank", ("NULL", "ZERO"))):
+        object.__setattr__(
+            self,
+            "edit",
+            _choice(
+                self.edit,
+                "edit",
+                ("LIST", "I", "L", "F", "E", "D", "EN", "ES", "G", "A"),
+            ),
+        )
+        for key, choices in (
+            ("decimal", ("POINT", "COMMA")),
+            ("blank", ("NULL", "ZERO")),
+        ):
             object.__setattr__(self, key, _choice(getattr(self, key), key, choices))
         object.__setattr__(self, "rounding", mode(self.rounding))
         if self.width is not None and (type(self.width) is not int or self.width <= 0):
@@ -134,13 +154,22 @@ class ConversionResult:
     def __post_init__(self) -> None:
         if not isinstance(self.type, ResolvedType):
             raise TypeError("conversion destination must be resolved")
-        if not isinstance(self.condition, IOCondition) or self.condition not in (IOCondition.OK, IOCondition.ERROR):
+        if not isinstance(self.condition, IOCondition) or self.condition not in (
+            IOCondition.OK,
+            IOCondition.ERROR,
+        ):
             raise ValueError("a scalar conversion produces OK or ERROR")
         if self.diagnostic is not None and not isinstance(self.diagnostic, Diagnostic):
             raise TypeError("diagnostic must be a Diagnostic")
         if self.condition is IOCondition.ERROR:
-            if self.value is not UNDEFINED or self.real is not None or self.complex is not None:
-                raise ValueError("a failed conversion has no usable value or representation")
+            if (
+                self.value is not UNDEFINED
+                or self.real is not None
+                or self.complex is not None
+            ):
+                raise ValueError(
+                    "a failed conversion has no usable value or representation"
+                )
             if self.diagnostic is None:
                 raise ValueError("a failed conversion needs a diagnostic")
         else:
@@ -149,17 +178,25 @@ class ConversionResult:
             object.__setattr__(self, "value", self.type.validate_initial(self.value))
             if self.type.family == "real":
                 if not isinstance(self.real, RealInfo):
-                    raise TypeError("a real conversion needs representation information")
+                    raise TypeError(
+                        "a real conversion needs representation information"
+                    )
                 width = self.type.storage_bits
                 actual = representation_bits(self.value, width)
                 if actual != self.real.bits:
                     raise ValueError("real value and representation disagree")
             elif self.real is not None:
-                raise ValueError("only real destinations have real representation information")
+                raise ValueError(
+                    "only real destinations have real representation information"
+                )
             if self.type.family == "complex":
-                _validate_metadata(self.value, self.complex, self.type.model["component_storage_bits"])
+                _validate_metadata(
+                    self.value, self.complex, self.type.model["component_storage_bits"]
+                )
             elif self.complex is not None:
-                raise ValueError("only complex destinations have complex representation metadata")
+                raise ValueError(
+                    "only complex destinations have complex representation metadata"
+                )
 
 
 def _resolve(destination, profile):
@@ -212,7 +249,9 @@ def _logical(text, context):
         if token.startswith("."):
             token = token[1:]
         if not token or token[0] not in "TtFf":
-            raise _BadValue("logical field must begin with optional spaces, an optional period and T or F")
+            raise _BadValue(
+                "logical field must begin with optional spaces, an optional period and T or F"
+            )
         return token[0] in "Tt"
     token = text.strip(" \t\r\n")
     if re.fullmatch(r"\.?[TtFf][^ \t\r\n,;/]*", token) is None:
@@ -230,7 +269,9 @@ def _special(text, formatted, width):
         unsigned = unsigned.lstrip(" ")
     unsigned = unsigned.rstrip(" ").translate(_ASCII_UPPER)
     fraction_bits, exponent_bits = (23, 8) if width == 32 else (52, 11)
-    base = (((1 << exponent_bits) - 1) << fraction_bits) | (int(negative) << (width - 1))
+    base = (((1 << exponent_bits) - 1) << fraction_bits) | (
+        int(negative) << (width - 1)
+    )
     if unsigned in ("INF", "INFINITY"):
         return base
     if unsigned == "NAN":
@@ -269,8 +310,11 @@ def _real(text, resolved, context, effective):
     wrong_decimal = "," if decimal == "." else "."
     if wrong_decimal in token:
         raise _BadValue("input uses the wrong decimal symbol")
-    pattern = (r"([+-]?)([0-9]*)(?:" + re.escape(decimal) +
-               r"([0-9]*))?(?:(?:[EeDdQq]([+-]?[0-9]+))|([+-][0-9]+))?")
+    pattern = (
+        r"([+-]?)([0-9]*)(?:"
+        + re.escape(decimal)
+        + r"([0-9]*))?(?:(?:[EeDdQq]([+-]?[0-9]+))|([+-][0-9]+))?"
+    )
     match = re.fullmatch(pattern, token)
     if match is None:
         raise _BadValue("invalid real input")
@@ -279,24 +323,42 @@ def _real(text, resolved, context, effective):
     if not digits and not formatted:
         raise _BadValue("real input requires at least one digit")
     exponent_text = marked_exponent or bare_exponent
-    exponent = _exponent(exponent_text) if exponent_text else -context.scale if formatted else 0
+    exponent = (
+        _exponent(exponent_text)
+        if exponent_text
+        else -context.scale if formatted else 0
+    )
     if formatted and fraction is None:
         exponent -= context.digits
-    if formatted and abs(exponent) > resolved.profile.conversion_policy["formatted_exponent_maximum"]:
-        raise _BadValue("formatted exponent after scale and implied digits exceeds the measured four-digit range", "range")
+    if (
+        formatted
+        and abs(exponent)
+        > resolved.profile.conversion_policy["formatted_exponent_maximum"]
+    ):
+        raise _BadValue(
+            "formatted exponent after scale and implied digits exceeds the measured four-digit range",
+            "range",
+        )
     if fraction is not None:
         exponent -= len(fraction)
     rounded = round_digits(digits or "0", exponent, sign == "-", width, effective)
     magnitude = int(rounded.info.bits, 16) & ((1 << (width - 1)) - 1)
     power = magnitude.bit_length() - 1
-    promotions = resolved.profile.conversion_policy["subnormal_midpoint_promotions"][str(width)]
+    promotions = resolved.profile.conversion_policy["subnormal_midpoint_promotions"][
+        str(width)
+    ]
     if rounded.subnormal_tie_carry and power in promotions:
         # Measured behavior of the named runtime, isolated from the exact
         # mathematical backend: a tie carrying to a subnormal power of two
         # is promoted to the smallest normal representation.
         bits = (int(sign == "-") << (width - 1)) | (1 << (23 if width == 32 else 52))
-        return value_from_bits(bits, width), info(bits, width, effective, inexact=True,
-                                                  deviation="subnormal-midpoint-promotion")
+        return value_from_bits(bits, width), info(
+            bits,
+            width,
+            effective,
+            inexact=True,
+            deviation="subnormal-midpoint-promotion",
+        )
     return rounded.value, rounded.info
 
 
@@ -341,8 +403,13 @@ class TextConverter:
     context: ConversionContext
     effective_rounding: RoundingMode
 
-    def __init__(self, destination: DestinationType | ResolvedType, *, profile: ProcessorProfile | None = None,
-                 context: ConversionContext | None = None) -> None:
+    def __init__(
+        self,
+        destination: DestinationType | ResolvedType,
+        *,
+        profile: ProcessorProfile | None = None,
+        context: ConversionContext | None = None,
+    ) -> None:
         """Prepare a destination and field controls for repeated conversions.
 
         Parameters
@@ -367,19 +434,32 @@ class TextConverter:
         context = ConversionContext() if context is None else context
         if not isinstance(context, ConversionContext):
             raise TypeError("context must be a ConversionContext")
-        allowed = {"integer": ("LIST", "I", "G"), "real": ("LIST", "F", "E", "D", "EN", "ES", "G"),
-                   "logical": ("LIST", "L", "G"), "character": ("LIST", "A", "G"),
-                   "complex": ("LIST",)}
+        allowed = {
+            "integer": ("LIST", "I", "G"),
+            "real": ("LIST", "F", "E", "D", "EN", "ES", "G"),
+            "logical": ("LIST", "L", "G"),
+            "character": ("LIST", "A", "G"),
+            "complex": ("LIST",),
+        }
         if context.edit not in allowed[resolved.family]:
             raise ValueError("edit descriptor and destination type disagree")
         if resolved.kind not in resolved.profile.conversion_kinds(resolved.family):
-            raise UnsupportedFeatureError("this profile has no verified text conversion policy for the destination")
+            raise UnsupportedFeatureError(
+                "this profile has no verified text conversion policy for the destination"
+            )
         object.__setattr__(self, "type", resolved)
         object.__setattr__(self, "context", context)
-        object.__setattr__(self, "effective_rounding",
-                           RoundingMode(resolved.profile.conversion_policy["rounding"][context.rounding.value]))
+        object.__setattr__(
+            self,
+            "effective_rounding",
+            RoundingMode(
+                resolved.profile.conversion_policy["rounding"][context.rounding.value]
+            ),
+        )
 
-    def convert(self, text: str, *, path: DestinationPath | None = None) -> ConversionResult:
+    def convert(
+        self, text: str, *, path: DestinationPath | None = None
+    ) -> ConversionResult:
         """Convert one isolated text field without reading or repositioning a source.
 
         Parameters
@@ -420,31 +500,51 @@ class TextConverter:
             if width == 0 and resolved.family != "character":
                 raise ValueError("numeric input field width must be positive")
             if len(text) != width:
-                raise ValueError("supply one complete isolated field of the declared width")
+                raise ValueError(
+                    "supply one complete isolated field of the declared width"
+                )
         try:
             if any(ord(char) > 255 for char in text):
-                raise _BadValue("input cannot be represented in the profile's character units", "representation")
+                raise _BadValue(
+                    "input cannot be represented in the profile's character units",
+                    "representation",
+                )
             if resolved.family == "integer":
                 value = _integer(text, resolved, context)
             elif resolved.family == "logical":
                 value = _logical(text, context)
             elif resolved.family == "real":
-                value, representation = _real(text, resolved, context, self.effective_rounding)
+                value, representation = _real(
+                    text, resolved, context, self.effective_rounding
+                )
                 return ConversionResult(IOCondition.OK, resolved, value, representation)
             elif context.edit in ("A", "G") and width > resolved.length:
-                value = text[-resolved.length:] if resolved.length else ""
+                value = text[-resolved.length :] if resolved.length else ""
             else:
-                value = text[:resolved.length].ljust(resolved.length)
+                value = text[: resolved.length].ljust(resolved.length)
             return ConversionResult(IOCondition.OK, resolved, value)
         except _BadValue as error:
-            return ConversionResult(IOCondition.ERROR, resolved,
-                                    diagnostic=Diagnostic(str(error), path=path, expected=resolved,
-                                                          excerpt=text, category=error.category))
+            return ConversionResult(
+                IOCondition.ERROR,
+                resolved,
+                diagnostic=Diagnostic(
+                    str(error),
+                    path=path,
+                    expected=resolved,
+                    excerpt=text,
+                    category=error.category,
+                ),
+            )
 
 
-def convert_text(text: str, destination: DestinationType | ResolvedType, *,
-                 profile: ProcessorProfile | None = None, context: ConversionContext | None = None,
-                 path: DestinationPath | None = None) -> ConversionResult:
+def convert_text(
+    text: str,
+    destination: DestinationType | ResolvedType,
+    *,
+    profile: ProcessorProfile | None = None,
+    context: ConversionContext | None = None,
+    path: DestinationPath | None = None,
+) -> ConversionResult:
     """Convert an isolated text value using a newly prepared TextConverter.
 
     Parameters
@@ -479,7 +579,9 @@ def convert_text(text: str, destination: DestinationType | ResolvedType, *,
     --------
     TextConverter : Reuse preparation when converting multiple values.
     """
-    return TextConverter(destination, profile=profile, context=context).convert(text, path=path)
+    return TextConverter(destination, profile=profile, context=context).convert(
+        text, path=path
+    )
 
 
 def _convert_complex(text, resolved, context, path):
@@ -496,27 +598,51 @@ def _convert_complex(text, resolved, context, path):
             elif char == separator and depth == 0:
                 boundaries.append(index)
     if len(boundaries) != 1 or depth:
-        return ConversionResult(IOCondition.ERROR, resolved, diagnostic=Diagnostic(
-            "complex input requires a parenthesized pair of real values", path=path,
-            expected=resolved, excerpt=text, category="complex-pair"))
+        return ConversionResult(
+            IOCondition.ERROR,
+            resolved,
+            diagnostic=Diagnostic(
+                "complex input requires a parenthesized pair of real values",
+                path=path,
+                expected=resolved,
+                excerpt=text,
+                category="complex-pair",
+            ),
+        )
     boundary = boundaries[0]
-    parts = token[1:boundary], token[boundary + 1:-1]
+    parts = token[1:boundary], token[boundary + 1 : -1]
     converter = TextConverter(_component_type(resolved), context=context)
     converted = []
     for name, part in zip(("real", "imag"), parts):
         result = converter.convert(part, path=path)
         if result.condition is not IOCondition.OK:
             from dataclasses import replace
-            return ConversionResult(IOCondition.ERROR, resolved, diagnostic=replace(
-                result.diagnostic, expected=resolved, component=name))
+
+            return ConversionResult(
+                IOCondition.ERROR,
+                resolved,
+                diagnostic=replace(
+                    result.diagnostic, expected=resolved, component=name
+                ),
+            )
         converted.append(result)
-    return ConversionResult(IOCondition.OK, resolved, ComplexValue(converted[0].value, converted[1].value),
-                            complex=ComplexInfo(converted[0].real, converted[1].real))
+    return ConversionResult(
+        IOCondition.OK,
+        resolved,
+        ComplexValue(converted[0].value, converted[1].value),
+        complex=ComplexInfo(converted[0].real, converted[1].real),
+    )
 
 
-def round_decimal(significand: int, exponent: int, destination: DestinationType | ResolvedType, *,
-                  rounding: RoundingMode | str = RoundingMode.NEAREST, negative_zero: bool = False,
-                  profile: ProcessorProfile | None = None) -> ConversionResult:
+def round_decimal(
+    significand: int,
+    exponent: int,
+    destination: DestinationType | ResolvedType,
+    *,
+    rounding: RoundingMode | str = RoundingMode.NEAREST,
+    negative_zero: bool = False,
+    profile: ProcessorProfile | None = None,
+) -> ConversionResult:
     """Round an exact decimal number to a supported binary real model.
 
     The mathematical input is significand * 10**exponent. This service follows the
@@ -566,6 +692,11 @@ def round_decimal(significand: int, exponent: int, destination: DestinationType 
     rounding = mode(rounding)
     if rounding is RoundingMode.PROCESSOR_DEFINED:
         raise ValueError("select an explicit mathematical rounding mode")
-    rounded = round_digits(int_to_digits(abs(significand)), exponent,
-                           significand < 0 or negative_zero, resolved.storage_bits, rounding)
+    rounded = round_digits(
+        int_to_digits(abs(significand)),
+        exponent,
+        significand < 0 or negative_zero,
+        resolved.storage_bits,
+        rounding,
+    )
     return ConversionResult(IOCondition.OK, resolved, rounded.value, rounded.info)

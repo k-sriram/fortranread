@@ -9,14 +9,20 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 from types import TracebackType
-from .typing import BinaryStream
 
 from ._streams import _StreamAdapter
 from .errors import ReaderStateError, UnsupportedFeatureError
 from .profiles import ProcessorProfile
 from .results import Diagnostic, IOCondition
 from .sources import SourceCapabilities
-from .state import EndfileState, FilePosition, PositionKnowledge, ReaderLifecycle, ReaderState
+from .state import (
+    EndfileState,
+    FilePosition,
+    PositionKnowledge,
+    ReaderLifecycle,
+    ReaderState,
+)
+from .typing import BinaryStream
 
 
 @dataclass(frozen=True)
@@ -46,7 +52,9 @@ class UnformattedEvent:
     start: FilePosition | None = None
 
     def __post_init__(self) -> None:
-        if not isinstance(self.condition, IOCondition) or not isinstance(self.position, FilePosition):
+        if not isinstance(self.condition, IOCondition) or not isinstance(
+            self.position, FilePosition
+        ):
             raise TypeError("invalid unformatted condition or position")
         if self.data is not None and type(self.data) is not bytes:
             raise TypeError("binary event data must be immutable bytes")
@@ -63,7 +71,9 @@ def _profile(profile):
     if not isinstance(selected, ProcessorProfile):
         raise TypeError("profile must be a ProcessorProfile")
     if "sequential-unformatted" not in selected.supported_operations:
-        raise UnsupportedFeatureError("this processor has no verified sequential unformatted representation")
+        raise UnsupportedFeatureError(
+            "this processor has no verified sequential unformatted representation"
+        )
     return selected
 
 
@@ -94,8 +104,20 @@ class UnformattedSource:
     access = "sequential"
     advancing = True
     modes = None
-    __slots__ = ("_profile", "_adapter", "_owned", "_identity", "_capabilities", "_index",
-                 "_endfile", "_condition", "_active", "_remaining", "_continued", "_state")
+    __slots__ = (
+        "_profile",
+        "_adapter",
+        "_owned",
+        "_identity",
+        "_capabilities",
+        "_index",
+        "_endfile",
+        "_condition",
+        "_active",
+        "_remaining",
+        "_continued",
+        "_state",
+    )
 
     def __init__(self) -> None:
         """Reject direct construction with TypeError.
@@ -116,7 +138,9 @@ class UnformattedSource:
         obj._owned = owned
         obj._identity = identity
         seekable = obj._adapter.seekable
-        obj._capabilities = SourceCapabilities(False, seekable, seekable, seekable, seekable)
+        obj._capabilities = SourceCapabilities(
+            False, seekable, seekable, seekable, seekable
+        )
         obj._index = 1
         obj._endfile = EndfileState.BEFORE
         obj._condition = IOCondition.OK
@@ -127,7 +151,9 @@ class UnformattedSource:
         return obj
 
     @classmethod
-    def open(cls, path: str | Path, *, profile: ProcessorProfile | None = None) -> UnformattedSource:
+    def open(
+        cls, path: str | Path, *, profile: ProcessorProfile | None = None
+    ) -> UnformattedSource:
         """Open an owned sequential-unformatted binary file.
 
         Parameters
@@ -158,8 +184,14 @@ class UnformattedSource:
             raise
 
     @classmethod
-    def from_stream(cls, stream: BinaryStream, *, profile: ProcessorProfile | None = None, owned: bool = False,
-                    identity: str | None = None) -> UnformattedSource:
+    def from_stream(
+        cls,
+        stream: BinaryStream,
+        *,
+        profile: ProcessorProfile | None = None,
+        owned: bool = False,
+        identity: str | None = None,
+    ) -> UnformattedSource:
         """Attach a binary stream at its current checkpoint.
 
         Parameters
@@ -219,24 +251,36 @@ class UnformattedSource:
         return self._owned
 
     def _where(self):
-        return FilePosition(PositionKnowledge.KNOWN, record=self._index,
-                            byte_offset=self._adapter.boundary.offset, endfile=self._endfile)
+        return FilePosition(
+            PositionKnowledge.KNOWN,
+            record=self._index,
+            byte_offset=self._adapter.boundary.offset,
+            endfile=self._endfile,
+        )
 
     def _require(self, lifecycle):
         if self.state.lifecycle is not lifecycle:
-            raise ReaderStateError(f"source is {self.state.lifecycle.value}; expected {lifecycle.value}")
+            raise ReaderStateError(
+                f"source is {self.state.lifecycle.value}; expected {lifecycle.value}"
+            )
 
     def _check(self):
         try:
             self._adapter.check_position()
         except (OSError, TypeError, ValueError, ReaderStateError):
-            self._state = ReaderState(ReaderLifecycle.RECOVERY_REQUIRED, FilePosition.indeterminate())
-            raise ReaderStateError("source changed outside the connection; explicitly resynchronize it") from None
+            self._state = ReaderState(
+                ReaderLifecycle.RECOVERY_REQUIRED, FilePosition.indeterminate()
+            )
+            raise ReaderStateError(
+                "source changed outside the connection; explicitly resynchronize it"
+            ) from None
 
     def _update(self):
         self._state = ReaderState(ReaderLifecycle.EXECUTING, self._where())
 
-    def _event(self, condition, message=None, *, excerpt=None, category="binary-record"):
+    def _event(
+        self, condition, message=None, *, excerpt=None, category="binary-record"
+    ):
         self._condition = condition
         if condition is IOCondition.ERROR:
             position = FilePosition.indeterminate()
@@ -245,8 +289,17 @@ class UnformattedSource:
                 self._endfile = EndfileState.AFTER
             position = self._where()
         self._state = ReaderState(ReaderLifecycle.EXECUTING, position)
-        diagnostic = (Diagnostic(message, position=position, source=self.identity, excerpt=excerpt,
-                                 category=category) if message is not None else None)
+        diagnostic = (
+            Diagnostic(
+                message,
+                position=position,
+                source=self.identity,
+                excerpt=excerpt,
+                category=category,
+            )
+            if message is not None
+            else None
+        )
         return UnformattedEvent(condition, position, diagnostic=diagnostic)
 
     def _exact(self, count):
@@ -265,8 +318,14 @@ class UnformattedSource:
         if not data:
             return self._event(IOCondition.EOF, "end of file", category="endfile")
         if len(data) != width:
-            return self._event(IOCondition.ERROR, "incomplete unformatted leading marker", excerpt=data.hex().upper())
-        value = int.from_bytes(data, self.profile.binary_policy["byte_order"], signed=True)
+            return self._event(
+                IOCondition.ERROR,
+                "incomplete unformatted leading marker",
+                excerpt=data.hex().upper(),
+            )
+        value = int.from_bytes(
+            data, self.profile.binary_policy["byte_order"], signed=True
+        )
         self._remaining = abs(value)
         self._continued = value < 0
         self._update()
@@ -287,7 +346,9 @@ class UnformattedSource:
     def _executing(self):
         self._require(ReaderLifecycle.EXECUTING)
         if self._condition is not IOCondition.OK:
-            raise ReaderStateError("complete the current condition before another transfer")
+            raise ReaderStateError(
+                "complete the current condition before another transfer"
+            )
         self._check()
 
     def next_record(self) -> UnformattedEvent:
@@ -309,7 +370,11 @@ class UnformattedSource:
         if self._active:
             raise ReaderStateError("finish the current logical record first")
         if self._endfile is EndfileState.AFTER:
-            return self._event(IOCondition.ERROR, "sequential input after endfile requires positioning", category="endfile")
+            return self._event(
+                IOCondition.ERROR,
+                "sequential input after endfile requires positioning",
+                category="endfile",
+            )
         try:
             event = self._header()
             self._active = event.condition is IOCondition.OK
@@ -350,9 +415,15 @@ class UnformattedSource:
         try:
             while count:
                 if not self._remaining:
-                    self._adapter.skip_bytes(self.profile.binary_policy["record_marker_bytes"])
+                    self._adapter.skip_bytes(
+                        self.profile.binary_policy["record_marker_bytes"]
+                    )
                     if not self._continued:
-                        return self._event(IOCondition.ERROR, "input list exceeds the logical record", category="record-length")
+                        return self._event(
+                            IOCondition.ERROR,
+                            "input list exceeds the logical record",
+                            category="record-length",
+                        )
                     event = self._header()
                     if event.condition is not IOCondition.OK:
                         return event
@@ -364,12 +435,20 @@ class UnformattedSource:
                 self._remaining -= len(data)
                 self._update()
                 if len(data) != size:
-                    return self._event(IOCondition.ERROR, "payload ended before the declared subrecord length",
-                                       excerpt=data[:128].hex().upper(), category="binary-record")
+                    return self._event(
+                        IOCondition.ERROR,
+                        "payload ended before the declared subrecord length",
+                        excerpt=data[:128].hex().upper(),
+                        category="binary-record",
+                    )
                 chunks.append(data)
                 count -= len(data)
-            return UnformattedEvent(IOCondition.OK, self.position, b"".join(chunks),
-                                    start=start or self.position)
+            return UnformattedEvent(
+                IOCondition.OK,
+                self.position,
+                b"".join(chunks),
+                start=start or self.position,
+            )
         except (OSError, TypeError, ValueError) as error:
             return self._event(IOCondition.ERROR, str(error), category="source")
 
@@ -394,7 +473,9 @@ class UnformattedSource:
             raise ReaderStateError("acquire a logical record before completing it")
         try:
             while True:
-                self._adapter.skip_bytes(self._remaining + self.profile.binary_policy["record_marker_bytes"])
+                self._adapter.skip_bytes(
+                    self._remaining + self.profile.binary_policy["record_marker_bytes"]
+                )
                 self._remaining = 0
                 if not self._continued:
                     self._active = False
@@ -440,16 +521,27 @@ class UnformattedSource:
         if not isinstance(condition, IOCondition):
             raise TypeError("condition must be IOCondition")
         if condition is IOCondition.EOR:
-            raise UnsupportedFeatureError("unformatted sequential input has no EOR condition")
-        if self._condition is not IOCondition.OK and condition not in (self._condition, IOCondition.ERROR):
+            raise UnsupportedFeatureError(
+                "unformatted sequential input has no EOR condition"
+            )
+        if self._condition is not IOCondition.OK and condition not in (
+            self._condition,
+            IOCondition.ERROR,
+        ):
             raise ValueError("completion cannot hide its source condition")
         if condition is IOCondition.EOF and self._condition is not IOCondition.EOF:
             raise ValueError("EOF completion requires an encountered end of file")
         if condition is IOCondition.OK and self._active:
-            raise ReaderStateError("finish_record must complete the advancing record effects first")
+            raise ReaderStateError(
+                "finish_record must complete the advancing record effects first"
+            )
         if condition is not IOCondition.ERROR:
             self._check()
-        position = FilePosition.indeterminate() if condition is IOCondition.ERROR else self._where()
+        position = (
+            FilePosition.indeterminate()
+            if condition is IOCondition.ERROR
+            else self._where()
+        )
         self._active = False
         self._state = self._state.complete(position)
         return position
@@ -469,7 +561,9 @@ class UnformattedSource:
         if self.state.lifecycle in (ReaderLifecycle.EXECUTING, ReaderLifecycle.CLOSED):
             raise ReaderStateError("cannot reposition an executing or closed source")
         if not supported:
-            raise UnsupportedFeatureError("source does not support this positioning operation")
+            raise UnsupportedFeatureError(
+                "source does not support this positioning operation"
+            )
 
     def rewind(self) -> FilePosition:
         """Reposition to the connection's initial attachment point.
@@ -493,7 +587,9 @@ class UnformattedSource:
         try:
             self._adapter.rewind()
         except (OSError, TypeError, ValueError):
-            self._state = ReaderState(ReaderLifecycle.RECOVERY_REQUIRED, FilePosition.indeterminate())
+            self._state = ReaderState(
+                ReaderLifecycle.RECOVERY_REQUIRED, FilePosition.indeterminate()
+            )
             raise
         self._index = 1
         self._endfile = EndfileState.BEFORE
@@ -541,10 +637,14 @@ class UnformattedSource:
                 data = self._exact(width)
                 if len(data) != width:
                     raise OSError("missing trailing marker during BACKSPACE")
-                marker = int.from_bytes(data, self.profile.binary_policy["byte_order"], signed=True)
+                marker = int.from_bytes(
+                    data, self.profile.binary_policy["byte_order"], signed=True
+                )
                 cursor -= abs(marker) + 2 * width
                 if cursor < origin:
-                    raise OSError("trailing marker crosses the connected view's beginning")
+                    raise OSError(
+                        "trailing marker crosses the connected view's beginning"
+                    )
                 if marker < 0 and cursor == origin:
                     raise OSError("continuation trailer has no preceding subrecord")
                 if marker >= 0:
@@ -554,7 +654,9 @@ class UnformattedSource:
             self._endfile = EndfileState.BEFORE
             self._state = ReaderState(position=self._where())
         except (OSError, TypeError, ValueError):
-            self._state = ReaderState(ReaderLifecycle.RECOVERY_REQUIRED, FilePosition.indeterminate())
+            self._state = ReaderState(
+                ReaderLifecycle.RECOVERY_REQUIRED, FilePosition.indeterminate()
+            )
             raise
         return self.position
 
@@ -590,8 +692,12 @@ class UnformattedSource:
             raise ReaderStateError("source is closed")
         return self
 
-    def __exit__(self, exc_type: type[BaseException] | None, exc_value: BaseException | None,
-                 traceback: TracebackType | None) -> None:
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_value: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
         """Abort any active transfer and close the source without suppressing exceptions.
 
         The context-manager arguments carry the exiting exception, if any. Borrowed

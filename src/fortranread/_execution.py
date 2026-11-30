@@ -29,7 +29,10 @@ class _Statement:
                     prepare(descriptor)
                 elif descriptor not in self.types:
                     # Validate every conversion kind, even unentered groups.
-                    self.types[descriptor] = converter(descriptor, profile=source.profile).type
+                    self.types[descriptor] = converter(
+                        descriptor, profile=source.profile
+                    ).type
+
         prepare(plan)
 
     def next_destination(self):
@@ -45,22 +48,40 @@ class _Statement:
     def convert(self, converter, data, position, *, assign=True):
         converted = converter.convert(data, path=self.pending.path)
         if converted.condition is not IOCondition.OK:
-            raise _Stop(converted.condition, replace(converted.diagnostic, position=position,
-                                                      source=self.source.identity))
+            raise _Stop(
+                converted.condition,
+                replace(
+                    converted.diagnostic, position=position, source=self.source.identity
+                ),
+            )
         if assign:
-            self.execution.assign(converted.value, real=converted.real, complex=converted.complex)
+            self.execution.assign(
+                converted.value, real=converted.real, complex=converted.complex
+            )
             self.pending = None
         return converted
 
     def record(self):
         event = self.source.next_record()
         if event.condition is not IOCondition.OK:
-            diagnostic = replace(event.diagnostic, position=event.position) if event.diagnostic else None
+            diagnostic = (
+                replace(event.diagnostic, position=event.position)
+                if event.diagnostic
+                else None
+            )
             raise _Stop(event.condition, diagnostic)
 
     def fail(self, message, *, position=None, excerpt=None, category="format"):
-        raise _Stop(IOCondition.ERROR, Diagnostic(message, position=position or self.source.position,
-                                                 source=self.source.identity, excerpt=excerpt, category=category))
+        raise _Stop(
+            IOCondition.ERROR,
+            Diagnostic(
+                message,
+                position=position or self.source.position,
+                source=self.source.identity,
+                excerpt=excerpt,
+                category=category,
+            ),
+        )
 
     def run(self, transfer):
         self.source.begin()
@@ -71,10 +92,16 @@ class _Statement:
         except _Stop as stop:
             diagnostic = stop.diagnostic
             if self.current is not None and diagnostic is not None:
-                diagnostic = replace(diagnostic, path=self.current.path, expected=self.current.type,
-                                     component=diagnostic.component or self.component)
+                diagnostic = replace(
+                    diagnostic,
+                    path=self.current.path,
+                    expected=self.current.type,
+                    component=diagnostic.component or self.component,
+                )
             position = self.source.complete(stop.condition)
-            return self.execution.finish(stop.condition, position=position, diagnostic=diagnostic)
+            return self.execution.finish(
+                stop.condition, position=position, diagnostic=diagnostic
+            )
         except BaseException:
             if self.source.state.lifecycle is ReaderLifecycle.EXECUTING:
                 self.source.abort()

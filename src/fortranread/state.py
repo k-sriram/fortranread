@@ -2,9 +2,9 @@
 
 from dataclasses import dataclass, replace
 from enum import Enum
-from .typing import StreamCookie
 
 from .errors import ReaderStateError
+from .typing import StreamCookie
 
 
 class PositionKnowledge(str, Enum):
@@ -83,9 +83,17 @@ class FilePosition:
             raise TypeError("cookie must be an opaque integer, string or bytes")
         coordinates = (self.record, self.column, self.byte_offset, self.cookie)
         if self.knowledge is not PositionKnowledge.KNOWN:
-            if any(value is not None for value in coordinates) or self.endfile is not EndfileState.UNKNOWN:
-                raise ValueError("an unknown position cannot expose resumable coordinates")
-        elif all(value is None for value in coordinates) and self.endfile is EndfileState.UNKNOWN:
+            if (
+                any(value is not None for value in coordinates)
+                or self.endfile is not EndfileState.UNKNOWN
+            ):
+                raise ValueError(
+                    "an unknown position cannot expose resumable coordinates"
+                )
+        elif (
+            all(value is None for value in coordinates)
+            and self.endfile is EndfileState.UNKNOWN
+        ):
             raise ValueError("a known position needs coordinates or endfile state")
 
     @classmethod
@@ -130,7 +138,9 @@ class ReaderState:
     position: FilePosition = FilePosition()
 
     def __post_init__(self) -> None:
-        if not isinstance(self.lifecycle, ReaderLifecycle) or not isinstance(self.position, FilePosition):
+        if not isinstance(self.lifecycle, ReaderLifecycle) or not isinstance(
+            self.position, FilePosition
+        ):
             raise TypeError("invalid reader lifecycle or position")
 
     def begin(self) -> "ReaderState":
@@ -161,15 +171,19 @@ class ReaderState:
         self._require(ReaderLifecycle.EXECUTING)
         if not isinstance(position, FilePosition):
             raise TypeError("position must be a FilePosition")
-        lifecycle = (ReaderLifecycle.RECOVERY_REQUIRED
-                     if position.knowledge is PositionKnowledge.INDETERMINATE
-                     else ReaderLifecycle.READY)
+        lifecycle = (
+            ReaderLifecycle.RECOVERY_REQUIRED
+            if position.knowledge is PositionKnowledge.INDETERMINATE
+            else ReaderLifecycle.READY
+        )
         return ReaderState(lifecycle, position)
 
     def abort(self) -> "ReaderState":
         """Return RECOVERY_REQUIRED with indeterminate position; requires EXECUTING or raises ReaderStateError."""
         self._require(ReaderLifecycle.EXECUTING)
-        return ReaderState(ReaderLifecycle.RECOVERY_REQUIRED, FilePosition.indeterminate())
+        return ReaderState(
+            ReaderLifecycle.RECOVERY_REQUIRED, FilePosition.indeterminate()
+        )
 
     def recover(self, position: FilePosition) -> "ReaderState":
         """Return READY at a known position established by the source.
@@ -185,9 +199,15 @@ class ReaderState:
             Current lifecycle is neither READY nor RECOVERY_REQUIRED, or the supplied
             position is not known. This method does not reposition a real stream.
         """
-        if self.lifecycle not in (ReaderLifecycle.READY, ReaderLifecycle.RECOVERY_REQUIRED):
+        if self.lifecycle not in (
+            ReaderLifecycle.READY,
+            ReaderLifecycle.RECOVERY_REQUIRED,
+        ):
             raise ReaderStateError(f"cannot recover a {self.lifecycle.value} reader")
-        if not isinstance(position, FilePosition) or position.knowledge is not PositionKnowledge.KNOWN:
+        if (
+            not isinstance(position, FilePosition)
+            or position.knowledge is not PositionKnowledge.KNOWN
+        ):
             raise ReaderStateError("recovery must establish a known position")
         return ReaderState(position=position)
 
@@ -199,4 +219,6 @@ class ReaderState:
 
     def _require(self, lifecycle: ReaderLifecycle) -> None:
         if self.lifecycle is not lifecycle:
-            raise ReaderStateError(f"expected {lifecycle.value}, found {self.lifecycle.value}")
+            raise ReaderStateError(
+                f"expected {lifecycle.value}, found {self.lifecycle.value}"
+            )

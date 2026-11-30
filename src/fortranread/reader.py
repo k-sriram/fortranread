@@ -7,20 +7,24 @@ from dataclasses import replace
 from pathlib import Path
 from types import TracebackType
 
-from .typing import BinaryStream, ReadValue, ScalarValue, TextStream
-
+from .binary import execute_unformatted
 from .errors import ReaderStateError, UnsupportedFeatureError
-from .list_directed import execute_list
 from .formats import Format
 from .formatted import execute_formatted
-from .binary import execute_unformatted
-from .unformatted import UnformattedSource
+from .list_directed import execute_list
 from .plans import ReadPlan
 from .profiles import ProcessorProfile
 from .results import ReadResult
-from .sources import ConnectionModes, FormattedSource, SourceCapabilities, TextStreamPolicy
+from .sources import (
+    ConnectionModes,
+    FormattedSource,
+    SourceCapabilities,
+    TextStreamPolicy,
+)
 from .state import FilePosition, ReaderState
 from .types import DestinationType
+from .typing import BinaryStream, ReadValue, ScalarValue, TextStream
+from .unformatted import UnformattedSource
 
 
 def _connection(form, access, advancing):
@@ -28,8 +32,14 @@ def _connection(form, access, advancing):
         raise TypeError("form and access must be strings")
     if type(advancing) is not bool:
         raise TypeError("advancing must be bool")
-    if form.lower() not in ("formatted", "unformatted") or access.lower() != "sequential" or not advancing:
-        raise UnsupportedFeatureError("only sequential advancing formatted or unformatted input is implemented")
+    if (
+        form.lower() not in ("formatted", "unformatted")
+        or access.lower() != "sequential"
+        or not advancing
+    ):
+        raise UnsupportedFeatureError(
+            "only sequential advancing formatted or unformatted input is implemented"
+        )
     return form.lower()
 
 
@@ -85,9 +95,16 @@ class FortranReader:
     (2, 1.0)
     """
 
-    def __init__(self, path: str | Path, *, profile: ProcessorProfile | None = None,
-                 modes: ConnectionModes | None = None, form: str = "formatted",
-                 access: str = "sequential", advancing: bool = True) -> None:
+    def __init__(
+        self,
+        path: str | Path,
+        *,
+        profile: ProcessorProfile | None = None,
+        modes: ConnectionModes | None = None,
+        form: str = "formatted",
+        access: str = "sequential",
+        advancing: bool = True,
+    ) -> None:
         """Open and own an external sequential input file.
 
         Parameters
@@ -121,17 +138,28 @@ class FortranReader:
         selected = _connection(form, access, advancing)
         if selected == "unformatted":
             if modes is not None:
-                raise UnsupportedFeatureError("formatted connection modes do not apply to unformatted input")
+                raise UnsupportedFeatureError(
+                    "formatted connection modes do not apply to unformatted input"
+                )
             self._source = UnformattedSource.open(path, profile=profile)
         else:
             self._source = FormattedSource.open(path, profile=profile, modes=modes)
         self._busy = False
 
     @classmethod
-    def from_stream(cls, stream: BinaryStream | TextStream, *, profile: ProcessorProfile | None = None,
-                    text_policy: TextStreamPolicy | None = None, owned: bool = False,
-                    modes: ConnectionModes | None = None, identity: str | None = None,
-                    form: str = "formatted", access: str = "sequential", advancing: bool = True) -> FortranReader:
+    def from_stream(
+        cls,
+        stream: BinaryStream | TextStream,
+        *,
+        profile: ProcessorProfile | None = None,
+        text_policy: TextStreamPolicy | None = None,
+        owned: bool = False,
+        modes: ConnectionModes | None = None,
+        identity: str | None = None,
+        form: str = "formatted",
+        access: str = "sequential",
+        advancing: bool = True,
+    ) -> FortranReader:
         """Attach a reader to an existing blocking input stream.
 
         Parameters
@@ -182,17 +210,33 @@ class FortranReader:
         obj = cls.__new__(cls)
         if selected == "unformatted":
             if modes is not None or text_policy is not None:
-                raise UnsupportedFeatureError("text policies and formatted modes do not apply to unformatted input")
-            obj._source = UnformattedSource.from_stream(stream, profile=profile, owned=owned, identity=identity)
+                raise UnsupportedFeatureError(
+                    "text policies and formatted modes do not apply to unformatted input"
+                )
+            obj._source = UnformattedSource.from_stream(
+                stream, profile=profile, owned=owned, identity=identity
+            )
         else:
-            obj._source = FormattedSource.from_stream(stream, profile=profile, text_policy=text_policy,
-                                                     owned=owned, modes=modes, identity=identity)
+            obj._source = FormattedSource.from_stream(
+                stream,
+                profile=profile,
+                text_policy=text_policy,
+                owned=owned,
+                modes=modes,
+                identity=identity,
+            )
         obj._busy = False
         return obj
 
     @classmethod
-    def internal(cls, records: str | Sequence[str], *, profile: ProcessorProfile | None = None,
-                 modes: ConnectionModes | None = None, identity: str | None = None) -> FortranReader:
+    def internal(
+        cls,
+        records: str | Sequence[str],
+        *,
+        profile: ProcessorProfile | None = None,
+        modes: ConnectionModes | None = None,
+        identity: str | None = None,
+    ) -> FortranReader:
         """Create a formatted reader over an immutable snapshot of internal records.
 
         Parameters
@@ -227,7 +271,9 @@ class FortranReader:
         another statement; ordinary EOF or input errors permit the next restart.
         """
         obj = cls.__new__(cls)
-        obj._source = FormattedSource.internal(records, profile=profile, modes=modes, identity=identity)
+        obj._source = FormattedSource.internal(
+            records, profile=profile, modes=modes, identity=identity
+        )
         obj._busy = False
         return obj
 
@@ -270,9 +316,16 @@ class FortranReader:
         if self._busy:
             raise ReaderStateError("a dependency cannot re-enter its reader")
 
-    def read(self, *types: DestinationType, initial: Sequence[ScalarValue] | None = None,
-             format: str | Format | None = "*", decimal: str | None = None, blank: str | None = None,
-             pad: str | None = None, rounding: str | None = None) -> tuple[ReadValue, ...]:
+    def read(
+        self,
+        *types: DestinationType,
+        initial: Sequence[ScalarValue] | None = None,
+        format: str | Format | None = "*",
+        decimal: str | None = None,
+        blank: str | None = None,
+        pad: str | None = None,
+        rounding: str | None = None,
+    ) -> tuple[ReadValue, ...]:
         """Execute one READ and return its values, raising for I/O conditions.
 
         Parameters
@@ -319,14 +372,28 @@ class FortranReader:
         --------
         read_result : Return ordinary I/O conditions as data instead of raising.
         """
-        result = self.read_result(*types, initial=initial, format=format, decimal=decimal,
-                                  blank=blank, pad=pad, rounding=rounding)
+        result = self.read_result(
+            *types,
+            initial=initial,
+            format=format,
+            decimal=decimal,
+            blank=blank,
+            pad=pad,
+            rounding=rounding,
+        )
         result.raise_for_condition()
         return result.values
 
-    def read_result(self, *types: DestinationType, initial: Sequence[ScalarValue] | None = None,
-                    format: str | Format | None = "*", decimal: str | None = None, blank: str | None = None,
-                    pad: str | None = None, rounding: str | None = None) -> ReadResult:
+    def read_result(
+        self,
+        *types: DestinationType,
+        initial: Sequence[ScalarValue] | None = None,
+        format: str | Format | None = "*",
+        decimal: str | None = None,
+        blank: str | None = None,
+        pad: str | None = None,
+        rounding: str | None = None,
+    ) -> ReadResult:
         """Execute one flat READ and return its condition, values and state.
 
         Parameters
@@ -371,12 +438,27 @@ class FortranReader:
         remain exceptions. This is the detailed counterpart of read, not an extra
         statement or a different parsing path.
         """
-        return self.execute(ReadPlan.from_types(*types, initial=initial), format=format, decimal=decimal,
-                            blank=blank, pad=pad, rounding=rounding)
+        return self.execute(
+            ReadPlan.from_types(*types, initial=initial),
+            format=format,
+            decimal=decimal,
+            blank=blank,
+            pad=pad,
+            rounding=rounding,
+        )
 
-    def read_array(self, descriptor: DestinationType, *, count: int, initial: Sequence[ScalarValue] | None = None,
-                   format: str | Format | None = "*", decimal: str | None = None, blank: str | None = None,
-                   pad: str | None = None, rounding: str | None = None) -> tuple[ScalarValue, ...]:
+    def read_array(
+        self,
+        descriptor: DestinationType,
+        *,
+        count: int,
+        initial: Sequence[ScalarValue] | None = None,
+        format: str | Format | None = "*",
+        decimal: str | None = None,
+        blank: str | None = None,
+        pad: str | None = None,
+        rounding: str | None = None,
+    ) -> tuple[ScalarValue, ...]:
         """Read a fixed number of homogeneous destinations in one statement.
 
         Parameters
@@ -423,14 +505,30 @@ class FortranReader:
             raise ValueError("array count cannot be negative")
         # Validate the descriptor even for a zero-size input list.
         from .types import require_descriptor
+
         require_descriptor(descriptor)
         if count == 0:
             descriptor.resolve(self.profile)
-        return self.read(*((descriptor,) * count), initial=initial, format=format, decimal=decimal,
-                         blank=blank, pad=pad, rounding=rounding)
+        return self.read(
+            *((descriptor,) * count),
+            initial=initial,
+            format=format,
+            decimal=decimal,
+            blank=blank,
+            pad=pad,
+            rounding=rounding,
+        )
 
-    def execute(self, plan: ReadPlan, *, format: str | Format | None = "*", decimal: str | None = None,
-                blank: str | None = None, pad: str | None = None, rounding: str | None = None) -> ReadResult:
+    def execute(
+        self,
+        plan: ReadPlan,
+        *,
+        format: str | Format | None = "*",
+        decimal: str | None = None,
+        blank: str | None = None,
+        pad: str | None = None,
+        rounding: str | None = None,
+    ) -> ReadResult:
         """Execute one READ described by a nested or dependent input plan.
 
         Parameters
@@ -482,9 +580,13 @@ class FortranReader:
             raise TypeError("plan must be a ReadPlan")
         if format is None:
             if self.form != "unformatted":
-                raise UnsupportedFeatureError("format=None requires an unformatted connection")
+                raise UnsupportedFeatureError(
+                    "format=None requires an unformatted connection"
+                )
             if any(value is not None for value in (decimal, blank, pad, rounding)):
-                raise UnsupportedFeatureError("formatted statement controls do not apply to unformatted input")
+                raise UnsupportedFeatureError(
+                    "formatted statement controls do not apply to unformatted input"
+                )
             self._busy = True
             try:
                 return execute_unformatted(self._source, plan)
@@ -493,15 +595,33 @@ class FortranReader:
         if not isinstance(format, (str, Format)):
             raise TypeError("format must be a string, Format or None")
         if self.form != "formatted":
-            raise UnsupportedFeatureError("formatted input requires a formatted connection")
-        parsed = None if format == "*" else Format(format) if isinstance(format, str) else format
+            raise UnsupportedFeatureError(
+                "formatted input requires a formatted connection"
+            )
+        parsed = (
+            None
+            if format == "*"
+            else Format(format) if isinstance(format, str) else format
+        )
         operation = "list-directed" if parsed is None else "explicit-formatted"
         if operation not in self.profile.supported_operations:
-            raise UnsupportedFeatureError(f"this processor build has no verified {operation} engine")
+            raise UnsupportedFeatureError(
+                f"this processor build has no verified {operation} engine"
+            )
         if self.modes.encoding.upper() not in ("UNKNOWN", "DEFAULT"):
-            raise UnsupportedFeatureError("only default-character encoding is implemented")
-        overrides = {key: value for key, value in (
-            ("decimal", decimal), ("blank", blank), ("pad", pad), ("rounding", rounding)) if value is not None}
+            raise UnsupportedFeatureError(
+                "only default-character encoding is implemented"
+            )
+        overrides = {
+            key: value
+            for key, value in (
+                ("decimal", decimal),
+                ("blank", blank),
+                ("pad", pad),
+                ("rounding", rounding),
+            )
+            if value is not None
+        }
         modes = replace(self.modes, **overrides)
         self._busy = True
         try:
@@ -604,8 +724,12 @@ class FortranReader:
         self._source.__enter__()
         return self
 
-    def __exit__(self, exc_type: type[BaseException] | None, exc_value: BaseException | None,
-                 traceback: TracebackType | None) -> None:
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_value: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
         """Abort active source execution and close the connection on context exit.
 
         The exception arguments are supplied by Python. Returns None, so an exception

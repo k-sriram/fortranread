@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import argparse
-from datetime import datetime, timezone
 import hashlib
 import json
-from pathlib import Path
 import sys
 import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -16,7 +16,14 @@ if str(ROOT) not in sys.path:
 
 from tests.reference.conversion_cases import PROGRAM, write_inputs
 from tests.reference.conversion_catalogue import cases
-from tests.reference.runner import capture_profile, CompilerRunner, ReferenceError, identify_compiler, parse_protocol, sha256
+from tests.reference.runner import (
+    CompilerRunner,
+    ReferenceError,
+    capture_profile,
+    identify_compiler,
+    parse_protocol,
+    sha256,
+)
 
 
 def catalogue_hash(items):
@@ -29,7 +36,9 @@ def capture(compiler_name, *, reference_profile=None, verify_expected=True):
     baseline = capture_profile(compiler, reference_profile)
     items = cases()
     runner = CompilerRunner(compiler)
-    with tempfile.TemporaryDirectory(prefix="fortranread-conversion-probe-") as temporary:
+    with tempfile.TemporaryDirectory(
+        prefix="fortranread-conversion-probe-"
+    ) as temporary:
         directory = Path(temporary)
         path = directory / "conversion.dat"
         write_inputs(items, path)
@@ -37,15 +46,23 @@ def capture(compiler_name, *, reference_profile=None, verify_expected=True):
         observations = parse_protocol(runner.run(executable, directory, str(path)))
         expected = {item["id"]: item["expected"] for item in items}
         if verify_expected and observations != expected:
-            differences = {key: (value, observations.get(key)) for key, value in expected.items()
-                           if observations.get(key) != value}
+            differences = {
+                key: (value, observations.get(key))
+                for key, value in expected.items()
+                if observations.get(key) != value
+            }
             raise ReferenceError(f"Unexpected conversion observations: {differences}")
     return {
-        "schema_version": 1, "profile_id": baseline["id"],
+        "schema_version": 1,
+        "profile_id": baseline["id"],
         "captured_utc": datetime.now(timezone.utc).isoformat(),
-        "compiler": compiler.as_dict(), "flags": list(runner.flags),
-        "program_sha256": sha256(PROGRAM), "catalogue_sha256": catalogue_hash(items),
-        "cases": items, "observations": observations, "commands": runner.records,
+        "compiler": compiler.as_dict(),
+        "flags": list(runner.flags),
+        "program_sha256": sha256(PROGRAM),
+        "catalogue_sha256": catalogue_hash(items),
+        "cases": items,
+        "observations": observations,
+        "commands": runner.records,
         "classification": {
             "models": "Language-based exact values and measured binary32/binary64 representations.",
             "rounding": "This build's text input uses nearest-even for all six requested I/O modes; explicit directed/compatible requests are a measured deviation.",
@@ -63,7 +80,9 @@ def capture(compiler_name, *, reference_profile=None, verify_expected=True):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--compiler", default="gfortran")
-    parser.add_argument("--output-dir", type=Path, default=Path("build/conversion-reference"))
+    parser.add_argument(
+        "--output-dir", type=Path, default=Path("build/conversion-reference")
+    )
     args = parser.parse_args()
     try:
         result = capture(args.compiler)
@@ -71,7 +90,11 @@ def main():
         parser.exit(1, f"Conversion reference capture failed: {error}\n")
     args.output_dir.mkdir(parents=True, exist_ok=True)
     output = args.output_dir / "conversion.json"
-    output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    output.write_text(
+        json.dumps(result, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
     print(output)
 
 

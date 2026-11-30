@@ -4,7 +4,13 @@ import pytest
 
 from fortranread import FormattedSource
 from tests.reference.runner import CompilerRunner, parse_protocol, sha256
-from tests.reference.source_sequences import FIXTURE, INPUTS, PROGRAM, expected_for, trace
+from tests.reference.source_sequences import (
+    FIXTURE,
+    INPUTS,
+    PROGRAM,
+    expected_for,
+    trace,
+)
 
 
 @pytest.mark.reference
@@ -20,4 +26,8 @@ def test_source_sequences_match_compiler(reference_compiler, tmp_path):
         assert output == frozen["cases"][name]["observations"] == expected_for(name)
         with FormattedSource.open(source_path) as source:
             observations = trace(source)
-        assert observations == {key: value for key, value in output.items() if not key.startswith("internal_")}
+        assert observations == {
+            key: value
+            for key, value in output.items()
+            if not key.startswith("internal_")
+        }

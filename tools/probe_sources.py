@@ -3,21 +3,30 @@
 from __future__ import annotations
 
 import argparse
-from datetime import datetime, timezone
 import json
-from pathlib import Path
 import sys
 import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tests.reference.runner import capture_profile, CompilerRunner, ReferenceError, identify_compiler, parse_protocol, sha256
+from tests.reference.runner import (
+    CompilerRunner,
+    ReferenceError,
+    capture_profile,
+    identify_compiler,
+    parse_protocol,
+    sha256,
+)
 from tests.reference.source_sequences import INPUTS, PROGRAM, expected_for
 
 
-def capture(compiler_name: str, *, reference_profile=None, verify_expected=True) -> dict:
+def capture(
+    compiler_name: str, *, reference_profile=None, verify_expected=True
+) -> dict:
     compiler = identify_compiler(compiler_name)
     baseline = capture_profile(compiler, reference_profile)
     runner = CompilerRunner(compiler)
@@ -30,13 +39,19 @@ def capture(compiler_name: str, *, reference_profile=None, verify_expected=True)
             path.write_bytes(data)
             observations = parse_protocol(runner.run(executable, directory, str(path)))
             if verify_expected and observations != expected_for(name):
-                raise ReferenceError(f"Unexpected source trace for {name}: {observations}")
+                raise ReferenceError(
+                    f"Unexpected source trace for {name}: {observations}"
+                )
             cases[name] = {"input_hex": data.hex(), "observations": observations}
     return {
-        "schema_version": 1, "profile_id": baseline["id"],
+        "schema_version": 1,
+        "profile_id": baseline["id"],
         "captured_utc": datetime.now(timezone.utc).isoformat(),
-        "compiler": compiler.as_dict(), "flags": list(runner.flags),
-        "program_sha256": sha256(PROGRAM), "cases": cases, "commands": runner.records,
+        "compiler": compiler.as_dict(),
+        "flags": list(runner.flags),
+        "program_sha256": sha256(PROGRAM),
+        "cases": cases,
+        "commands": runner.records,
         "classification": {
             "record_units": "Processor convention: LF, CRLF and CR delimit records; final terminators are optional.",
             "positioning": "Fortran 2023 working draft 12.3.4.4 and 12.8.2-12.8.4 for LF/CRLF records.",
@@ -51,7 +66,9 @@ def capture(compiler_name: str, *, reference_profile=None, verify_expected=True)
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--compiler", default="gfortran")
-    parser.add_argument("--output-dir", type=Path, default=Path("build/source-reference"))
+    parser.add_argument(
+        "--output-dir", type=Path, default=Path("build/source-reference")
+    )
     args = parser.parse_args()
     try:
         result = capture(args.compiler)
@@ -59,7 +76,11 @@ def main() -> None:
         parser.exit(1, f"Source reference capture failed: {error}\n")
     args.output_dir.mkdir(parents=True, exist_ok=True)
     output = args.output_dir / "source-sequences.json"
-    output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    output.write_text(
+        json.dumps(result, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
     print(output)
 
 

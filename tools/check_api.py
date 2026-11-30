@@ -1,30 +1,43 @@
 """Compare the public API with its reviewed, interpreter-independent baseline."""
+
 from __future__ import annotations
 
 import argparse
 import dataclasses
-from enum import Enum
 import inspect
 import json
-from pathlib import Path
 import sys
 import types
 import typing
+from enum import Enum
+from pathlib import Path
 
 import fortranread
-
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = ROOT / "tests/fixtures/api/public-api.json"
 # These public interfaces are received from the library or used through factories.
 # Enum/Protocol and inherited built-in exception constructors are also excluded.
-NO_CONSTRUCTOR = frozenset({
-    "ReadContext", "DestinationType", "FormattedSource", "UnformattedSource",
-    "BinaryStream", "TextStream",
-})
-PUBLIC_DUNDERS = frozenset({
-    "__enter__", "__exit__", "__getitem__", "__iter__", "__len__", "__contains__",
-})
+NO_CONSTRUCTOR = frozenset(
+    {
+        "ReadContext",
+        "DestinationType",
+        "FormattedSource",
+        "UnformattedSource",
+        "BinaryStream",
+        "TextStream",
+    }
+)
+PUBLIC_DUNDERS = frozenset(
+    {
+        "__enter__",
+        "__exit__",
+        "__getitem__",
+        "__iter__",
+        "__len__",
+        "__contains__",
+    }
+)
 
 
 class _Recorder:
@@ -52,8 +65,11 @@ class _Recorder:
         if isinstance(value, Enum):
             if type(value) is type(self.module.UNCHANGED):
                 return {"marker": value.name, "value": self.value(value.value)}
-            return {"enum": self.name(type(value)), "member": value.name,
-                    "value": self.value(value.value)}
+            return {
+                "enum": self.name(type(value)),
+                "member": value.name,
+                "value": self.value(value.value),
+            }
         if value is None:
             return {"type": "none"}
         if type(value) in (bool, int, str):
@@ -63,11 +79,19 @@ class _Recorder:
         if type(value) is bytes:
             return {"type": "bytes", "hex": value.hex()}
         if type(value) in (tuple, list):
-            return {"type": type(value).__name__, "items": [self.value(item) for item in value]}
+            return {
+                "type": type(value).__name__,
+                "items": [self.value(item) for item in value],
+            }
         if dataclasses.is_dataclass(value) and not inspect.isclass(value):
-            return {"type": self.name(type(value)), "fields": {
-                field.name: self.value(getattr(value, field.name))
-                for field in dataclasses.fields(value) if not field.name.startswith("_")}}
+            return {
+                "type": self.name(type(value)),
+                "fields": {
+                    field.name: self.value(getattr(value, field.name))
+                    for field in dataclasses.fields(value)
+                    if not field.name.startswith("_")
+                },
+            }
         raise TypeError(f"API default needs an explicit stable encoding: {type(value)}")
 
     def annotation(self, value, namespace=None, *, expand=None):
@@ -91,14 +115,24 @@ class _Recorder:
         origin = typing.get_origin(value)
         arguments = typing.get_args(value)
         if origin in (types.UnionType, typing.Union):
-            return {"union": sorted((self.annotation(item) for item in arguments),
-                                    key=lambda item: json.dumps(item, sort_keys=True))}
+            return {
+                "union": sorted(
+                    (self.annotation(item) for item in arguments),
+                    key=lambda item: json.dumps(item, sort_keys=True),
+                )
+            }
         if origin is typing.Literal:
-            return {"literal": sorted((self.value(item) for item in arguments),
-                                      key=lambda item: json.dumps(item, sort_keys=True))}
+            return {
+                "literal": sorted(
+                    (self.value(item) for item in arguments),
+                    key=lambda item: json.dumps(item, sort_keys=True),
+                )
+            }
         if origin is not None:
-            return {"origin": self.name(origin),
-                    "arguments": [self.annotation(item) for item in arguments]}
+            return {
+                "origin": self.name(origin),
+                "arguments": [self.annotation(item) for item in arguments],
+            }
         return {"type": self.name(value)}
 
     def signature(self, target, *, bound=False):
@@ -108,13 +142,18 @@ class _Recorder:
         parameters = list(signature.parameters.values())
         if bound:
             parameters = parameters[1:]
-        return {"parameters": [{
-            "name": parameter.name,
-            "kind": parameter.kind.name,
-            "annotation": self.annotation(parameter.annotation, namespace),
-            "default": self.value(parameter.default),
-        } for parameter in parameters],
-            "returns": self.annotation(signature.return_annotation, namespace)}
+        return {
+            "parameters": [
+                {
+                    "name": parameter.name,
+                    "kind": parameter.kind.name,
+                    "annotation": self.annotation(parameter.annotation, namespace),
+                    "default": self.value(parameter.default),
+                }
+                for parameter in parameters
+            ],
+            "returns": self.annotation(signature.return_annotation, namespace),
+        }
 
     def members(self, cls):
         members = {}
@@ -128,35 +167,65 @@ class _Recorder:
             if name.startswith("_") and name not in PUBLIC_DUNDERS:
                 continue
             if isinstance(member, property):
-                result[name] = {"kind": "property",
-                                "get": self.signature(member.fget, bound=True),
-                                "set": self.signature(member.fset, bound=True) if member.fset else None,
-                                "delete": self.signature(member.fdel, bound=True) if member.fdel else None}
+                result[name] = {
+                    "kind": "property",
+                    "get": self.signature(member.fget, bound=True),
+                    "set": (
+                        self.signature(member.fset, bound=True) if member.fset else None
+                    ),
+                    "delete": (
+                        self.signature(member.fdel, bound=True) if member.fdel else None
+                    ),
+                }
             elif isinstance(member, (classmethod, staticmethod)):
-                result[name] = {"kind": type(member).__name__,
-                                "signature": self.signature(getattr(cls, name))}
+                result[name] = {
+                    "kind": type(member).__name__,
+                    "signature": self.signature(getattr(cls, name)),
+                }
             elif inspect.isfunction(member):
-                result[name] = {"kind": "method", "signature": self.signature(member, bound=True)}
+                result[name] = {
+                    "kind": "method",
+                    "signature": self.signature(member, bound=True),
+                }
         return result
 
     def class_record(self, name, cls):
         if issubclass(cls, Enum):
-            return {"kind": "enum", "string": issubclass(cls, str), "members": [{
-                "name": key, "canonical_name": member.name, "value": self.value(member.value),
-            } for key, member in cls.__members__.items()]}
+            return {
+                "kind": "enum",
+                "string": issubclass(cls, str),
+                "members": [
+                    {
+                        "name": key,
+                        "canonical_name": member.name,
+                        "value": self.value(member.value),
+                    }
+                    for key, member in cls.__members__.items()
+                ],
+            }
         record = {"kind": "class", "members": self.members(cls)}
         if name not in NO_CONSTRUCTOR and inspect.isfunction(cls.__init__):
             record["constructor"] = self.signature(cls)
         if dataclasses.is_dataclass(cls) and name != "ReadContext":
             namespace = {**vars(self.module), **vars(sys.modules[cls.__module__])}
-            record["dataclass"] = {"frozen": cls.__dataclass_params__.frozen, "fields": [{
-                "name": field.name,
-                "annotation": self.annotation(field.type, namespace),
-                "init": field.init,
-                "keyword_only": field.kw_only,
-                "default": self.value(field.default) if field.default_factory is dataclasses.MISSING
-                else {"factory": self.name(field.default_factory)},
-            } for field in dataclasses.fields(cls) if not field.name.startswith("_")]}
+            record["dataclass"] = {
+                "frozen": cls.__dataclass_params__.frozen,
+                "fields": [
+                    {
+                        "name": field.name,
+                        "annotation": self.annotation(field.type, namespace),
+                        "init": field.init,
+                        "keyword_only": field.kw_only,
+                        "default": (
+                            self.value(field.default)
+                            if field.default_factory is dataclasses.MISSING
+                            else {"factory": self.name(field.default_factory)}
+                        ),
+                    }
+                    for field in dataclasses.fields(cls)
+                    if not field.name.startswith("_")
+                ],
+            }
         if issubclass(cls, BaseException):
             record["exception_bases"] = [self.name(base) for base in cls.__bases__]
             record["exception_mro"] = [self.name(base) for base in cls.__mro__[1:]]
@@ -171,12 +240,22 @@ class _Recorder:
             elif inspect.isfunction(value):
                 record = {"kind": "function", "signature": self.signature(value)}
             elif name in self.aliases:
-                record = {"kind": "type_alias", "definition": self.annotation(value, expand=name)}
+                record = {
+                    "kind": "type_alias",
+                    "definition": self.annotation(value, expand=name),
+                }
             else:
                 record = {"kind": "constant", "value": self.value(value)}
             objects[name] = record
-        return {"schema_version": 1, "exports": self.exports, "objects": objects,
-                "version_attribute": {"name": "__version__", "type": self.name(type(self.module.__version__))}}
+        return {
+            "schema_version": 1,
+            "exports": self.exports,
+            "objects": objects,
+            "version_attribute": {
+                "name": "__version__",
+                "type": self.name(type(self.module.__version__)),
+            },
+        }
 
 
 def capture_api(module=fortranread):
@@ -202,14 +281,20 @@ def api_diff(expected, actual):
             for index in range(max(len(before), len(after))):
                 child = f"{path}[{index}]"
                 if index >= len(before):
-                    changes.append(f"{child}: added {json.dumps(after[index], sort_keys=True)}")
+                    changes.append(
+                        f"{child}: added {json.dumps(after[index], sort_keys=True)}"
+                    )
                 elif index >= len(after):
-                    changes.append(f"{child}: removed {json.dumps(before[index], sort_keys=True)}")
+                    changes.append(
+                        f"{child}: removed {json.dumps(before[index], sort_keys=True)}"
+                    )
                 else:
                     compare(child, before[index], after[index])
         elif type(before) is not type(after) or before != after:
-            changes.append(f"{path}: expected {json.dumps(before, sort_keys=True)}, "
-                           f"got {json.dumps(after, sort_keys=True)}")
+            changes.append(
+                f"{path}: expected {json.dumps(before, sort_keys=True)}, "
+                f"got {json.dumps(after, sort_keys=True)}"
+            )
 
     compare("api", expected, actual)
     return "".join(change + "\n" for change in changes)
@@ -218,25 +303,37 @@ def api_diff(expected, actual):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline", type=Path, default=BASELINE)
-    parser.add_argument("--candidate", type=Path,
-                        help="write a candidate for review instead of checking; never replaces the baseline")
+    parser.add_argument(
+        "--candidate",
+        type=Path,
+        help="write a candidate for review instead of checking; never replaces the baseline",
+    )
     args = parser.parse_args(argv)
-    if args.candidate is not None and args.candidate.resolve() == args.baseline.resolve():
+    if (
+        args.candidate is not None
+        and args.candidate.resolve() == args.baseline.resolve()
+    ):
         parser.error("the candidate must be separate from the reviewed baseline")
     actual = capture_api()
     if args.candidate is not None:
         args.candidate.parent.mkdir(parents=True, exist_ok=True)
-        args.candidate.write_text(json.dumps(actual, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        args.candidate.write_text(
+            json.dumps(actual, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
         print(f"Wrote API candidate: {args.candidate}")
         return 0
     expected = json.loads(args.baseline.read_text(encoding="utf-8"))
     changes = api_diff(expected, actual)
     if changes:
         print(changes, file=sys.stderr)
-        print("Public API changed; review compatibility and migration notes before updating the baseline.",
-              file=sys.stderr)
+        print(
+            "Public API changed; review compatibility and migration notes before updating the baseline.",
+            file=sys.stderr,
+        )
         return 1
-    print(f"Public API matches the reviewed baseline ({len(actual['exports'])} exports).")
+    print(
+        f"Public API matches the reviewed baseline ({len(actual['exports'])} exports)."
+    )
     return 0
 
 

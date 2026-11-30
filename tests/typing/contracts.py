@@ -7,16 +7,65 @@ from io import BytesIO, StringIO
 from typing import Literal, assert_type
 
 from fortranread import (
-    AssignmentState, BinaryConverter, BinaryStream, Character, Complex, ComplexInfo, ComplexValue, ConnectionModes,
-    ConversionContext, ConversionResult, DefinitionState, DestinationPath,
-    DestinationResult, DestinationType, Diagnostic, DoublePrecision, EndfileState,
-    Field, FilePosition, Format, FormattedSource, FortranReadError, FortranReader, GroupResult,
-    InitialValue, Integer, IOCondition, Logical, PendingDestination, PlanExecution,
-    PlanProgress, PositionKnowledge, ProcessorProfile, ReadContext, ReadPlan, ReadPlanError,
-    ReadResult, ReadValue, ReaderLifecycle, ReaderState, Real, RealClass, RealInfo,
-    RealNaN, Repeat, RoundingMode, ScalarValue, SourceCapabilities, SourceRecord,
-    StateMarker, StreamCookie, TextConverter, TextStream, TextStreamPolicy,
-    UNCHANGED, UNDEFINED, UnformattedEvent, UnformattedSource, convert_text,
+    UNCHANGED,
+    UNDEFINED,
+    AssignmentState,
+    BinaryConverter,
+    BinaryStream,
+    Character,
+    Complex,
+    ComplexInfo,
+    ComplexValue,
+    ConnectionModes,
+    ConversionContext,
+    ConversionResult,
+    DefinitionState,
+    DestinationPath,
+    DestinationResult,
+    DestinationType,
+    Diagnostic,
+    DoublePrecision,
+    EndfileState,
+    Field,
+    FilePosition,
+    Format,
+    FormattedSource,
+    FortranReader,
+    FortranReadError,
+    GroupResult,
+    InitialValue,
+    Integer,
+    IOCondition,
+    Logical,
+    PendingDestination,
+    PlanExecution,
+    PlanProgress,
+    PositionKnowledge,
+    ProcessorProfile,
+    ReadContext,
+    ReaderLifecycle,
+    ReaderState,
+    ReadPlan,
+    ReadPlanError,
+    ReadResult,
+    ReadValue,
+    Real,
+    RealClass,
+    RealInfo,
+    RealNaN,
+    Repeat,
+    RoundingMode,
+    ScalarValue,
+    SourceCapabilities,
+    SourceRecord,
+    StateMarker,
+    StreamCookie,
+    TextConverter,
+    TextStream,
+    TextStreamPolicy,
+    UnformattedEvent,
+    UnformattedSource,
+    convert_text,
     round_decimal,
 )
 
@@ -120,7 +169,9 @@ def conversions_and_state(profile: ProcessorProfile) -> None:
     assert_type(profile.supported_operations, frozenset[str])
 
 
-def exception_results(io_error: FortranReadError, dependency_error: ReadPlanError) -> None:
+def exception_results(
+    io_error: FortranReadError, dependency_error: ReadPlanError
+) -> None:
     assert_type(io_error.result, ReadResult)
     assert_type(dependency_error.progress, PlanProgress | None)
 
@@ -130,7 +181,9 @@ def complex_values_and_metadata() -> None:
     assert_type(converted.value, ScalarValue)
     assert_type(converted.complex, ComplexInfo | None)
     assert_type(ComplexValue(1.25, -0.0).as_complex(), complex)
-    assert_type(Diagnostic("input", component="imag").component, Literal["real", "imag"] | None)
+    assert_type(
+        Diagnostic("input", component="imag").component, Literal["real", "imag"] | None
+    )
     if converted.complex is not None:
         assert_type(converted.complex.real, RealInfo)
         assert_type(converted.complex.imag.bits, str)

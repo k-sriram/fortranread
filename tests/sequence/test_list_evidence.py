@@ -11,11 +11,17 @@ FROZEN = json.loads(FIXTURE.read_text(encoding="utf-8"))
 
 def test_list_evidence_is_complete_and_tied_to_reviewed_program():
     from fortranread import ProcessorProfile
+
     profile = ProcessorProfile.load()
     assert FROZEN["profile_id"] == profile.id
     assert FROZEN["compiler"]["sha256"] == profile.data["compiler"]["sha256"]
-    actual, expected = FROZEN["compiler"]["runtime"], profile.data["compiler"]["runtime"]
-    assert (actual["sha256"] if actual else None) == (expected["sha256"] if expected else None)
+    actual, expected = (
+        FROZEN["compiler"]["runtime"],
+        profile.data["compiler"]["runtime"],
+    )
+    assert (actual["sha256"] if actual else None) == (
+        expected["sha256"] if expected else None
+    )
     assert FROZEN["cases"] == cases()
     assert FROZEN["catalogue_sha256"] == catalogue_hash(cases())
     assert FROZEN["program_sha256"] == sha256(PROGRAM)
@@ -39,10 +45,17 @@ def test_complete_statements_match_frozen_processor_sequences(case, transport):
 
 def test_m4_deferred_list_lexing_observations_are_now_executed():
     from fortranread import Character, FortranReader, IOCondition
-    conversion = json.loads((FIXTURE.parent / "conversion.json").read_text(encoding="utf-8"))
+
+    conversion = json.loads(
+        (FIXTURE.parent / "conversion.json").read_text(encoding="utf-8")
+    )
     items = [c for c in conversion["cases"] if c.get("scope") == "list-lexing"]
     assert len(items) == 3
     for item in items:
-        result = FortranReader.internal(item["oracle_text"]).read_result(Character(item["length"]))
+        result = FortranReader.internal(item["oracle_text"]).read_result(
+            Character(item["length"])
+        )
         assert result.condition is IOCondition.OK
-        assert "OK:" + result.values[0].encode("latin-1").hex().upper() == item["expected"]
+        assert (
+            "OK:" + result.values[0].encode("latin-1").hex().upper() == item["expected"]
+        )

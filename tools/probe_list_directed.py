@@ -3,18 +3,25 @@
 from __future__ import annotations
 
 import argparse
-from datetime import datetime, timezone
 import json
-from pathlib import Path
 import sys
 import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from tests.reference.list_cases import PROGRAM, arguments, cases
-from tests.reference.runner import capture_profile, CompilerRunner, ReferenceError, identify_compiler, parse_protocol, sha256
+from tests.reference.runner import (
+    CompilerRunner,
+    ReferenceError,
+    capture_profile,
+    identify_compiler,
+    parse_protocol,
+    sha256,
+)
 from tools.probe_conversion import catalogue_hash
 
 
@@ -30,13 +37,20 @@ def capture(compiler_name, *, reference_profile=None):
         path = directory / "input.dat"
         for item in items:
             path.write_bytes(item["data"].encode("latin-1"))
-            observations[item["id"]] = parse_protocol(runner.run(executable, directory, *arguments(item, path)))
+            observations[item["id"]] = parse_protocol(
+                runner.run(executable, directory, *arguments(item, path))
+            )
     return {
-        "schema_version": 1, "profile_id": baseline["id"],
+        "schema_version": 1,
+        "profile_id": baseline["id"],
         "captured_utc": datetime.now(timezone.utc).isoformat(),
-        "compiler": compiler.as_dict(), "flags": list(runner.flags),
-        "program_sha256": sha256(PROGRAM), "catalogue_sha256": catalogue_hash(items),
-        "cases": items, "observations": observations, "commands": runner.records,
+        "compiler": compiler.as_dict(),
+        "flags": list(runner.flags),
+        "program_sha256": sha256(PROGRAM),
+        "catalogue_sha256": catalogue_hash(items),
+        "cases": items,
+        "observations": observations,
+        "commands": runner.records,
         "classification": {
             "language": "Separators, nulls, slash, character lengths and continuations, dependent input lists and statement boundaries.",
             "processor": "Non-null repeats require equal type and kind, but permit different character lengths; repeat counts are limited to 200000000. A final slash on an unterminated external record can request EOF lookahead.",
@@ -58,7 +72,11 @@ def main():
         parser.exit(1, f"List-directed capture failed: {error}\n")
     args.output_dir.mkdir(parents=True, exist_ok=True)
     output = args.output_dir / "list-directed.json"
-    output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    output.write_text(
+        json.dumps(result, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
     print(output)
 
 

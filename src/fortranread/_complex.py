@@ -27,7 +27,10 @@ class ComplexValue:
     imag: float | RealNaN
 
     def __post_init__(self) -> None:
-        if any(type(part) is not float and not isinstance(part, RealNaN) for part in (self.real, self.imag)):
+        if any(
+            type(part) is not float and not isinstance(part, RealNaN)
+            for part in (self.real, self.imag)
+        ):
             raise TypeError("complex components must be floats or exact RealNaN values")
 
     def as_complex(self) -> complex:
@@ -36,8 +39,10 @@ class ComplexValue:
         Converting RealNaN components may quiet signaling NaNs or change payloads.
         The exact components in this object remain unchanged.
         """
-        return complex(self.real.as_float() if isinstance(self.real, RealNaN) else self.real,
-                       self.imag.as_float() if isinstance(self.imag, RealNaN) else self.imag)
+        return complex(
+            self.real.as_float() if isinstance(self.real, RealNaN) else self.real,
+            self.imag.as_float() if isinstance(self.imag, RealNaN) else self.imag,
+        )
 
 
 @dataclass(frozen=True)
@@ -60,12 +65,17 @@ class ComplexInfo:
         if not isinstance(self.real, RealInfo) or not isinstance(self.imag, RealInfo):
             raise TypeError("complex metadata requires two RealInfo values")
         if len(self.real.bits) != len(self.imag.bits):
-            raise ValueError("complex components must have the same representation width")
+            raise ValueError(
+                "complex components must have the same representation width"
+            )
 
 
 def _validate_metadata(value: ComplexValue, metadata: ComplexInfo, width: int) -> None:
     if not isinstance(metadata, ComplexInfo):
         raise TypeError("complex representation metadata must be ComplexInfo")
     for part, details in [(value.real, metadata.real), (value.imag, metadata.imag)]:
-        if len(details.bits) * 4 != width or representation_bits(part, width) != details.bits:
+        if (
+            len(details.bits) * 4 != width
+            or representation_bits(part, width) != details.bits
+        ):
             raise ValueError("complex value and component representation disagree")

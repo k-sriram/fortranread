@@ -10,13 +10,19 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from types import TracebackType
-from .typing import BinaryStream, TextStream
 
-from ._streams import _Checkpoint, _StreamAdapter, TextStreamPolicy
+from ._streams import TextStreamPolicy, _Checkpoint, _StreamAdapter
 from .errors import ReaderStateError, UnsupportedFeatureError
 from .profiles import ProcessorProfile
 from .results import Diagnostic, IOCondition
-from .state import EndfileState, FilePosition, PositionKnowledge, ReaderLifecycle, ReaderState
+from .state import (
+    EndfileState,
+    FilePosition,
+    PositionKnowledge,
+    ReaderLifecycle,
+    ReaderState,
+)
+from .typing import BinaryStream, TextStream
 
 
 @dataclass(frozen=True)
@@ -57,9 +63,13 @@ class ConnectionModes:
 
     def __post_init__(self) -> None:
         for key, allowed in (
-            ("decimal", ("POINT", "COMMA")), ("blank", ("NULL", "ZERO")),
-            ("pad", ("YES", "NO")), ("rounding", ("UP", "DOWN", "ZERO", "NEAREST",
-                                                  "COMPATIBLE", "PROCESSOR_DEFINED")),
+            ("decimal", ("POINT", "COMMA")),
+            ("blank", ("NULL", "ZERO")),
+            ("pad", ("YES", "NO")),
+            (
+                "rounding",
+                ("UP", "DOWN", "ZERO", "NEAREST", "COMPATIBLE", "PROCESSOR_DEFINED"),
+            ),
         ):
             value = getattr(self, key)
             if not isinstance(value, str):
@@ -88,7 +98,13 @@ class ConnectionModes:
         if not isinstance(profile, ProcessorProfile):
             raise TypeError("profile must be a ProcessorProfile")
         modes = profile.data["measured"]["connection_modes"]
-        return cls(modes["decimal"], modes["blank"], modes["pad"], modes["round"], modes["encoding"])
+        return cls(
+            modes["decimal"],
+            modes["blank"],
+            modes["pad"],
+            modes["round"],
+            modes["encoding"],
+        )
 
 
 @dataclass(frozen=True)
@@ -121,8 +137,10 @@ class SourceCapabilities:
     resynchronize: bool
 
     def __post_init__(self) -> None:
-        if any(type(getattr(self, name)) is not bool for name in
-               ("internal", "seekable", "rewind", "backspace", "resynchronize")):
+        if any(
+            type(getattr(self, name)) is not bool
+            for name in ("internal", "seekable", "rewind", "backspace", "resynchronize")
+        ):
             raise TypeError("source capabilities must be booleans")
 
 
@@ -159,7 +177,9 @@ class SourceRecord:
             raise ValueError("record text must contain Latin-1 character units")
         if self.terminator not in ("", "\n", "\r", "\r\n"):
             raise ValueError("invalid formatted record terminator")
-        if not isinstance(self.start, FilePosition) or not isinstance(self.after, FilePosition):
+        if not isinstance(self.start, FilePosition) or not isinstance(
+            self.after, FilePosition
+        ):
             raise TypeError("record checkpoints must be FilePosition instances")
 
 
@@ -185,15 +205,28 @@ class RecordEvent:
     diagnostic: Diagnostic | None = None
 
     def __post_init__(self) -> None:
-        if self.condition not in (IOCondition.OK, IOCondition.EOF, IOCondition.ERROR) or not isinstance(self.condition, IOCondition):
+        if self.condition not in (
+            IOCondition.OK,
+            IOCondition.EOF,
+            IOCondition.ERROR,
+        ) or not isinstance(self.condition, IOCondition):
             raise ValueError("record events support OK, EOF and ERROR")
         if not isinstance(self.position, FilePosition):
             raise TypeError("event position must be a FilePosition")
-        if (self.condition is IOCondition.OK and not isinstance(self.record, SourceRecord) or
-                self.condition is not IOCondition.OK and self.record is not None):
+        if (
+            self.condition is IOCondition.OK
+            and not isinstance(self.record, SourceRecord)
+            or self.condition is not IOCondition.OK
+            and self.record is not None
+        ):
             raise ValueError("only a successful record event contains a record")
-        if self.condition is IOCondition.ERROR and self.position.knowledge is not PositionKnowledge.INDETERMINATE:
-            raise ValueError("source errors require an indeterminate resulting position")
+        if (
+            self.condition is IOCondition.ERROR
+            and self.position.knowledge is not PositionKnowledge.INDETERMINATE
+        ):
+            raise ValueError(
+                "source errors require an indeterminate resulting position"
+            )
         if self.diagnostic is not None and not isinstance(self.diagnostic, Diagnostic):
             raise TypeError("event diagnostic must be a Diagnostic")
 
@@ -205,13 +238,19 @@ def _profile(profile: ProcessorProfile | None, *, external: bool) -> ProcessorPr
         raise TypeError("profile must be a ProcessorProfile")
     kind = profile.catalogue["default_character"]
     if kind not in profile.declaration_kinds("character"):
-        raise UnsupportedFeatureError("formatted sources require the verified Latin-1 character model")
+        raise UnsupportedFeatureError(
+            "formatted sources require the verified Latin-1 character model"
+        )
     if external:
         reference = ProcessorProfile.load().data["measured"]["external_records"]
         if profile.data["measured"]["external_records"] != reference:
-            raise UnsupportedFeatureError("external record conventions have no implemented adapter")
+            raise UnsupportedFeatureError(
+                "external record conventions have no implemented adapter"
+            )
     elif not profile.data["measured"]["characters"]["all_internal_codes_preserved"]:
-        raise UnsupportedFeatureError("internal character preservation is not established")
+        raise UnsupportedFeatureError(
+            "internal character preservation is not established"
+        )
     return profile
 
 
@@ -241,9 +280,27 @@ class FormattedSource:
     form = "formatted"
     access = "sequential"
     advancing = True
-    __slots__ = ("_profile", "_modes", "_identity", "_adapter", "_records", "_internal_scalar", "_owned",
-                 "_capabilities", "_current", "_column", "_next_index", "_endfile",
-                 "_condition", "_aborted", "_state", "_scan_position", "_scan_excerpt", "_replay", "_record_units")
+    __slots__ = (
+        "_profile",
+        "_modes",
+        "_identity",
+        "_adapter",
+        "_records",
+        "_internal_scalar",
+        "_owned",
+        "_capabilities",
+        "_current",
+        "_column",
+        "_next_index",
+        "_endfile",
+        "_condition",
+        "_aborted",
+        "_state",
+        "_scan_position",
+        "_scan_excerpt",
+        "_replay",
+        "_record_units",
+    )
 
     def __init__(self) -> None:
         """Reject direct construction with TypeError.
@@ -269,10 +326,17 @@ class FormattedSource:
         internal = records is not None
         seekable = adapter is not None and adapter.seekable
         measured = ProcessorProfile.load().data["compiler"]
-        known_backspace = profile.policy_id is not None or all(profile.data["compiler"][key] == measured[key]
-                              for key in ("version", "target", "sha256"))
-        obj._capabilities = SourceCapabilities(internal, seekable, seekable, seekable and known_backspace,
-                                              internal or seekable)
+        known_backspace = profile.policy_id is not None or all(
+            profile.data["compiler"][key] == measured[key]
+            for key in ("version", "target", "sha256")
+        )
+        obj._capabilities = SourceCapabilities(
+            internal,
+            seekable,
+            seekable,
+            seekable and known_backspace,
+            internal or seekable,
+        )
         obj._current = None
         obj._column = 0
         obj._next_index = 1
@@ -287,8 +351,13 @@ class FormattedSource:
         return obj
 
     @classmethod
-    def open(cls, path: str | Path, *, profile: ProcessorProfile | None = None,
-             modes: ConnectionModes | None = None) -> FormattedSource:
+    def open(
+        cls,
+        path: str | Path,
+        *,
+        profile: ProcessorProfile | None = None,
+        modes: ConnectionModes | None = None,
+    ) -> FormattedSource:
         """Open an owned external formatted file.
 
         Parameters
@@ -317,15 +386,29 @@ class FormattedSource:
             raise TypeError("modes must be ConnectionModes")
         stream = Path(path).open("rb")
         try:
-            return cls._create(selected, modes, str(Path(path)), _StreamAdapter(stream, None), None, True)
+            return cls._create(
+                selected,
+                modes,
+                str(Path(path)),
+                _StreamAdapter(stream, None),
+                None,
+                True,
+            )
         except Exception:
             stream.close()
             raise
 
     @classmethod
-    def from_stream(cls, stream: BinaryStream | TextStream, *, profile: ProcessorProfile | None = None,
-                    text_policy: TextStreamPolicy | None = None, owned: bool = False,
-                    modes: ConnectionModes | None = None, identity: str | None = None) -> FormattedSource:
+    def from_stream(
+        cls,
+        stream: BinaryStream | TextStream,
+        *,
+        profile: ProcessorProfile | None = None,
+        text_policy: TextStreamPolicy | None = None,
+        owned: bool = False,
+        modes: ConnectionModes | None = None,
+        identity: str | None = None,
+    ) -> FormattedSource:
         """Attach an external stream at its current checkpoint.
 
         Parameters
@@ -359,11 +442,19 @@ class FormattedSource:
         if type(owned) is not bool:
             raise TypeError("owned must be bool")
         selected = _profile(profile, external=True)
-        return cls._create(selected, modes, identity, _StreamAdapter(stream, text_policy), None, owned)
+        return cls._create(
+            selected, modes, identity, _StreamAdapter(stream, text_policy), None, owned
+        )
 
     @classmethod
-    def internal(cls, records: str | Sequence[str], *, profile: ProcessorProfile | None = None,
-                 modes: ConnectionModes | None = None, identity: str | None = None) -> FormattedSource:
+    def internal(
+        cls,
+        records: str | Sequence[str],
+        *,
+        profile: ProcessorProfile | None = None,
+        modes: ConnectionModes | None = None,
+        identity: str | None = None,
+    ) -> FormattedSource:
         """Snapshot an internal scalar character file or record array.
 
         Parameters
@@ -393,7 +484,9 @@ class FormattedSource:
         selected = _profile(profile, external=False)
         if isinstance(records, str):
             frozen = (records,)
-        elif isinstance(records, Sequence) and not isinstance(records, (bytes, bytearray)):
+        elif isinstance(records, Sequence) and not isinstance(
+            records, (bytes, bytearray)
+        ):
             frozen = tuple(records)
         else:
             raise TypeError("internal file must be a string or sequence of strings")
@@ -402,7 +495,9 @@ class FormattedSource:
             if type(record) is not str:
                 raise TypeError("internal records must be strings")
             if len(record) != length or any(ord(char) > 255 for char in record):
-                raise ValueError("internal records must have equal lengths in Latin-1 units")
+                raise ValueError(
+                    "internal records must have equal lengths in Latin-1 units"
+                )
         obj = cls._create(selected, modes, identity, None, frozen, False)
         obj._internal_scalar = isinstance(records, str)
         return obj
@@ -430,7 +525,11 @@ class FormattedSource:
     @property
     def record_length(self) -> int | None:
         """Internal record length in units, zero for an empty array, or None externally."""
-        return len(self._records[0]) if self._records else 0 if self._records is not None else None
+        return (
+            len(self._records[0])
+            if self._records
+            else 0 if self._records is not None else None
+        )
 
     @property
     def identity(self) -> str | None:
@@ -462,32 +561,57 @@ class FormattedSource:
         """Whether closing this source also closes its attached stream."""
         return self._owned
 
-    def _position(self, index: int, column: int, checkpoint: _Checkpoint) -> FilePosition:
-        return FilePosition(PositionKnowledge.KNOWN, record=index, column=column,
-                            byte_offset=checkpoint.offset, cookie=checkpoint.cookie, endfile=self._endfile)
+    def _position(
+        self, index: int, column: int, checkpoint: _Checkpoint
+    ) -> FilePosition:
+        return FilePosition(
+            PositionKnowledge.KNOWN,
+            record=index,
+            column=column,
+            byte_offset=checkpoint.offset,
+            cookie=checkpoint.cookie,
+            endfile=self._endfile,
+        )
 
     def _boundary_position(self) -> FilePosition:
         if self._replay is not None:
             record, column, _ = self._replay
             start = record.start
-            return self._position(record.index, column + 1, _Checkpoint(
-                offset=start.byte_offset + column if start.byte_offset is not None else None,
-                cookie=start.cookie if column == 0 else None))
-        checkpoint = self._adapter.boundary if self._adapter is not None else _Checkpoint()
+            return self._position(
+                record.index,
+                column + 1,
+                _Checkpoint(
+                    offset=(
+                        start.byte_offset + column
+                        if start.byte_offset is not None
+                        else None
+                    ),
+                    cookie=start.cookie if column == 0 else None,
+                ),
+            )
+        checkpoint = (
+            self._adapter.boundary if self._adapter is not None else _Checkpoint()
+        )
         return self._position(self._next_index, 1, checkpoint)
 
     def _require(self, lifecycle: ReaderLifecycle) -> None:
         if self._state.lifecycle is not lifecycle:
-            raise ReaderStateError(f"source is {self._state.lifecycle.value}; expected {lifecycle.value}")
+            raise ReaderStateError(
+                f"source is {self._state.lifecycle.value}; expected {lifecycle.value}"
+            )
 
     def _check_stream(self) -> None:
         if self._adapter is not None:
             try:
                 self._adapter.check_position()
             except (OSError, TypeError, ValueError, ReaderStateError):
-                self._state = ReaderState(ReaderLifecycle.RECOVERY_REQUIRED, FilePosition.indeterminate())
+                self._state = ReaderState(
+                    ReaderLifecycle.RECOVERY_REQUIRED, FilePosition.indeterminate()
+                )
                 self._aborted = True
-                raise ReaderStateError("source changed outside the connection; explicitly resynchronize it") from None
+                raise ReaderStateError(
+                    "source changed outside the connection; explicitly resynchronize it"
+                ) from None
 
     def begin(self) -> None:
         """Enter EXECUTING for one transfer; return None.
@@ -502,8 +626,14 @@ class FormattedSource:
             attached stream has been moved outside the source.
         """
         if self._records is not None:
-            if self._state.lifecycle in (ReaderLifecycle.EXECUTING, ReaderLifecycle.CLOSED) or self._aborted:
-                raise ReaderStateError("internal source is executing, closed or requires explicit abort recovery")
+            if (
+                self._state.lifecycle
+                in (ReaderLifecycle.EXECUTING, ReaderLifecycle.CLOSED)
+                or self._aborted
+            ):
+                raise ReaderStateError(
+                    "internal source is executing, closed or requires explicit abort recovery"
+                )
             self._reset()
         self._require(ReaderLifecycle.READY)
         self._check_stream()
@@ -516,7 +646,9 @@ class FormattedSource:
         units = []
         terminator = ""
         while True:
-            self._scan_position = self._position(self._next_index, len(units) + 1, adapter.boundary)
+            self._scan_position = self._position(
+                self._next_index, len(units) + 1, adapter.boundary
+            )
             item = adapter.unit()
             unit = item[0]
             if not unit:
@@ -528,7 +660,9 @@ class FormattedSource:
                 break
             if unit == "\r":
                 terminator = unit
-                self._scan_position = self._position(self._next_index + 1, 1, adapter.boundary)
+                self._scan_position = self._position(
+                    self._next_index + 1, 1, adapter.boundary
+                )
                 following = adapter.unit()
                 if following[0] == "\n":
                     terminator += "\n"
@@ -539,9 +673,13 @@ class FormattedSource:
             units.append(unit)
             if len(self._scan_excerpt) < 256:
                 self._scan_excerpt += unit
-        return SourceRecord(self._next_index, "".join(units), terminator,
-                            self._position(self._next_index, 1, start),
-                            self._position(self._next_index + 1, 1, adapter.boundary))
+        return SourceRecord(
+            self._next_index,
+            "".join(units),
+            terminator,
+            self._position(self._next_index, 1, start),
+            self._position(self._next_index + 1, 1, adapter.boundary),
+        )
 
     def next_record(self) -> RecordEvent:
         """Acquire the next formatted record during an active transfer.
@@ -560,7 +698,9 @@ class FormattedSource:
         """
         self._require(ReaderLifecycle.EXECUTING)
         if self._condition is not IOCondition.OK:
-            raise ReaderStateError("complete the current condition before requesting another record")
+            raise ReaderStateError(
+                "complete the current condition before requesting another record"
+            )
         self._check_stream()
         detection = self._boundary_position()
         self._scan_position = None
@@ -579,25 +719,46 @@ class FormattedSource:
             elif self._next_index > len(self._records):
                 record = None
             else:
-                record = SourceRecord(self._next_index, self._records[self._next_index - 1], "",
-                                      detection, self._position(self._next_index + 1, 1, _Checkpoint()))
+                record = SourceRecord(
+                    self._next_index,
+                    self._records[self._next_index - 1],
+                    "",
+                    detection,
+                    self._position(self._next_index + 1, 1, _Checkpoint()),
+                )
         except (OSError, UnicodeError, TypeError, ValueError) as error:
             self._condition = IOCondition.ERROR
             self._current = None
-            self._state = ReaderState(ReaderLifecycle.EXECUTING, FilePosition.indeterminate())
-            return RecordEvent(IOCondition.ERROR, self.position,
-                               diagnostic=Diagnostic(str(error), position=self._scan_position or detection,
-                                                     source=self.identity, category="source",
-                                                     excerpt=self._scan_excerpt))
+            self._state = ReaderState(
+                ReaderLifecycle.EXECUTING, FilePosition.indeterminate()
+            )
+            return RecordEvent(
+                IOCondition.ERROR,
+                self.position,
+                diagnostic=Diagnostic(
+                    str(error),
+                    position=self._scan_position or detection,
+                    source=self.identity,
+                    category="source",
+                    excerpt=self._scan_excerpt,
+                ),
+            )
         self._current = record
         self._column = 0
         if record is None:
             self._condition = IOCondition.EOF
             if self._records is None:
                 self._endfile = EndfileState.AFTER
-            self._state = ReaderState(ReaderLifecycle.EXECUTING, self._boundary_position())
-            return RecordEvent(IOCondition.EOF, self.position,
-                               diagnostic=Diagnostic("end of file", source=self.identity, category="endfile"))
+            self._state = ReaderState(
+                ReaderLifecycle.EXECUTING, self._boundary_position()
+            )
+            return RecordEvent(
+                IOCondition.EOF,
+                self.position,
+                diagnostic=Diagnostic(
+                    "end of file", source=self.identity, category="endfile"
+                ),
+            )
         self._next_index += 1
         self._state = ReaderState(ReaderLifecycle.EXECUTING, record.start)
         if column:
@@ -607,8 +768,14 @@ class FormattedSource:
     def _replay_record(self, column: int) -> None:
         """Retain unread buffered units after the GNU padded-backtab effect."""
         self._require(ReaderLifecycle.EXECUTING)
-        if self._records is not None or self._current is None or not 0 <= column <= len(self._current.text):
-            raise ReaderStateError("record replay requires an external buffered position")
+        if (
+            self._records is not None
+            or self._current is None
+            or not 0 <= column <= len(self._current.text)
+        ):
+            raise ReaderStateError(
+                "record replay requires an external buffered position"
+            )
         self._replay = self._current, column, self._record_units
         self._next_index = self._current.index
 
@@ -639,9 +806,16 @@ class FormattedSource:
                 previous = unit
         except (OSError, UnicodeError, TypeError, ValueError) as error:
             self._condition = IOCondition.ERROR
-            self._state = ReaderState(ReaderLifecycle.EXECUTING, FilePosition.indeterminate())
-            return RecordEvent(IOCondition.ERROR, self.position,
-                               diagnostic=Diagnostic(str(error), source=self.identity, category="source"))
+            self._state = ReaderState(
+                ReaderLifecycle.EXECUTING, FilePosition.indeterminate()
+            )
+            return RecordEvent(
+                IOCondition.ERROR,
+                self.position,
+                diagnostic=Diagnostic(
+                    str(error), source=self.identity, category="source"
+                ),
+            )
         return None
 
     def take(self, count: int) -> str:
@@ -670,16 +844,22 @@ class FormattedSource:
         if self._current is None:
             raise ReaderStateError("acquire a record before consuming units")
         self._check_stream()
-        text = self._current.text[self._column:self._column + count]
+        text = self._current.text[self._column : self._column + count]
         self._column += len(text)
         start = self._current.start
         checkpoint = _Checkpoint(
-            offset=(start.byte_offset + self._column if start.byte_offset is not None and
-                    self._column <= len(self._current.text) else None),
+            offset=(
+                start.byte_offset + self._column
+                if start.byte_offset is not None
+                and self._column <= len(self._current.text)
+                else None
+            ),
             cookie=start.cookie if self._column == 0 else None,
         )
-        self._state = ReaderState(ReaderLifecycle.EXECUTING,
-                                 self._position(self._current.index, self._column + 1, checkpoint))
+        self._state = ReaderState(
+            ReaderLifecycle.EXECUTING,
+            self._position(self._current.index, self._column + 1, checkpoint),
+        )
         return text
 
     def skip(self, count: int) -> FilePosition:
@@ -743,9 +923,14 @@ class FormattedSource:
         else:
             start = self._current.start
             checkpoint = _Checkpoint(
-                offset=(start.byte_offset + self._column if start.byte_offset is not None and
-                        self._column <= len(self._current.text) else None),
-                cookie=start.cookie if self._column == 0 else None)
+                offset=(
+                    start.byte_offset + self._column
+                    if start.byte_offset is not None
+                    and self._column <= len(self._current.text)
+                    else None
+                ),
+                cookie=start.cookie if self._column == 0 else None,
+            )
             position = self._position(self._current.index, self._column + 1, checkpoint)
         self._state = ReaderState(ReaderLifecycle.EXECUTING, position)
         return position
@@ -816,9 +1001,16 @@ class FormattedSource:
         self._column = 0
         self._condition = IOCondition.EOF
         self._state = ReaderState(ReaderLifecycle.EXECUTING, self._boundary_position())
-        return RecordEvent(IOCondition.EOF, self.position,
-                           diagnostic=Diagnostic("end of internal file", position=self.position,
-                                                 source=self.identity, category="endfile"))
+        return RecordEvent(
+            IOCondition.EOF,
+            self.position,
+            diagnostic=Diagnostic(
+                "end of internal file",
+                position=self.position,
+                source=self.identity,
+                category="endfile",
+            ),
+        )
 
     def complete(self, condition: IOCondition | None = None) -> FilePosition:
         """Complete the active transfer and discard the current record buffer.
@@ -854,14 +1046,23 @@ class FormattedSource:
         if not isinstance(condition, IOCondition):
             raise TypeError("condition must be IOCondition")
         if condition is IOCondition.EOR:
-            raise UnsupportedFeatureError("formatted sources currently support advancing input only")
-        if self._condition is not IOCondition.OK and condition not in (self._condition, IOCondition.ERROR):
+            raise UnsupportedFeatureError(
+                "formatted sources currently support advancing input only"
+            )
+        if self._condition is not IOCondition.OK and condition not in (
+            self._condition,
+            IOCondition.ERROR,
+        ):
             raise ValueError("statement completion cannot hide its source condition")
         if condition is IOCondition.EOF and self._condition is not IOCondition.EOF:
             raise ValueError("EOF completion requires an encountered end of file")
         if condition is not IOCondition.ERROR:
             self._check_stream()
-        position = FilePosition.indeterminate() if condition is IOCondition.ERROR else self._boundary_position()
+        position = (
+            FilePosition.indeterminate()
+            if condition is IOCondition.ERROR
+            else self._boundary_position()
+        )
         self._current = None
         self._state = self._state.complete(position)
         return position
@@ -884,7 +1085,9 @@ class FormattedSource:
         self._current = None
         self._column = 0
         self._next_index = 1
-        self._endfile = EndfileState.UNKNOWN if self._records is not None else EndfileState.BEFORE
+        self._endfile = (
+            EndfileState.UNKNOWN if self._records is not None else EndfileState.BEFORE
+        )
         self._condition = IOCondition.OK
         self._aborted = False
         self._state = ReaderState(position=self._boundary_position())
@@ -893,7 +1096,9 @@ class FormattedSource:
         if self._state.lifecycle in (ReaderLifecycle.EXECUTING, ReaderLifecycle.CLOSED):
             raise ReaderStateError("cannot reposition an executing or closed source")
         if not supported:
-            raise UnsupportedFeatureError("this source does not support the requested positioning operation")
+            raise UnsupportedFeatureError(
+                "this source does not support the requested positioning operation"
+            )
 
     def rewind(self) -> FilePosition:
         """Reposition to the connection's initial attachment point.
@@ -917,7 +1122,9 @@ class FormattedSource:
         try:
             self._adapter.rewind()
         except (OSError, TypeError, ValueError):
-            self._state = ReaderState(ReaderLifecycle.RECOVERY_REQUIRED, FilePosition.indeterminate())
+            self._state = ReaderState(
+                ReaderLifecycle.RECOVERY_REQUIRED, FilePosition.indeterminate()
+            )
             raise
         self._reset()
         return self.position
@@ -950,8 +1157,11 @@ class FormattedSource:
             self._endfile = EndfileState.AT
             self._state = ReaderState(position=self._boundary_position())
             return self.position
-        boundary_units = (self._replay[2] + self._replay[1] if self._replay is not None else
-                          self._adapter.boundary.units)
+        boundary_units = (
+            self._replay[2] + self._replay[1]
+            if self._replay is not None
+            else self._adapter.boundary.units
+        )
         try:
             self._adapter.rewind()
             record_index = candidate_index = 1
@@ -979,7 +1189,9 @@ class FormattedSource:
             self._next_index = candidate_index
             self._state = ReaderState(position=self._boundary_position())
         except (OSError, UnicodeError, TypeError, ValueError):
-            self._state = ReaderState(ReaderLifecycle.RECOVERY_REQUIRED, FilePosition.indeterminate())
+            self._state = ReaderState(
+                ReaderLifecycle.RECOVERY_REQUIRED, FilePosition.indeterminate()
+            )
             raise
         return self.position
 
@@ -1023,8 +1235,12 @@ class FormattedSource:
             raise ReaderStateError("source is closed")
         return self
 
-    def __exit__(self, exc_type: type[BaseException] | None, exc_value: BaseException | None,
-                 traceback: TracebackType | None) -> None:
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_value: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
         """Abort any active transfer and close the source without suppressing exceptions.
 
         The context-manager arguments carry the exiting exception, if any. Borrowed

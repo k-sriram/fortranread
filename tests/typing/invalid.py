@@ -1,8 +1,24 @@
 """Every marked line must fail static checking with its stated error code."""
 
 from fortranread import (
-    BinaryConverter, Character, Complex, ComplexInfo, ComplexValue, Diagnostic, Field, FortranReader,
-    Integer, PlanExecution, ReadPlan, ReadValue, Real, RealInfo, Repeat, ScalarValue, TextConverter, UNCHANGED,
+    UNCHANGED,
+    BinaryConverter,
+    Character,
+    Complex,
+    ComplexInfo,
+    ComplexValue,
+    Diagnostic,
+    Field,
+    FortranReader,
+    Integer,
+    PlanExecution,
+    ReadPlan,
+    ReadValue,
+    Real,
+    RealInfo,
+    Repeat,
+    ScalarValue,
+    TextConverter,
 )
 
 

@@ -11,18 +11,23 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Any, Literal
 
-from .typing import InitialValue, ReadValue, ScalarValue, StateMarker
-from ._sentinels import _Marker
-
-from ._sentinels import INHERIT, UNCHANGED, UNDEFINED, is_marker
-from ._real import RealInfo, RealNaN
 from ._complex import ComplexInfo, ComplexValue
-from .errors import ReadPlanError, ReaderStateError, UnsupportedFeatureError
+from ._real import RealInfo, RealNaN
+from ._sentinels import INHERIT, UNCHANGED, UNDEFINED, _Marker, is_marker
+from .errors import ReaderStateError, ReadPlanError, UnsupportedFeatureError
 from .profiles import ProcessorProfile
-from .results import (AssignmentState, DestinationPath, DestinationResult, Diagnostic,
-                      GroupResult, IOCondition, ReadResult)
+from .results import (
+    AssignmentState,
+    DestinationPath,
+    DestinationResult,
+    Diagnostic,
+    GroupResult,
+    IOCondition,
+    ReadResult,
+)
 from .state import FilePosition
 from .types import DestinationType, ResolvedType, require_descriptor
+from .typing import InitialValue, ReadValue, ScalarValue, StateMarker
 
 
 def _name(name: str) -> None:
@@ -32,7 +37,11 @@ def _name(name: str) -> None:
 
 def _initial(value: Any, active: set[int] | None = None) -> Any:
     """Freeze nested initial capacities and reject mutable/arbitrary values."""
-    if is_marker(value) or value is INHERIT or type(value) in (int, float, bool, str, RealNaN, ComplexValue):
+    if (
+        is_marker(value)
+        or value is INHERIT
+        or type(value) in (int, float, bool, str, RealNaN, ComplexValue)
+    ):
         return value
     if isinstance(value, (list, tuple)):
         active = set() if active is None else active
@@ -42,7 +51,9 @@ def _initial(value: Any, active: set[int] | None = None) -> Any:
         result = tuple(_initial(item, active) for item in value)
         active.remove(id(value))
         return result
-    raise TypeError("initial values must be scalar carriers, state markers or sequences")
+    raise TypeError(
+        "initial values must be scalar carriers, state markers or sequences"
+    )
 
 
 @dataclass(frozen=True)
@@ -73,8 +84,17 @@ class Field:
     def __post_init__(self) -> None:
         _name(self.name)
         require_descriptor(self.type)
-        if type(self.initial) not in (int, float, bool, str, RealNaN, ComplexValue) and not is_marker(self.initial):
-            raise TypeError("field initial value must be a scalar carrier or state marker")
+        if type(self.initial) not in (
+            int,
+            float,
+            bool,
+            str,
+            RealNaN,
+            ComplexValue,
+        ) and not is_marker(self.initial):
+            raise TypeError(
+                "field initial value must be a scalar carrier or state marker"
+            )
 
 
 @dataclass(frozen=True)
@@ -111,7 +131,12 @@ class Repeat:
     name: str
     body: DestinationType | ReadPlan
     count: int | Callable[[ReadContext], int]
-    initial: list[InitialValue] | tuple[InitialValue, ...] | StateMarker | Literal[_Marker.INHERIT] = INHERIT
+    initial: (
+        list[InitialValue]
+        | tuple[InitialValue, ...]
+        | StateMarker
+        | Literal[_Marker.INHERIT]
+    ) = INHERIT
 
     def __post_init__(self) -> None:
         _name(self.name)
@@ -122,9 +147,17 @@ class Repeat:
         if type(self.count) is int and self.count < 0:
             raise ValueError("repeat count cannot be negative")
         object.__setattr__(self, "initial", _initial(self.initial))
-        if self.initial is not INHERIT and not is_marker(self.initial) and type(self.initial) is not tuple:
+        if (
+            self.initial is not INHERIT
+            and not is_marker(self.initial)
+            and type(self.initial) is not tuple
+        ):
             raise TypeError("repeat initial state must be a sequence or state marker")
-        if type(self.count) is int and type(self.initial) is tuple and len(self.initial) < self.count:
+        if (
+            type(self.count) is int
+            and type(self.initial) is tuple
+            and len(self.initial) < self.count
+        ):
             raise ValueError("repeat initial capacity is shorter than the fixed count")
 
 
@@ -174,7 +207,9 @@ class ReadPlan:
         object.__setattr__(self, "items", items)
 
     @classmethod
-    def from_types(cls, *types: DestinationType, initial: Sequence[ScalarValue] | None = None) -> ReadPlan:
+    def from_types(
+        cls, *types: DestinationType, initial: Sequence[ScalarValue] | None = None
+    ) -> ReadPlan:
         """Build a flat named plan from destination descriptors.
 
         Parameters
@@ -209,8 +244,12 @@ class ReadPlan:
             values = tuple(initial)
             if len(values) != len(types):
                 raise ValueError("initial values must match the destination count")
-        return cls(*(Field(f"_{index}", descriptor, value)
-                     for index, (descriptor, value) in enumerate(zip(types, values))))
+        return cls(
+            *(
+                Field(f"_{index}", descriptor, value)
+                for index, (descriptor, value) in enumerate(zip(types, values))
+            )
+        )
 
     def validate(self, profile: ProcessorProfile) -> None:
         """Validate static declarations and initial capacities without reading input.
@@ -276,10 +315,15 @@ def _compile(plan: ReadPlan, profile: ProcessorProfile) -> tuple:
     for item in plan.items:
         if isinstance(item, Field):
             resolved = item.type.resolve(profile)
-            result.append(_Field(item.name, resolved, resolved.validate_initial(item.initial)))
+            result.append(
+                _Field(item.name, resolved, resolved.validate_initial(item.initial))
+            )
         else:
-            body = (_compile(item.body, profile) if isinstance(item.body, ReadPlan)
-                    else item.body.resolve(profile))
+            body = (
+                _compile(item.body, profile)
+                if isinstance(item.body, ReadPlan)
+                else item.body.resolve(profile)
+            )
             compiled = _Repeat(item.name, body, item.count, item.initial)
             _validate_repeat_initial(compiled, item.initial)
             result.append(compiled)
@@ -357,7 +401,9 @@ class ReadContext(Mapping[str, ReadValue]):
         try:
             return self._values[name]
         except KeyError as error:
-            raise ReadPlanError(f"dependency {name!r} is unavailable, undefined or not earlier") from error
+            raise ReadPlanError(
+                f"dependency {name!r} is unavailable, undefined or not earlier"
+            ) from error
 
     def __iter__(self) -> Iterator[str]:
         """Iterate the names of available defined earlier values in snapshot order."""
@@ -424,8 +470,11 @@ class PlanProgress:
 
 
 def _defined(value: Any) -> bool:
-    return (type(value) in (int, float, bool, str, RealNaN, ComplexValue) or
-            type(value) is tuple and all(_defined(item) for item in value))
+    return (
+        type(value) in (int, float, bool, str, RealNaN, ComplexValue)
+        or type(value) is tuple
+        and all(_defined(item) for item in value)
+    )
 
 
 class PlanExecution:
@@ -472,8 +521,12 @@ class PlanExecution:
     @property
     def progress(self) -> PlanProgress:
         """Snapshot of transfers, the pending path, established extents and abort state."""
-        return PlanProgress(tuple(self._observed.values()), self._pending.path if self._pending else None,
-                            tuple(self._extents.items()), self._aborted)
+        return PlanProgress(
+            tuple(self._observed.values()),
+            self._pending.path if self._pending else None,
+            tuple(self._extents.items()),
+            self._aborted,
+        )
 
     def _active(self) -> None:
         if self._finished or self._aborted:
@@ -510,13 +563,20 @@ class PlanExecution:
             self._exhausted = True
         except Exception as error:
             self._aborted = True
-            raise ReadPlanError(f"read-plan expansion failed: {error}", progress=self.progress) from error
+            raise ReadPlanError(
+                f"read-plan expansion failed: {error}", progress=self.progress
+            ) from error
         finally:
             self._advancing = False
         return self._pending
 
-    def assign(self, value: int | float | bool | str | RealNaN | ComplexValue, *,
-               real: RealInfo | None = None, complex: ComplexInfo | None = None) -> None:
+    def assign(
+        self,
+        value: int | float | bool | str | RealNaN | ComplexValue,
+        *,
+        real: RealInfo | None = None,
+        complex: ComplexInfo | None = None,
+    ) -> None:
         """Assign an already converted defined value to the pending destination.
 
         Parameters
@@ -547,7 +607,9 @@ class PlanExecution:
         if is_marker(value):
             raise ValueError("assign needs a defined value; use retain for a null")
         pending = self._pending
-        result = DestinationResult(pending.path, pending.type, value, AssignmentState.ASSIGNED, real, complex)
+        result = DestinationResult(
+            pending.path, pending.type, value, AssignmentState.ASSIGNED, real, complex
+        )
         self._observed[pending.path] = result
         self._pending = None
 
@@ -562,27 +624,47 @@ class PlanExecution:
         if self._pending is None:
             raise ReaderStateError("there is no pending destination")
         pending = self._pending
-        self._observed[pending.path] = DestinationResult(pending.path, pending.type, pending.initial)
+        self._observed[pending.path] = DestinationResult(
+            pending.path, pending.type, pending.initial
+        )
         self._pending = None
 
-    def _walk(self, specs: tuple, prefix: DestinationPath, outer: Mapping, initial: Any):
+    def _walk(
+        self, specs: tuple, prefix: DestinationPath, outer: Mapping, initial: Any
+    ):
         # Local names shadow outer names, including before they are defined.
-        context = {key: value for key, value in outer.items() if key not in {s.name for s in specs}}
+        context = {
+            key: value
+            for key, value in outer.items()
+            if key not in {s.name for s in specs}
+        }
         for index, spec in enumerate(specs):
             path = prefix + (spec.name,)
             prior = _child_initial(initial, index, spec.initial)
             if isinstance(spec, _Field):
-                yield PendingDestination(path, spec.type, spec.type.validate_initial(prior))
+                yield PendingDestination(
+                    path, spec.type, spec.type.validate_initial(prior)
+                )
                 value = self._observed[path].value
             else:
                 try:
-                    count = spec.count if type(spec.count) is int else spec.count(ReadContext(context))
+                    count = (
+                        spec.count
+                        if type(spec.count) is int
+                        else spec.count(ReadContext(context))
+                    )
                 except Exception as error:
-                    raise ReadPlanError(f"count for {path!r} failed: {error}") from error
+                    raise ReadPlanError(
+                        f"count for {path!r} failed: {error}"
+                    ) from error
                 if type(count) is not int or count < 0:
-                    raise ReadPlanError(f"count for {path!r} must be a nonnegative integer, excluding bool")
+                    raise ReadPlanError(
+                        f"count for {path!r} must be a nonnegative integer, excluding bool"
+                    )
                 if type(prior) is tuple and len(prior) < count:
-                    raise ReadPlanError(f"count for {path!r} exceeds its initial capacity")
+                    raise ReadPlanError(
+                        f"count for {path!r} exceeds its initial capacity"
+                    )
                 self._extents[path] = count
                 values = []
                 for iteration in range(count):
@@ -591,16 +673,31 @@ class PlanExecution:
                     if isinstance(spec.body, ResolvedType):
                         if item_initial is INHERIT:
                             item_initial = UNCHANGED
-                        yield PendingDestination(item_path, spec.body, spec.body.validate_initial(item_initial))
+                        yield PendingDestination(
+                            item_path,
+                            spec.body,
+                            spec.body.validate_initial(item_initial),
+                        )
                         values.append(self._observed[item_path].value)
                     else:
-                        yield from self._walk(spec.body, item_path, context, item_initial)
-                        values.append(tuple(item.value for item in self._project(spec.body, item_path, item_initial, False)))
+                        yield from self._walk(
+                            spec.body, item_path, context, item_initial
+                        )
+                        values.append(
+                            tuple(
+                                item.value
+                                for item in self._project(
+                                    spec.body, item_path, item_initial, False
+                                )
+                            )
+                        )
                 value = tuple(values)
             if _defined(value):
                 context[spec.name] = value
 
-    def _project(self, specs: tuple, prefix: DestinationPath, initial: Any, invalid: bool) -> tuple:
+    def _project(
+        self, specs: tuple, prefix: DestinationPath, initial: Any, invalid: bool
+    ) -> tuple:
         items = []
         for index, spec in enumerate(specs):
             path = prefix + (spec.name,)
@@ -608,7 +705,9 @@ class PlanExecution:
             if isinstance(spec, _Field):
                 items.append(self._scalar(path, spec.type, prior, invalid))
                 continue
-            count = self._extents.get(path, spec.count if type(spec.count) is int else None)
+            count = self._extents.get(
+                path, spec.count if type(spec.count) is int else None
+            )
             if count is None:
                 marker = UNDEFINED if invalid or prior is UNDEFINED else UNCHANGED
                 items.append(GroupResult(path, marker=marker))
@@ -620,19 +719,36 @@ class PlanExecution:
                 if isinstance(spec.body, ResolvedType):
                     if item_initial is INHERIT:
                         item_initial = UNCHANGED
-                    children.append(self._scalar(item_path, spec.body, item_initial, invalid))
+                    children.append(
+                        self._scalar(item_path, spec.body, item_initial, invalid)
+                    )
                 else:
-                    children.append(GroupResult(item_path, self._project(spec.body, item_path, item_initial, invalid)))
+                    children.append(
+                        GroupResult(
+                            item_path,
+                            self._project(spec.body, item_path, item_initial, invalid),
+                        )
+                    )
             items.append(GroupResult(path, tuple(children)))
         return tuple(items)
 
-    def _scalar(self, path: DestinationPath, resolved: ResolvedType, prior: Any, invalid: bool) -> DestinationResult:
+    def _scalar(
+        self, path: DestinationPath, resolved: ResolvedType, prior: Any, invalid: bool
+    ) -> DestinationResult:
         if invalid:
-            return DestinationResult(path, resolved, UNDEFINED, AssignmentState.INDETERMINATE)
+            return DestinationResult(
+                path, resolved, UNDEFINED, AssignmentState.INDETERMINATE
+            )
         return self._observed.get(path) or DestinationResult(path, resolved, prior)
 
-    def finish(self, condition: IOCondition = IOCondition.OK, *, position: FilePosition | None = None,
-               diagnostic: Diagnostic | None = None, terminated: bool = False) -> ReadResult:
+    def finish(
+        self,
+        condition: IOCondition = IOCondition.OK,
+        *,
+        position: FilePosition | None = None,
+        diagnostic: Diagnostic | None = None,
+        terminated: bool = False,
+    ) -> ReadResult:
         """Finalize this input list and publish its immutable result once.
 
         Parameters
@@ -674,13 +790,20 @@ class PlanExecution:
         if condition is IOCondition.EOR:
             raise UnsupportedFeatureError("nonadvancing EOR completion is deferred")
         if condition is IOCondition.OK and not terminated and not self._exhausted:
-            raise ReaderStateError("successful completion requires exhaustion or explicit termination")
+            raise ReaderStateError(
+                "successful completion requires exhaustion or explicit termination"
+            )
         invalid = condition in (IOCondition.EOF, IOCondition.ERROR)
         if condition is IOCondition.ERROR:
             position = FilePosition.indeterminate()
         elif position is None:
             position = FilePosition()
-        result = ReadResult(condition, self._project(self._specs, (), INHERIT, invalid), position, diagnostic)
+        result = ReadResult(
+            condition,
+            self._project(self._specs, (), INHERIT, invalid),
+            position,
+            diagnostic,
+        )
         self._finished = True
         self._iterator.close()
         return result

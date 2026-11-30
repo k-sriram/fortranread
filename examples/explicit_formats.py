@@ -2,7 +2,16 @@
 
 from io import BytesIO
 
-from fortranread import Character, Field, Format, FortranReader, Integer, ReadPlan, Real, Repeat
+from fortranread import (
+    Character,
+    Field,
+    Format,
+    FortranReader,
+    Integer,
+    ReadPlan,
+    Real,
+    Repeat,
+)
 
 
 def main():
@@ -21,7 +30,9 @@ def main():
     with FortranReader.internal(("AB", "CD")) as reader:
         assert reader.read_array(Character(2), count=2, format="(A)") == ("AB", "CD")
         assert reader.read(Character(4), format="(A6)", pad="NO") == ("AB  ",)
-    print("Explicit formats, nested reversion, dependent plans and internal restart verified.")
+    print(
+        "Explicit formats, nested reversion, dependent plans and internal restart verified."
+    )
 
 
 if __name__ == "__main__":

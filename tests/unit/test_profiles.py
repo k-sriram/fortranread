@@ -13,7 +13,9 @@ def test_measured_and_contract_capabilities_are_separate(profile):
     assert profile.declaration_kinds("integer") == (1, 2, 4, 8, 16)
     assert profile.declaration_kinds("logical") == (1, 2, 4, 8, 16)
     assert profile.declaration_kinds("character") == (1,)
-    assert profile.supported_operations == frozenset({"list-directed", "explicit-formatted", "sequential-unformatted"})
+    assert profile.supported_operations == frozenset(
+        {"list-directed", "explicit-formatted", "sequential-unformatted"}
+    )
     assert profile.data["implementation"]["state"] == "unimplemented"
     assert hasattr(fr, "FortranReader")
 
@@ -43,10 +45,16 @@ def test_profile_is_deeply_immutable_and_detached(profile):
     assert isinstance(other.catalogue["integer_kinds"], tuple)
 
 
-@pytest.mark.parametrize("key,value", [
-    ("schema_version", True), ("schema_version", 2), ("id", "../escape"),
-    ("measured", []), ("adapter_policy", None),
-])
+@pytest.mark.parametrize(
+    "key,value",
+    [
+        ("schema_version", True),
+        ("schema_version", 2),
+        ("id", "../escape"),
+        ("measured", []),
+        ("adapter_policy", None),
+    ],
+)
 def test_malformed_top_level(profile, key, value):
     data = profile.to_dict()
     data[key] = value
@@ -54,21 +62,24 @@ def test_malformed_top_level(profile, key, value):
         fr.ProcessorProfile(data)
 
 
-@pytest.mark.parametrize("path,value", [
-    (("catalogue", "real_kinds"), [4, 4, 8, 10, 16]),
-    (("catalogue", "default_integer"), True),
-    (("catalogue", "double_precision"), 77),
-    (("models", "integer", "4", "minimum"), "zero"),
-    (("models", "integer", "4", "maximum"), "2147483648"),
-    (("models", "real", "8", "digits"), 65),
-    (("models", "real", "8", "radix"), 1),
-    (("models", "real", "8", "one_bits"), "0"),
-    (("models", "logical", "4", "true_hex"), "00000000"),
-    (("models", "character", "1", "unit_bits"), 7),
-    (("connection_modes", "decimal"), "UNKNOWN"),
-    (("characters", "unit_bits"), 32),
-    (("binary_sequential", "record_marker_bytes"), 3),
-])
+@pytest.mark.parametrize(
+    "path,value",
+    [
+        (("catalogue", "real_kinds"), [4, 4, 8, 10, 16]),
+        (("catalogue", "default_integer"), True),
+        (("catalogue", "double_precision"), 77),
+        (("models", "integer", "4", "minimum"), "zero"),
+        (("models", "integer", "4", "maximum"), "2147483648"),
+        (("models", "real", "8", "digits"), 65),
+        (("models", "real", "8", "radix"), 1),
+        (("models", "real", "8", "one_bits"), "0"),
+        (("models", "logical", "4", "true_hex"), "00000000"),
+        (("models", "character", "1", "unit_bits"), 7),
+        (("connection_modes", "decimal"), "UNKNOWN"),
+        (("characters", "unit_bits"), 32),
+        (("binary_sequential", "record_marker_bytes"), 3),
+    ],
+)
 def test_malformed_model(profile, path, value):
     data = profile.to_dict()
     node = data["measured"]
@@ -137,14 +148,17 @@ def test_profile_metadata_must_be_json_data(profile, value):
         fr.ProcessorProfile(data)
 
 
-@pytest.mark.parametrize("path,value", [
-    (("compiler", "sha256"), "not-a-hash"),
-    (("compiler", "environment"), {"LANG": 7}),
-    (("provenance", "observations_sha256"), None),
-    (("provenance", "flags"), "-O3"),
-    (("implementation", "supported_operations"), ["read"]),
-    (("implementation", "supported_kinds"), {"real": [8]}),
-])
+@pytest.mark.parametrize(
+    "path,value",
+    [
+        (("compiler", "sha256"), "not-a-hash"),
+        (("compiler", "environment"), {"LANG": 7}),
+        (("provenance", "observations_sha256"), None),
+        (("provenance", "flags"), "-O3"),
+        (("implementation", "supported_operations"), ["read"]),
+        (("implementation", "supported_kinds"), {"real": [8]}),
+    ],
+)
 def test_invalid_evidence_metadata_is_rejected(profile, path, value):
     data = profile.to_dict()
     node = data

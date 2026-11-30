@@ -1,8 +1,8 @@
 """Exact decimal-to-IEEE conversion, independent of host floating arithmetic."""
 
+import struct
 from dataclasses import dataclass
 from enum import Enum
-import struct
 
 
 class RoundingMode(str, Enum):
@@ -60,9 +60,14 @@ class RealNaN:
     bits: str
 
     def __post_init__(self) -> None:
-        if (type(self.bits) is not str or len(self.bits) not in (8, 16) or
-                any(c not in "0123456789abcdefABCDEF" for c in self.bits)):
-            raise ValueError("NaN bits must be a binary32 or binary64 hexadecimal string")
+        if (
+            type(self.bits) is not str
+            or len(self.bits) not in (8, 16)
+            or any(c not in "0123456789abcdefABCDEF" for c in self.bits)
+        ):
+            raise ValueError(
+                "NaN bits must be a binary32 or binary64 hexadecimal string"
+            )
         object.__setattr__(self, "bits", self.bits.upper())
         if classification(int(self.bits, 16), self.storage_bits) is not RealClass.NAN:
             raise ValueError("RealNaN requires a NaN representation")
@@ -75,7 +80,9 @@ class RealNaN:
     @property
     def signaling(self) -> bool:
         """Whether the encoded quiet bit is clear, indicating a signaling NaN."""
-        return not bool(int(self.bits, 16) & (1 << (22 if self.storage_bits == 32 else 51)))
+        return not bool(
+            int(self.bits, 16) & (1 << (22 if self.storage_bits == 32 else 51))
+        )
 
     @property
     def negative(self) -> bool:
@@ -143,21 +150,50 @@ class RealInfo:
     deviation: str | None = None
 
     def __post_init__(self) -> None:
-        if (not isinstance(self.classification, RealClass) or
-                self.rounding is not None and not isinstance(self.rounding, RoundingMode)):
+        if (
+            not isinstance(self.classification, RealClass)
+            or self.rounding is not None
+            and not isinstance(self.rounding, RoundingMode)
+        ):
             raise TypeError("invalid real classification or rounding mode")
-        if type(self.bits) is not str or len(self.bits) not in (8, 16) or any(c not in "0123456789ABCDEF" for c in self.bits):
-            raise ValueError("real bits must be an uppercase binary32 or binary64 hex string")
-        if any(type(getattr(self, key)) is not bool for key in ("inexact", "overflow", "underflow")):
+        if (
+            type(self.bits) is not str
+            or len(self.bits) not in (8, 16)
+            or any(c not in "0123456789ABCDEF" for c in self.bits)
+        ):
+            raise ValueError(
+                "real bits must be an uppercase binary32 or binary64 hex string"
+            )
+        if any(
+            type(getattr(self, key)) is not bool
+            for key in ("inexact", "overflow", "underflow")
+        ):
             raise TypeError("real conversion flags must be booleans")
-        if classification(int(self.bits, 16), len(self.bits) * 4) is not self.classification:
+        if (
+            classification(int(self.bits, 16), len(self.bits) * 4)
+            is not self.classification
+        ):
             raise ValueError("real classification disagrees with its bits")
-        if self.overflow and self.underflow or (self.overflow or self.underflow) and not self.inexact:
+        if (
+            self.overflow
+            and self.underflow
+            or (self.overflow or self.underflow)
+            and not self.inexact
+        ):
             raise ValueError("inconsistent real conversion flags")
-        if self.deviation is not None and (type(self.deviation) is not str or not self.deviation):
+        if self.deviation is not None and (
+            type(self.deviation) is not str or not self.deviation
+        ):
             raise ValueError("a real deviation must be a nonempty string")
-        if self.rounding is None and (self.inexact or self.overflow or self.underflow or self.deviation is not None):
-            raise ValueError("unrounded binary representations have no conversion flags or deviations")
+        if self.rounding is None and (
+            self.inexact
+            or self.overflow
+            or self.underflow
+            or self.deviation is not None
+        ):
+            raise ValueError(
+                "unrounded binary representations have no conversion flags or deviations"
+            )
 
 
 @dataclass(frozen=True)
@@ -188,21 +224,38 @@ def classification(bits: int, width: int) -> RealClass:
 
 
 def value_from_bits(bits: int, width: int) -> float:
-    return struct.unpack(">f" if width == 32 else ">d", bits.to_bytes(width // 8, "big"))[0]
+    return struct.unpack(
+        ">f" if width == 32 else ">d", bits.to_bytes(width // 8, "big")
+    )[0]
 
 
-def info(bits: int, width: int, rounding: RoundingMode | None, *, inexact=False, overflow=False,
-         underflow=False, deviation=None) -> RealInfo:
-    return RealInfo(f"{bits:0{width // 4}X}", classification(bits, width), rounding,
-                    inexact, overflow, underflow, deviation)
+def info(
+    bits: int,
+    width: int,
+    rounding: RoundingMode | None,
+    *,
+    inexact=False,
+    overflow=False,
+    underflow=False,
+    deviation=None,
+) -> RealInfo:
+    return RealInfo(
+        f"{bits:0{width // 4}X}",
+        classification(bits, width),
+        rounding,
+        inexact,
+        overflow,
+        underflow,
+        deviation,
+    )
 
 
 def digits_to_int(digits: str) -> int:
     # Do not alter Python's process-wide integer-string security limit.
     value = 0
     for index in range(0, len(digits), 9):
-        chunk = digits[index:index + 9]
-        value = value * 10**len(chunk) + int(chunk)
+        chunk = digits[index : index + 9]
+        value = value * 10 ** len(chunk) + int(chunk)
     return value
 
 
@@ -218,15 +271,23 @@ def _overflow(width: int, negative: bool, rounding: RoundingMode) -> _Rounded:
     fraction_bits = 23 if width == 32 else 52
     exponent_bits = 8 if width == 32 else 11
     infinity = ((1 << exponent_bits) - 1) << fraction_bits
-    outward = (rounding in (RoundingMode.NEAREST, RoundingMode.COMPATIBLE) or
-               rounding is RoundingMode.UP and not negative or
-               rounding is RoundingMode.DOWN and negative)
+    outward = (
+        rounding in (RoundingMode.NEAREST, RoundingMode.COMPATIBLE)
+        or rounding is RoundingMode.UP
+        and not negative
+        or rounding is RoundingMode.DOWN
+        and negative
+    )
     bits = (infinity if outward else infinity - 1) | (int(negative) << (width - 1))
-    return _Rounded(value_from_bits(bits, width), info(bits, width, rounding, inexact=True, overflow=True))
+    return _Rounded(
+        value_from_bits(bits, width),
+        info(bits, width, rounding, inexact=True, overflow=True),
+    )
 
 
-def round_digits(digits: str, exponent: int, negative: bool, width: int,
-                 rounding: RoundingMode) -> _Rounded:
+def round_digits(
+    digits: str, exponent: int, negative: bool, width: int, rounding: RoundingMode
+) -> _Rounded:
     """Round digits * 10**exponent exactly; digits are unsigned ASCII digits."""
     if rounding is RoundingMode.PROCESSOR_DEFINED:
         raise ValueError("the backend requires a resolved rounding mode")
@@ -242,17 +303,30 @@ def round_digits(digits: str, exponent: int, negative: bool, width: int,
     if adjusted > 400:
         return _overflow(width, negative, rounding)
     if adjusted < -400:
-        outward = rounding is RoundingMode.UP and not negative or rounding is RoundingMode.DOWN and negative
+        outward = (
+            rounding is RoundingMode.UP
+            and not negative
+            or rounding is RoundingMode.DOWN
+            and negative
+        )
         bits = sign | int(outward)
-        return _Rounded(value_from_bits(bits, width), info(bits, width, rounding, inexact=True, underflow=True))
+        return _Rounded(
+            value_from_bits(bits, width),
+            info(bits, width, rounding, inexact=True, underflow=True),
+        )
     coefficient = digits_to_int(digits)
     numerator = coefficient * 10**exponent if exponent >= 0 else coefficient
-    denominator = 1 if exponent >= 0 else 10**(-exponent)
+    denominator = 1 if exponent >= 0 else 10 ** (-exponent)
     binary_exponent = numerator.bit_length() - denominator.bit_length()
-    if (numerator < denominator << binary_exponent if binary_exponent >= 0
-            else numerator << -binary_exponent < denominator):
+    if (
+        numerator < denominator << binary_exponent
+        if binary_exponent >= 0
+        else numerator << -binary_exponent < denominator
+    ):
         binary_exponent -= 1
-    precision, minimum, maximum, bias = (24, -126, 127, 127) if width == 32 else (53, -1022, 1023, 1023)
+    precision, minimum, maximum, bias = (
+        (24, -126, 127, 127) if width == 32 else (53, -1022, 1023, 1023)
+    )
     quantum = max(binary_exponent, minimum) - (precision - 1)
     if quantum >= 0:
         scaled_numerator, scaled_denominator = numerator, denominator << quantum
@@ -264,7 +338,11 @@ def round_digits(digits: str, exponent: int, negative: bool, width: int,
     if inexact:
         if rounding is RoundingMode.NEAREST:
             doubled = 2 * remainder
-            increment = doubled > scaled_denominator or doubled == scaled_denominator and significand % 2 == 1
+            increment = (
+                doubled > scaled_denominator
+                or doubled == scaled_denominator
+                and significand % 2 == 1
+            )
         elif rounding is RoundingMode.COMPATIBLE:
             increment = 2 * remainder >= scaled_denominator
         elif rounding is RoundingMode.UP:
@@ -274,15 +352,28 @@ def round_digits(digits: str, exponent: int, negative: bool, width: int,
     significand += int(increment)
     if significand < 1 << (precision - 1):
         bits = sign | significand
-        tie_carry = (increment and 2 * remainder == scaled_denominator and significand > 1 and
-                     significand & (significand - 1) == 0)
-        return _Rounded(value_from_bits(bits, width),
-                        info(bits, width, rounding, inexact=inexact, underflow=inexact), tie_carry)
+        tie_carry = (
+            increment
+            and 2 * remainder == scaled_denominator
+            and significand > 1
+            and significand & (significand - 1) == 0
+        )
+        return _Rounded(
+            value_from_bits(bits, width),
+            info(bits, width, rounding, inexact=inexact, underflow=inexact),
+            tie_carry,
+        )
     binary_exponent = max(binary_exponent, minimum)
     if significand >= 1 << precision:
         significand >>= 1
         binary_exponent += 1
     if binary_exponent > maximum:
         return _overflow(width, negative, rounding)
-    bits = sign | ((binary_exponent + bias) << (precision - 1)) | (significand - (1 << (precision - 1)))
-    return _Rounded(value_from_bits(bits, width), info(bits, width, rounding, inexact=inexact))
+    bits = (
+        sign
+        | ((binary_exponent + bias) << (precision - 1))
+        | (significand - (1 << (precision - 1)))
+    )
+    return _Rounded(
+        value_from_bits(bits, width), info(bits, width, rounding, inexact=inexact)
+    )

@@ -41,7 +41,10 @@ Changelog = "https://github.com/k-sriram/fortranread/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 dev = [
+    "black==26.10.1",
     "build>=1",
+    "isort==9.0.2",
+    "pre-commit==4.7.0",
     "pytest>=7",
     "jsonschema>=4.17",
     "mypy>=2.4.1,<3",
@@ -75,3 +78,33 @@ mypy_path = "src"
 strict = true
 follow_imports = "silent"
 cache_dir = "build/mypy"
+
+[tool.black]
+line-length = 88
+target-version = ["py311"]
+required-version = "26.10.1"
+# Recorded native evidence binds these capture harnesses by exact file hashes.
+force-exclude = '''
+^/(
+    tests/generated/(cases|corpus|expanded_cases|expanded_oracle|oracle)
+    |tools/probe_(corpus|generated|generated_expanded)
+)\.py$
+'''
+
+[tool.isort]
+profile = "black"
+line_length = 88
+py_version = 311
+known_first_party = ["fortranread", "tests", "tools"]
+skip_gitignore = true
+# Keep the same captured harnesses excluded from direct isort invocations.
+extend_skip_glob = [
+    "tests/generated/cases.py",
+    "tests/generated/corpus.py",
+    "tests/generated/expanded_cases.py",
+    "tests/generated/expanded_oracle.py",
+    "tests/generated/oracle.py",
+    "tools/probe_corpus.py",
+    "tools/probe_generated.py",
+    "tools/probe_generated_expanded.py",
+]

@@ -4,8 +4,15 @@ from dataclasses import FrozenInstanceError
 import pytest
 
 from fortranread import (
-    ConnectionModes, EndfileState, FormattedSource, IOCondition, PositionKnowledge,
-    ProcessorProfile, ReaderLifecycle, ReaderStateError, TextStreamPolicy,
+    ConnectionModes,
+    EndfileState,
+    FormattedSource,
+    IOCondition,
+    PositionKnowledge,
+    ProcessorProfile,
+    ReaderLifecycle,
+    ReaderStateError,
+    TextStreamPolicy,
     UnsupportedFeatureError,
 )
 
@@ -64,30 +71,43 @@ class OpaqueText:
         self.buffer.seek(self.cookies[cookie])
 
 
-@pytest.mark.parametrize("data,records,terminators", [
-    (b"", [], []),
-    (b"\n", [""], ["\n"]),
-    (b"\r\n", [""], ["\r\n"]),
-    (b"\r", [""], ["\r"]),
-    (b"A\nB\r\n\rC", ["A", "B", "", "C"], ["\n", "\r\n", "\r", ""]),
-    (b"A\rB\r\nC\n", ["A", "B", "C"], ["\r", "\r\n", "\n"]),
-    (b"A\r\r\nB", ["A", "", "B"], ["\r", "\r\n", ""]),
-    (b"A\x00\xff ", ["A\x00\xff "], [""]),
-])
+@pytest.mark.parametrize(
+    "data,records,terminators",
+    [
+        (b"", [], []),
+        (b"\n", [""], ["\n"]),
+        (b"\r\n", [""], ["\r\n"]),
+        (b"\r", [""], ["\r"]),
+        (b"A\nB\r\n\rC", ["A", "B", "", "C"], ["\n", "\r\n", "\r", ""]),
+        (b"A\rB\r\nC\n", ["A", "B", "C"], ["\r", "\r\n", "\n"]),
+        (b"A\r\r\nB", ["A", "", "B"], ["\r", "\r\n", ""]),
+        (b"A\x00\xff ", ["A\x00\xff "], [""]),
+    ],
+)
 @pytest.mark.parametrize("forward_only", [False, True])
-def test_external_records_preserve_units_and_delimiters(data, records, terminators, forward_only):
+def test_external_records_preserve_units_and_delimiters(
+    data, records, terminators, forward_only
+):
     stream = ForwardBytes(data) if forward_only else io.BytesIO(data)
     source = FormattedSource.from_stream(stream)
     for index, (text, terminator) in enumerate(zip(records, terminators), 1):
         event = read_one(source)
         assert event.condition is IOCondition.OK
-        assert (event.record.index, event.record.text, event.record.terminator) == (index, text, terminator)
+        assert (event.record.index, event.record.text, event.record.terminator) == (
+            index,
+            text,
+            terminator,
+        )
         assert source.position.record == index + 1
     eof = read_one(source)
     assert eof.condition is IOCondition.EOF
     assert eof.position.endfile is EndfileState.AFTER
     assert source.state.lifecycle is ReaderLifecycle.READY
-    assert source.position.byte_offset is None if forward_only else source.position.byte_offset == len(data)
+    assert (
+        source.position.byte_offset is None
+        if forward_only
+        else source.position.byte_offset == len(data)
+    )
 
 
 def test_record_cursor_and_advancing_completion():
@@ -96,7 +116,11 @@ def test_record_cursor_and_advancing_completion():
     record = source.next_record().record
     assert source.position.byte_offset == 0
     assert source.take(1) == "1"
-    assert (source.position.record, source.position.column, source.position.byte_offset) == (1, 2, 1)
+    assert (
+        source.position.record,
+        source.position.column,
+        source.position.byte_offset,
+    ) == (1, 2, 1)
     record = source.next_record().record
     assert record.text == "3 4 5 6"
     assert record.start.byte_offset == 5
@@ -130,9 +154,13 @@ def test_backspace_endfile_and_rewind_sequences(kind):
     if kind == "bytes":
         source = FormattedSource.from_stream(io.BytesIO(b"A\r\n\rB"))
     elif kind == "opaque":
-        source = FormattedSource.from_stream(OpaqueText("A\r\n\rB"), text_policy=TextStreamPolicy())
+        source = FormattedSource.from_stream(
+            OpaqueText("A\r\n\rB"), text_policy=TextStreamPolicy()
+        )
     else:
-        wrapper = io.TextIOWrapper(io.BytesIO(b"A\r\n\rB"), encoding="latin-1", newline="")
+        wrapper = io.TextIOWrapper(
+            io.BytesIO(b"A\r\n\rB"), encoding="latin-1", newline=""
+        )
         source = FormattedSource.from_stream(wrapper, text_policy=TextStreamPolicy())
     source.backspace()  # Initial-point backspace has no record to cross.
     assert read_one(source).record.text == "A"
@@ -150,7 +178,9 @@ def test_backspace_endfile_and_rewind_sequences(kind):
     source.rewind()
     assert read_one(source).record.text == "A"
     if kind == "opaque":
-        assert all(cookie.startswith("opaque:") for cookie in source._adapter.stream.seeks)
+        assert all(
+            cookie.startswith("opaque:") for cookie in source._adapter.stream.seeks
+        )
 
 
 def test_read_after_endfile_is_not_a_permanent_eof_response():
@@ -196,7 +226,13 @@ def test_ownership_context_management_and_use_after_close(tmp_path):
     assert not attached.closed
     assert source.state.lifecycle is ReaderLifecycle.CLOSED
     source.close()
-    for operation in (source.begin, source.next_record, source.rewind, source.backspace, source.resynchronize):
+    for operation in (
+        source.begin,
+        source.next_record,
+        source.rewind,
+        source.backspace,
+        source.resynchronize,
+    ):
         with pytest.raises(ReaderStateError):
             operation()
     owned = io.BytesIO(b"A")
@@ -216,10 +252,16 @@ def test_context_exception_aborts_then_closes_without_masking_failure():
     assert source.state.lifecycle is ReaderLifecycle.CLOSED and not stream.closed
 
 
-@pytest.mark.parametrize("records,expected", [
-    ("A\r\nB", ("A\r\nB",)), (["A ", "B "], ("A ", "B ")),
-    ("", ("",)), ([], ()), (["", ""], ("", "")),
-])
+@pytest.mark.parametrize(
+    "records,expected",
+    [
+        ("A\r\nB", ("A\r\nB",)),
+        (["A ", "B "], ("A ", "B ")),
+        ("", ("",)),
+        ([], ()),
+        (["", ""], ("", "")),
+    ],
+)
 def test_internal_records_are_fixed_and_each_statement_restarts(records, expected):
     source = FormattedSource.internal(records)
     for _ in range(2):
@@ -243,10 +285,16 @@ def test_internal_snapshot_and_external_memory_have_different_lifetimes():
     assert read_one(external).record.text == "B"
 
 
-@pytest.mark.parametrize("records,error", [
-    (["A", "BB"], ValueError), ("\u0100", ValueError),
-    ([b"A"], TypeError), (b"A", TypeError), ((value for value in ["A"]), TypeError),
-])
+@pytest.mark.parametrize(
+    "records,error",
+    [
+        (["A", "BB"], ValueError),
+        ("\u0100", ValueError),
+        ([b"A"], TypeError),
+        (b"A", TypeError),
+        ((value for value in ["A"]), TypeError),
+    ],
+)
 def test_invalid_internal_files_are_rejected(records, error):
     with pytest.raises(error):
         FormattedSource.internal(records)
@@ -257,7 +305,9 @@ def test_ordinary_internal_errors_restart_but_python_abort_requires_explicit_rec
     source.begin()
     source.next_record()
     assert source.take(1) == "b"
-    assert source.complete(IOCondition.ERROR).knowledge is PositionKnowledge.INDETERMINATE
+    assert (
+        source.complete(IOCondition.ERROR).knowledge is PositionKnowledge.INDETERMINATE
+    )
     assert read_one(source).record.text == "bad"
     source.begin()
     source.next_record()
@@ -292,7 +342,10 @@ def test_external_abort_has_no_rollback_and_nonseekable_cannot_recover():
 
 
 def test_text_policies_are_explicit_and_validated_without_consumption():
-    for stream in (io.StringIO("A"), io.TextIOWrapper(io.BytesIO(b"A"), encoding="latin-1", newline="")):
+    for stream in (
+        io.StringIO("A"),
+        io.TextIOWrapper(io.BytesIO(b"A"), encoding="latin-1", newline=""),
+    ):
         before = stream.tell()
         with pytest.raises(UnsupportedFeatureError):
             FormattedSource.from_stream(stream)
@@ -308,7 +361,9 @@ def test_text_policies_are_explicit_and_validated_without_consumption():
         FormattedSource.from_stream(wrapper, text_policy=TextStreamPolicy())
     assert wrapper.tell() == 0
     stream = io.StringIO("A\x00\xff\r\nB")
-    source = FormattedSource.from_stream(stream, text_policy=TextStreamPolicy(codec="iso-8859-1"))
+    source = FormattedSource.from_stream(
+        stream, text_policy=TextStreamPolicy(codec="iso-8859-1")
+    )
     assert read_one(source).record.text == "A\x00\xff"
     assert source.position.byte_offset is None
 
@@ -329,10 +384,14 @@ def test_opaque_midrecord_positions_have_no_fabricated_seek_cookie():
 
 
 def test_a_bad_later_text_unit_does_not_invalidate_the_previous_cr_record():
-    source = FormattedSource.from_stream(io.StringIO("A\r\u0100"), text_policy=TextStreamPolicy())
+    source = FormattedSource.from_stream(
+        io.StringIO("A\r\u0100"), text_policy=TextStreamPolicy()
+    )
     assert read_one(source).record.text == "A"
     error = read_one(source)
-    assert error.condition is IOCondition.ERROR and error.diagnostic.category == "source"
+    assert (
+        error.condition is IOCondition.ERROR and error.diagnostic.category == "source"
+    )
     assert source.state.lifecycle is ReaderLifecycle.RECOVERY_REQUIRED
 
 
@@ -368,7 +427,11 @@ def test_attachment_checkpoint_defines_the_connected_view():
 def test_connection_metadata_and_api_errors_are_static():
     modes = ConnectionModes(decimal="comma", blank="zero", pad="no", rounding="nearest")
     source = FormattedSource.internal("A", modes=modes)
-    assert source.modes is modes and source.form == "formatted" and source.access == "sequential"
+    assert (
+        source.modes is modes
+        and source.form == "formatted"
+        and source.access == "sequential"
+    )
     with pytest.raises(AttributeError):
         source.modes = ConnectionModes()
     with pytest.raises(FrozenInstanceError):
@@ -423,8 +486,15 @@ def test_complete_character_alphabet_and_multibyte_data_are_not_normalized():
     assert internal.take(256) == units
     internal.complete()
     data = bytes(code for code in range(256) if code not in (10, 13))
-    assert read_one(FormattedSource.from_stream(io.BytesIO(data))).record.text.encode("latin-1") == data
-    multibyte = read_one(FormattedSource.from_stream(io.BytesIO("é".encode("utf-8")))).record.text
+    assert (
+        read_one(FormattedSource.from_stream(io.BytesIO(data))).record.text.encode(
+            "latin-1"
+        )
+        == data
+    )
+    multibyte = read_one(
+        FormattedSource.from_stream(io.BytesIO("é".encode("utf-8")))
+    ).record.text
     assert len(multibyte) == 2 and multibyte.encode("latin-1") == "é".encode("utf-8")
 
 
@@ -434,11 +504,15 @@ def test_source_failures_publish_conditions_and_bounded_detection_context():
             if self.buffer.tell() >= 300:
                 raise OSError("expected read failure")
             return super().read(size)
+
     source = FormattedSource.from_stream(FailsDuringRead(b"A" * 400), identity="broken")
     error = read_one(source)
     assert error.condition is IOCondition.ERROR
     assert error.position.knowledge is PositionKnowledge.INDETERMINATE
-    assert error.diagnostic.position.record == 1 and error.diagnostic.position.column == 301
+    assert (
+        error.diagnostic.position.record == 1
+        and error.diagnostic.position.column == 301
+    )
     assert error.diagnostic.source == "broken" and len(error.diagnostic.excerpt) == 256
     assert source.state.lifecycle is ReaderLifecycle.RECOVERY_REQUIRED
 
@@ -447,8 +521,14 @@ def test_invalid_stream_units_do_not_insert_empty_records_or_spin():
     class Nonblocking(ForwardBytes):
         def read(self, size):
             return None
-    assert read_one(FormattedSource.from_stream(Nonblocking(b""))).condition is IOCondition.ERROR
-    source = FormattedSource.from_stream(io.StringIO("A\u0100"), text_policy=TextStreamPolicy())
+
+    assert (
+        read_one(FormattedSource.from_stream(Nonblocking(b""))).condition
+        is IOCondition.ERROR
+    )
+    source = FormattedSource.from_stream(
+        io.StringIO("A\u0100"), text_policy=TextStreamPolicy()
+    )
     event = read_one(source)
     assert event.condition is IOCondition.ERROR and event.record is None
     assert event.diagnostic.position.column == 2
@@ -457,10 +537,12 @@ def test_invalid_stream_units_do_not_insert_empty_records_or_spin():
 def test_failed_seek_marks_position_indeterminate_without_claiming_recovery():
     class BrokenSeek(io.BytesIO):
         broken = False
+
         def seek(self, *args):
             if self.broken:
                 raise OSError("expected seek failure")
             return super().seek(*args)
+
     stream = BrokenSeek(b"A\nB")
     source = FormattedSource.from_stream(stream)
     read_one(source)
@@ -503,9 +585,12 @@ def test_empty_file_endfile_repositioning_and_single_record_backspace():
 
 def test_plan_dependency_abort_uses_shared_source_lifecycle():
     from fortranread import Field, Integer, ReadPlan, ReadPlanError, Repeat
+
     source = FormattedSource.from_stream(io.BytesIO(b", 1 2\nNEXT"))
-    plan = ReadPlan(Field("count", Integer()),
-                    Repeat("samples", Integer(), lambda values: values["count"])).start(source.profile)
+    plan = ReadPlan(
+        Field("count", Integer()),
+        Repeat("samples", Integer(), lambda values: values["count"]),
+    ).start(source.profile)
     source.begin()
     source.next_record()
     plan.next_destination()

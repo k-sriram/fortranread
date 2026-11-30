@@ -1,14 +1,29 @@
 import pytest
 
 from fortranread import (
-    BinaryConverter, FortranReader, Integer, ProcessorProfile, Real, TextConverter,
-    UnsupportedFeatureError, round_decimal,
+    BinaryConverter,
+    FortranReader,
+    Integer,
+    ProcessorProfile,
+    Real,
+    TextConverter,
+    UnsupportedFeatureError,
+    round_decimal,
 )
 
 
-@pytest.mark.parametrize("change", [
-    "compiler", "runtime", "environment", "flags", "default-kind", "integer-model", "adapter",
-])
+@pytest.mark.parametrize(
+    "change",
+    [
+        "compiler",
+        "runtime",
+        "environment",
+        "flags",
+        "default-kind",
+        "integer-model",
+        "adapter",
+    ],
+)
 def test_changed_evidence_cannot_inherit_baseline_conversion_or_engines(change):
     data = ProcessorProfile.load().to_dict()
     if change == "compiler":
@@ -30,10 +45,14 @@ def test_changed_evidence_cannot_inherit_baseline_conversion_or_engines(change):
     assert profile.supported_operations == frozenset()
     assert profile.conversion_kinds("real") == ()
     assert profile.binary_kinds("integer") == ()
-    for request in [lambda: profile.conversion_policy, lambda: profile.binary_policy,
-                    lambda: profile.formatted_policy, lambda: profile.list_directed_policy,
-                    lambda: TextConverter(Real(), profile=profile),
-                    lambda: BinaryConverter(Integer(), profile=profile)]:
+    for request in [
+        lambda: profile.conversion_policy,
+        lambda: profile.binary_policy,
+        lambda: profile.formatted_policy,
+        lambda: profile.list_directed_policy,
+        lambda: TextConverter(Real(), profile=profile),
+        lambda: BinaryConverter(Integer(), profile=profile),
+    ]:
         with pytest.raises(UnsupportedFeatureError):
             request()
     # Exact mathematical conversion remains available for declared real models.

@@ -1,0 +1,13 @@
+# These capture harnesses are bound to recorded native evidence by exact hashes.
+exclude: >-
+  ^(tests/generated/(cases|corpus|expanded_cases|expanded_oracle|oracle)|tools/probe_(corpus|generated|generated_expanded))\.py$
+
+repos:
+  - repo: https://github.com/PyCQA/isort
+    rev: 9.0.2
+    hooks:
+      - id: isort
+  - repo: https://github.com/psf/black-pre-commit-mirror
+    rev: 26.10.1
+    hooks:
+      - id: black

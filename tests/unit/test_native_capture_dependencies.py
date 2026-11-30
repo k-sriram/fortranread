@@ -1,8 +1,8 @@
 """Native evidence preparation must work without the Python reader installed."""
-from pathlib import Path
+
 import subprocess
 import sys
-
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -51,7 +51,12 @@ assert model_program(json.loads(profile.read_text(encoding='utf-8'))['measured']
 assert 'fortranread' not in sys.modules
 print('All nine native capture components prepared without importing fortranread')
 """
-    process = subprocess.run([sys.executable, "-I", "-c", script, str(ROOT)], cwd=ROOT,
-                             capture_output=True, text=True, timeout=30)
+    process = subprocess.run(
+        [sys.executable, "-I", "-c", script, str(ROOT)],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
     assert process.returncode == 0, process.stdout + process.stderr
     assert "All nine native capture components prepared" in process.stdout

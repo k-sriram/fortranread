@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 
-from .conversion import ConversionContext, TextConverter
 from ._execution import _Statement, _Stop
+from .conversion import ConversionContext, TextConverter
 from .results import Diagnostic, IOCondition
 from .state import FilePosition
 from .types import _component_type
@@ -37,7 +37,7 @@ class _Scanner:
         if record is None:
             return None
         offset = self.source.position.column - 1
-        return record.text[offset:offset + 1] or None
+        return record.text[offset : offset + 1] or None
 
     def take(self):
         return self.source.take(1)
@@ -45,14 +45,29 @@ class _Scanner:
     def record(self):
         event = self.source.next_record()
         if event.condition is not IOCondition.OK:
-            diagnostic = (replace(event.diagnostic, position=event.position, component=self.complex_component)
-                          if event.diagnostic else None)
+            diagnostic = (
+                replace(
+                    event.diagnostic,
+                    position=event.position,
+                    component=self.complex_component,
+                )
+                if event.diagnostic
+                else None
+            )
             raise _Stop(event.condition, diagnostic)
 
     def fail(self, message, position=None, excerpt=None):
-        raise _Stop(IOCondition.ERROR, Diagnostic(
-            message, position=position or self.source.position,
-            source=self.source.identity, excerpt=excerpt, category="list-directed", component=self.complex_component))
+        raise _Stop(
+            IOCondition.ERROR,
+            Diagnostic(
+                message,
+                position=position or self.source.position,
+                source=self.source.identity,
+                excerpt=excerpt,
+                category="list-directed",
+                component=self.complex_component,
+            ),
+        )
 
     def space(self, cross_records):
         while True:
@@ -79,8 +94,12 @@ class _Scanner:
 
     def unterminated_external_end(self):
         record = self.source.current_record
-        return (not self.source.capabilities.internal and record is not None and not record.terminator
-                and self.peek() is None)
+        return (
+            not self.source.capabilities.internal
+            and record is not None
+            and not record.terminator
+            and self.peek() is None
+        )
 
     def slash(self):
         self.take()
@@ -91,14 +110,24 @@ class _Scanner:
     def internal_ff_endfile(self):
         position = self.source.position
         event = self.source.internal_endfile()
-        raise _Stop(event.condition, replace(event.diagnostic, position=position,
-                                             component=self.complex_component))
+        raise _Stop(
+            event.condition,
+            replace(
+                event.diagnostic, position=position, component=self.complex_component
+            ),
+        )
 
     def next(self, destination):
         if self.repeat_left:
-            if self.repeated.text is not None and self.repeat_type != (destination.family, destination.kind):
-                self.fail("a repeated value requires the same destination type and kind",
-                          self.repeated.position, self.repeated.text)
+            if self.repeated.text is not None and self.repeat_type != (
+                destination.family,
+                destination.kind,
+            ):
+                self.fail(
+                    "a repeated value requires the same destination type and kind",
+                    self.repeated.position,
+                    self.repeated.text,
+                )
             self.repeat_left -= 1
             value = self.repeated
             if not self.repeat_left:
@@ -113,7 +142,11 @@ class _Scanner:
         self.after_value = False
         position = self.source.position
         char = self.peek()
-        if char == "\xff" and self.source.capabilities.internal and destination.family == "complex":
+        if (
+            char == "\xff"
+            and self.source.capabilities.internal
+            and destination.family == "complex"
+        ):
             self.internal_ff_endfile()
         if char == "/":
             self.slash()
@@ -131,17 +164,32 @@ class _Scanner:
             self.take()
             digits = "".join(prefix).lstrip("0") or "0"
             maximum = str(self.policy["max_repeat"])
-            if len(digits) > len(maximum) or (len(digits) == len(maximum) and digits > maximum) or digits == "0":
-                self.fail(f"repeat count must be in 1..{maximum}", position, "".join(prefix[:256]))
+            if (
+                len(digits) > len(maximum)
+                or (len(digits) == len(maximum) and digits > maximum)
+                or digits == "0"
+            ):
+                self.fail(
+                    f"repeat count must be in 1..{maximum}",
+                    position,
+                    "".join(prefix[:256]),
+                )
             count = int(digits)
             prefix = []
             char = self.peek()
-            if char is None or char in " \t\r\n" or char == self.separator or char == "/":
+            if (
+                char is None
+                or char in " \t\r\n"
+                or char == self.separator
+                or char == "/"
+            ):
                 if self.unterminated_external_end():
                     self.record()
                 if char == "/" and not self.source.capabilities.internal:
                     record = self.source.current_record
-                    if not record.terminator and self.source.position.column == len(record.text):
+                    if not record.terminator and self.source.position.column == len(
+                        record.text
+                    ):
                         self.record()
                 value = _Value(None, position)
             else:
@@ -172,8 +220,10 @@ class _Scanner:
             while True:
                 char = self.peek()
                 if char is None:
-                    if (self.source.capabilities.internal and
-                            self.source.current_record.index == self.source.record_count):
+                    if (
+                        self.source.capabilities.internal
+                        and self.source.current_record.index == self.source.record_count
+                    ):
                         # GNU accepts the final internal record as the end of
                         # an unterminated character literal. Another requested
                         # destination still encounters EOF in the usual way.
@@ -191,9 +241,15 @@ class _Scanner:
                         content.append(quote)
                         continue
                     following = self.peek()
-                    if following is not None and following not in " \t\r\n/" and following != self.separator:
-                        self.fail("quoted character value is followed by a nonseparator",
-                                  excerpt="".join(content[:256]))
+                    if (
+                        following is not None
+                        and following not in " \t\r\n/"
+                        and following != self.separator
+                    ):
+                        self.fail(
+                            "quoted character value is followed by a nonseparator",
+                            excerpt="".join(content[:256]),
+                        )
                     return "".join(content)
                 if char not in "\r\n":
                     content.append(char)
@@ -202,13 +258,21 @@ class _Scanner:
             char = self.peek()
             if char is None or char in " \t\r\n/" or char == self.separator:
                 break
-            if char == "\xff" and self.source.capabilities.internal and destination.family == "character":
+            if (
+                char == "\xff"
+                and self.source.capabilities.internal
+                and destination.family == "character"
+            ):
                 self.take()
                 self.internal_ff = True
                 break
-            if destination.family == "character" and char == ("," if self.separator == ";" else ";"):
-                self.fail("unquoted character value contains an inactive numeric separator",
-                          excerpt="".join(content[:256]))
+            if destination.family == "character" and char == (
+                "," if self.separator == ";" else ";"
+            ):
+                self.fail(
+                    "unquoted character value contains an inactive numeric separator",
+                    excerpt="".join(content[:256]),
+                )
             content.append(self.take())
         return "".join(content)
 
@@ -230,8 +294,15 @@ class _Scanner:
             if not validated:
                 result = converter.convert("".join(part))
                 if result.condition is not IOCondition.OK:
-                    raise _Stop(result.condition, replace(result.diagnostic, position=start,
-                                source=self.source.identity, component=component))
+                    raise _Stop(
+                        result.condition,
+                        replace(
+                            result.diagnostic,
+                            position=start,
+                            source=self.source.identity,
+                            component=component,
+                        ),
+                    )
                 validated = True
 
         while True:
@@ -253,7 +324,10 @@ class _Scanner:
                 continue
             if depth == 1 and char == self.separator:
                 if component != "real":
-                    self.fail("complex value has more than two components", excerpt="".join(content[:256]))
+                    self.fail(
+                        "complex value has more than two components",
+                        excerpt="".join(content[:256]),
+                    )
                 validate()
                 content.append(self.take())
                 component = "imag"
@@ -264,7 +338,10 @@ class _Scanner:
                 continue
             if depth == 1 and char == ")":
                 if component != "imag":
-                    self.fail("complex value requires a component separator", excerpt="".join(content[:256]))
+                    self.fail(
+                        "complex value requires a component separator",
+                        excerpt="".join(content[:256]),
+                    )
                 validate()
                 content.append(self.take())
                 self.complex_component = None
@@ -272,11 +349,21 @@ class _Scanner:
                 if following == "\xff" and self.source.capabilities.internal:
                     self.take()  # GNU consumes its EOF sentinel as a pair boundary here.
                     return "".join(content)
-                if following is not None and following not in " \t\r\n/" and following != self.separator:
-                    self.fail("complex value is followed by a nonseparator", excerpt="".join(content[:256]))
+                if (
+                    following is not None
+                    and following not in " \t\r\n/"
+                    and following != self.separator
+                ):
+                    self.fail(
+                        "complex value is followed by a nonseparator",
+                        excerpt="".join(content[:256]),
+                    )
                 return "".join(content)
             if char == "/" or depth == 1 and validated:
-                self.fail("invalid character after a complex component", excerpt="".join(content[:256]))
+                self.fail(
+                    "invalid character after a complex component",
+                    excerpt="".join(content[:256]),
+                )
             if not part:
                 start = self.source.position
             part.append(self.take())
@@ -290,9 +377,13 @@ class _Scanner:
 def execute_list(source, plan, modes):
     """Execute list input through the shared statement protocol."""
     statement = _Statement(source, plan)
-    context = ConversionContext(decimal=modes.decimal, blank=modes.blank, rounding=modes.rounding)
-    converters = {descriptor: TextConverter(resolved, context=context)
-                  for descriptor, resolved in statement.types.items()}
+    context = ConversionContext(
+        decimal=modes.decimal, blank=modes.blank, rounding=modes.rounding
+    )
+    converters = {
+        descriptor: TextConverter(resolved, context=context)
+        for descriptor, resolved in statement.types.items()
+    }
     scanner = _Scanner(source, modes.decimal, modes.rounding)
 
     def transfer():
@@ -309,9 +400,14 @@ def execute_list(source, plan, modes):
             if token.text is None:
                 statement.retain()
             else:
-                statement.convert(converters[pending.type.declaration], token.text, token.position)
+                statement.convert(
+                    converters[pending.type.declaration], token.text, token.position
+                )
             scanner.accepted()
-        if not source.capabilities.internal and source.current_record.terminator == "\r":
+        if (
+            not source.capabilities.internal
+            and source.current_record.terminator == "\r"
+        ):
             event = source._discard_to_lf()
             if event is not None:
                 raise _Stop(event.condition, event.diagnostic)

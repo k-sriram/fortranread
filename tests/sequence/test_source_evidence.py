@@ -1,10 +1,18 @@
 import hashlib
 import io
 import json
+
 import pytest
 
 from fortranread import FormattedSource, IOCondition, TextStreamPolicy
-from tests.reference.source_sequences import EXPECTED, FIXTURE, INPUTS, PROGRAM, expected_for, trace
+from tests.reference.source_sequences import (
+    EXPECTED,
+    FIXTURE,
+    INPUTS,
+    PROGRAM,
+    expected_for,
+    trace,
+)
 
 
 @pytest.mark.parametrize("kind", ["binary", "opaque", "wrapper"])
@@ -26,15 +34,22 @@ def test_frozen_record_trace_and_program_provenance(kind):
             policy = TextStreamPolicy()
         else:
             from tests.sequence.test_sources import OpaqueText
+
             stream, policy = OpaqueText(data.decode("latin-1")), TextStreamPolicy()
         with FormattedSource.from_stream(stream, text_policy=policy) as source:
             observed = trace(source)
-        assert observed == {key: value for key, value in expected.items() if not key.startswith("internal_")}
+        assert observed == {
+            key: value
+            for key, value in expected.items()
+            if not key.startswith("internal_")
+        }
 
 
 def test_internal_condition_restart_matches_record_observations():
-    for data, condition, name in (("17  ", IOCondition.EOF, "internal_after_eof"),
-                                  ("oops", IOCondition.ERROR, "internal_after_error")):
+    for data, condition, name in (
+        ("17  ", IOCondition.EOF, "internal_after_eof"),
+        ("oops", IOCondition.ERROR, "internal_after_error"),
+    ):
         with FormattedSource.internal(data) as source:
             source.begin()
             source.next_record()
@@ -44,4 +59,7 @@ def test_internal_condition_restart_matches_record_observations():
             source.begin()
             record = source.next_record().record
             source.complete()
-            assert "OK " + record.text.ljust(8).encode("latin-1").hex().upper() == EXPECTED[name]
+            assert (
+                "OK " + record.text.ljust(8).encode("latin-1").hex().upper()
+                == EXPECTED[name]
+            )

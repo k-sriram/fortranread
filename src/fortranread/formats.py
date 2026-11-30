@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from collections.abc import Iterator
 import re
+from collections.abc import Iterator
+from dataclasses import dataclass, field
 
 from .errors import UnsupportedFeatureError
 
@@ -38,10 +38,12 @@ class _Parser:
         self.index = 0
 
     def peek(self):
-        return self.text[self.index:self.index + 1]
+        return self.text[self.index : self.index + 1]
 
     def invalid(self, message):
-        raise ValueError(f"invalid input format at normalized column {self.index + 1}: {message}")
+        raise ValueError(
+            f"invalid input format at normalized column {self.index + 1}: {message}"
+        )
 
     def number(self, *, required=False, positive=True):
         start = self.index
@@ -51,9 +53,11 @@ class _Parser:
             if required:
                 self.invalid("expected an unsigned integer")
             return None
-        digits = self.text[start:self.index].lstrip("0") or "0"
+        digits = self.text[start : self.index].lstrip("0") or "0"
         if len(digits) > 10 or len(digits) == 10 and digits > "2147483647":
-            raise UnsupportedFeatureError("format parameters greater than 2147483647 are unsupported")
+            raise UnsupportedFeatureError(
+                "format parameters greater than 2147483647 are unsupported"
+            )
         value = int(digits)
         if positive and value == 0:
             self.invalid("repeat counts, field widths and positions must be positive")
@@ -61,7 +65,9 @@ class _Parser:
 
     def group(self, depth=0):
         if depth > 100:
-            raise UnsupportedFeatureError("format nesting deeper than 100 groups is unsupported")
+            raise UnsupportedFeatureError(
+                "format nesting deeper than 100 groups is unsupported"
+            )
         if self.peek() != "(":
             self.invalid("expected '('")
         self.index += 1
@@ -101,14 +107,16 @@ class _Parser:
                 start = self.index
                 while self.peek() and self.peek().isascii() and self.peek().isalpha():
                     self.index += 1
-                code = self.text[start:self.index]
+                code = self.text[start : self.index]
                 if code in _DATA:
                     width = self.number(required=code != "A")
                     digits = 0
                     exponent = None
                     if code in _REAL or code == "I" and self.peek() == ".":
                         if self.peek() != ".":
-                            self.invalid("real editing requires a fractional-digit specification")
+                            self.invalid(
+                                "real editing requires a fractional-digit specification"
+                            )
                         self.index += 1
                         digits = self.number(required=True, positive=False)
                     if code == "I" and digits > width:
@@ -128,9 +136,13 @@ class _Parser:
                         self.invalid("mode descriptors cannot have repeat counts")
                     item = _Edit(code)
                 else:
-                    raise UnsupportedFeatureError(f"edit descriptor {code[:32]!r} is not implemented")
+                    raise UnsupportedFeatureError(
+                        f"edit descriptor {code[:32]!r} is not implemented"
+                    )
             elif code in ("*", "'", '"', "$", "\\"):
-                raise UnsupportedFeatureError(f"format feature {code!r} is not implemented for input")
+                raise UnsupportedFeatureError(
+                    f"format feature {code!r} is not implemented for input"
+                )
             else:
                 self.invalid("expected an edit descriptor or group")
             items.append(item)
@@ -139,10 +151,17 @@ class _Parser:
                 return tuple(items)
             if self.peek() == ",":
                 self.index += 1
-            elif self.peek() in ("/", ":") or isinstance(item, _Edit) and item.code in ("/", ":"):
+            elif (
+                self.peek() in ("/", ":")
+                or isinstance(item, _Edit)
+                and item.code in ("/", ":")
+            ):
                 pass
-            elif (isinstance(item, _Edit) and item.code == "P" and
-                  re.match(r"[0-9]*(?:EN|ES|E|D|G|F)", self.text[self.index:])):
+            elif (
+                isinstance(item, _Edit)
+                and item.code == "P"
+                and re.match(r"[0-9]*(?:EN|ES|E|D|G|F)", self.text[self.index :])
+            ):
                 pass
             else:
                 self.invalid("expected ',' or ')'")
@@ -161,7 +180,10 @@ def _edits(items) -> Iterator[_Edit]:
 
 
 def _has_data(items):
-    return any(_has_data(item.items) if isinstance(item, _Group) else item.code in _DATA for item in items)
+    return any(
+        _has_data(item.items) if isinstance(item, _Group) else item.code in _DATA
+        for item in items
+    )
 
 
 @dataclass(frozen=True, init=False)
@@ -226,7 +248,9 @@ class Format:
         items = parser.group()
         if parser.peek():
             parser.invalid("text follows the outer closing parenthesis")
-        last_group = max((i for i, item in enumerate(items) if isinstance(item, _Group)), default=0)
+        last_group = max(
+            (i for i, item in enumerate(items) if isinstance(item, _Group)), default=0
+        )
         object.__setattr__(self, "text", specification)
         object.__setattr__(self, "_items", items)
         object.__setattr__(self, "_reversion", items[last_group:])

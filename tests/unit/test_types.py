@@ -5,18 +5,33 @@ from dataclasses import FrozenInstanceError
 import pytest
 
 from fortranread import (
-    UNCHANGED, UNDEFINED, Character, DoublePrecision, Integer, Logical,
-    ReadPlan, Real, ResolvedType, UnsupportedFeatureError,
+    UNCHANGED,
+    UNDEFINED,
+    Character,
+    DoublePrecision,
+    Integer,
+    Logical,
+    ReadPlan,
+    Real,
+    ResolvedType,
+    UnsupportedFeatureError,
 )
 
 
-@pytest.mark.parametrize("declaration,family,kind,bits", [
-    (Integer(), "integer", 4, 32), (Integer(16), "integer", 16, 128),
-    (Real(), "real", 4, 32), (Real(8), "real", 8, 64),
-    (DoublePrecision(), "real", 8, 64), (Logical(), "logical", 4, 32),
-    (Logical(1), "logical", 1, 8), (Character(3), "character", 1, 24),
-    (Character(0), "character", 1, 0),
-])
+@pytest.mark.parametrize(
+    "declaration,family,kind,bits",
+    [
+        (Integer(), "integer", 4, 32),
+        (Integer(16), "integer", 16, 128),
+        (Real(), "real", 4, 32),
+        (Real(8), "real", 8, 64),
+        (DoublePrecision(), "real", 8, 64),
+        (Logical(), "logical", 4, 32),
+        (Logical(1), "logical", 1, 8),
+        (Character(3), "character", 1, 24),
+        (Character(0), "character", 1, 0),
+    ],
+)
 def test_resolution(profile, declaration, family, kind, bits):
     result = declaration.resolve(profile)
     assert (result.family, result.kind, result.storage_bits) == (family, kind, bits)
@@ -26,7 +41,9 @@ def test_resolution(profile, declaration, family, kind, bits):
         assert result.validate_initial(marker) is marker
 
 
-@pytest.mark.parametrize("factory", [Integer, Real, Logical, lambda **kw: Character(2, **kw)])
+@pytest.mark.parametrize(
+    "factory", [Integer, Real, Logical, lambda **kw: Character(2, **kw)]
+)
 @pytest.mark.parametrize("kind", [0, -1, True, 4.0, "4"])
 def test_invalid_kind_argument(factory, kind):
     with pytest.raises(ValueError):
@@ -39,7 +56,9 @@ def test_invalid_character_length(length):
         Character(length)
 
 
-@pytest.mark.parametrize("declaration", [Real(10), Real(16), Character(2, 4), Integer(99)])
+@pytest.mark.parametrize(
+    "declaration", [Real(10), Real(16), Character(2, 4), Integer(99)]
+)
 def test_unimplemented_and_unavailable_kinds(profile, declaration):
     with pytest.raises(UnsupportedFeatureError):
         declaration.resolve(profile)
@@ -93,7 +112,9 @@ def test_existing_real_values_are_never_rounded(profile):
         for value in (True, "1.0", None):
             with pytest.raises(TypeError):
                 resolved.validate_initial(value)
-        assert struct.pack(">d", resolved.validate_initial(-0.0)) == struct.pack(">d", -0.0)
+        assert struct.pack(">d", resolved.validate_initial(-0.0)) == struct.pack(
+            ">d", -0.0
+        )
         assert resolved.validate_initial(float("inf")) == float("inf")
         assert math.isnan(resolved.validate_initial(float("nan")))
 

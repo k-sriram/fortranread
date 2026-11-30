@@ -4,9 +4,23 @@ from io import BytesIO
 from typing import assert_type, cast
 
 from fortranread import (
-    Character, ConversionResult, Field, Format, FortranReader, Integer,
-    IOCondition, Logical, ReadContext, ReadPlan, ReadResult, ReadValue, Real,
-    Repeat, ScalarValue, UNDEFINED, convert_text,
+    UNDEFINED,
+    Character,
+    ConversionResult,
+    Field,
+    Format,
+    FortranReader,
+    Integer,
+    IOCondition,
+    Logical,
+    ReadContext,
+    ReadPlan,
+    ReadResult,
+    ReadValue,
+    Real,
+    Repeat,
+    ScalarValue,
+    convert_text,
 )
 
 
@@ -37,7 +51,9 @@ def main() -> None:
     assert_type(conversion, ConversionResult)
     assert conversion.real is not None
     assert conversion.real.bits == "3FF0000000000000"
-    print("Typed declarations, dependent plans, results and exact real metadata verified.")
+    print(
+        "Typed declarations, dependent plans, results and exact real metadata verified."
+    )
 
 
 if __name__ == "__main__":

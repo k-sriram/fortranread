@@ -7,26 +7,40 @@ PROGRAM = ROOT / "tests/reference/programs/source_sequences.f90"
 FIXTURE = ROOT / "tests/fixtures/reference/source-sequences.json"
 INPUT = b"A\n\nB"
 
+
 # These expectations are stated independently of captured compiler output.
 def padded(text):
     return "OK " + text.ljust(8).encode("latin-1").hex().upper()
 
 
 EXPECTED = {
-    "first": padded("A"), "blank": padded(""), "blank_again": padded(""),
-    "last": padded("B"), "endfile": "EOF", "endfile_again": "EOF",
-    "last_again": padded("B"), "rewound": padded("A"),
-    "blank_after_rewind": padded(""), "last_after_rewind": padded("B"),
-    "endfile_after_rewind": "EOF", "past_endfile": "ERROR",
-    "recovered": padded("A"), "internal_eof": "EOF",
-    "internal_after_eof": padded("17  "), "internal_error": "ERROR",
+    "first": padded("A"),
+    "blank": padded(""),
+    "blank_again": padded(""),
+    "last": padded("B"),
+    "endfile": "EOF",
+    "endfile_again": "EOF",
+    "last_again": padded("B"),
+    "rewound": padded("A"),
+    "blank_after_rewind": padded(""),
+    "last_after_rewind": padded("B"),
+    "endfile_after_rewind": "EOF",
+    "past_endfile": "ERROR",
+    "recovered": padded("A"),
+    "internal_eof": "EOF",
+    "internal_after_eof": padded("17  "),
+    "internal_error": "ERROR",
     "internal_after_error": padded("oops"),
 }
 
 INPUTS = {
-    "lf": b"A\n\nB\n", "lf_unterminated": b"A\n\nB",
-    "crlf": b"A\r\n\r\nB\r\n", "crlf_unterminated": b"A\r\n\r\nB",
-    "mixed_cr": b"A\r\n\rB", "cr": b"A\r\rB\r", "cr_unterminated": b"A\r\rB",
+    "lf": b"A\n\nB\n",
+    "lf_unterminated": b"A\n\nB",
+    "crlf": b"A\r\n\r\nB\r\n",
+    "crlf_unterminated": b"A\r\n\r\nB",
+    "mixed_cr": b"A\r\n\rB",
+    "cr": b"A\r\rB\r",
+    "cr_unterminated": b"A\r\rB",
 }
 
 
@@ -35,10 +49,15 @@ def expected_for(name):
     if name == "mixed_cr":
         result["last_again"] = padded("")
     elif name in ("cr", "cr_unterminated"):
-        result.update({
-            "blank_again": padded("A"), "last": padded(""), "endfile": padded("B"),
-            "endfile_again": padded("A"), "last_again": padded("A"),
-        })
+        result.update(
+            {
+                "blank_again": padded("A"),
+                "last": padded(""),
+                "endfile": padded("B"),
+                "endfile_again": padded("A"),
+                "last_again": padded("A"),
+            }
+        )
     return result
 
 
@@ -51,7 +70,11 @@ def trace(source):
         source.begin()
         event = source.next_record()
         source.complete()
-        observations[name] = padded(event.record.text) if event.condition is IOCondition.OK else event.condition.value
+        observations[name] = (
+            padded(event.record.text)
+            if event.condition is IOCondition.OK
+            else event.condition.value
+        )
 
     source.backspace()
     record("first")

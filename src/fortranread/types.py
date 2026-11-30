@@ -1,18 +1,18 @@
 """Explicit destination declarations and validation of existing target values."""
 
-from dataclasses import dataclass
 import math
 import struct
 import sys
 from collections.abc import Mapping
+from dataclasses import dataclass
 from typing import Any
 
-from ._sentinels import is_marker
-from .typing import ScalarValue
-from ._real import RealNaN
 from ._complex import ComplexValue
+from ._real import RealNaN
+from ._sentinels import is_marker
 from .errors import UnsupportedFeatureError
 from .profiles import ProcessorProfile, real_layout
+from .typing import ScalarValue
 
 
 @dataclass(frozen=True)
@@ -50,16 +50,28 @@ class ResolvedType:
         if not isinstance(self.profile, ProcessorProfile):
             raise TypeError("profile must be a ProcessorProfile")
         family = _FAMILIES[type(self.declaration)]
-        expected_kind = (self.profile.catalogue["double_precision"] if type(self.declaration) is DoublePrecision
-                         else self.declaration.kind if self.declaration.kind is not None
-                         else self.profile.catalogue.get(f"default_{family}"))
+        expected_kind = (
+            self.profile.catalogue["double_precision"]
+            if type(self.declaration) is DoublePrecision
+            else (
+                self.declaration.kind
+                if self.declaration.kind is not None
+                else self.profile.catalogue.get(f"default_{family}")
+            )
+        )
         expected_length = self.declaration.length if family == "character" else None
-        if (self.family, self.kind, self.length) != (family, expected_kind, expected_length) or type(self.kind) is not int:
+        if (self.family, self.kind, self.length) != (
+            family,
+            expected_kind,
+            expected_length,
+        ) or type(self.kind) is not int:
             raise ValueError("resolved type disagrees with its declaration")
         if self.length is not None and type(self.length) is not int:
             raise ValueError("resolved character length must be an integer")
         if self.kind not in self.profile.declaration_kinds(family):
-            raise UnsupportedFeatureError(f"no exact value contract for {family} kind {self.kind}")
+            raise UnsupportedFeatureError(
+                f"no exact value contract for {family} kind {self.kind}"
+            )
 
     @property
     def model(self) -> Mapping[str, Any]:
@@ -101,7 +113,9 @@ class ResolvedType:
             return value
         if self.family == "integer":
             if type(value) is not int:
-                raise TypeError("integer initial value must be a Python integer (excluding bool)")
+                raise TypeError(
+                    "integer initial value must be a Python integer (excluding bool)"
+                )
             if not int(self.model["minimum"]) <= value <= int(self.model["maximum"]):
                 raise ValueError(f"initial integer is outside kind {self.kind}'s range")
         elif self.family == "logical":
@@ -109,7 +123,9 @@ class ResolvedType:
                 raise TypeError("logical initial value must be a Python bool")
         elif self.family == "complex":
             if not isinstance(value, ComplexValue):
-                raise TypeError("complex initial value must be ComplexValue or a whole-destination marker")
+                raise TypeError(
+                    "complex initial value must be ComplexValue or a whole-destination marker"
+                )
             component = _component_type(self)
             component.validate_initial(value.real)
             component.validate_initial(value.imag)
@@ -117,24 +133,42 @@ class ResolvedType:
             if type(value) is not str:
                 raise TypeError("character initial value must be a string")
             if len(value) != self.length or any(ord(char) > 255 for char in value):
-                raise ValueError("initial character value must have the exact length in Latin-1 units")
+                raise ValueError(
+                    "initial character value must have the exact length in Latin-1 units"
+                )
         else:
             if isinstance(value, RealNaN):
                 if value.storage_bits != self.storage_bits:
-                    raise ValueError("initial NaN does not match the target real representation")
+                    raise ValueError(
+                        "initial NaN does not match the target real representation"
+                    )
                 return value
             if type(value) not in (int, float):
-                raise TypeError("real initial value must be a Python int/float or RealNaN (excluding bool)")
-            if (sys.float_info.radix, sys.float_info.mant_dig, sys.float_info.max_exp) != (2, 53, 1024):
-                raise UnsupportedFeatureError("real carriers require an IEEE binary64 Python float")
+                raise TypeError(
+                    "real initial value must be a Python int/float or RealNaN (excluding bool)"
+                )
+            if (
+                sys.float_info.radix,
+                sys.float_info.mant_dig,
+                sys.float_info.max_exp,
+            ) != (2, 53, 1024):
+                raise UnsupportedFeatureError(
+                    "real carriers require an IEEE binary64 Python float"
+                )
             try:
                 converted = float(value)
-                if type(value) is int and (not math.isfinite(converted) or int(converted) != value):
-                    raise ValueError("initial integer is not exactly representable as a real")
+                if type(value) is int and (
+                    not math.isfinite(converted) or int(converted) != value
+                ):
+                    raise ValueError(
+                        "initial integer is not exactly representable as a real"
+                    )
                 if real_layout(self.model) == "binary32":
                     expanded = struct.unpack(">f", struct.pack(">f", converted))[0]
                     if struct.pack(">d", expanded) != struct.pack(">d", converted):
-                        raise ValueError("initial real is not exactly representable in binary32")
+                        raise ValueError(
+                            "initial real is not exactly representable in binary32"
+                        )
             except OverflowError as error:
                 raise ValueError("initial real is out of range") from error
             return converted
@@ -182,10 +216,22 @@ class DestinationType:
         if type(self) is DoublePrecision:
             kind = profile.catalogue["double_precision"]
         else:
-            kind = self.kind if self.kind is not None else profile.catalogue.get(f"default_{family}")
+            kind = (
+                self.kind
+                if self.kind is not None
+                else profile.catalogue.get(f"default_{family}")
+            )
         if kind not in profile.declaration_kinds(family):
-            raise UnsupportedFeatureError(f"{profile.id}: no exact value contract for {family} kind {kind}")
-        return ResolvedType(self, profile, family, kind, self.length if type(self) is Character else None)
+            raise UnsupportedFeatureError(
+                f"{profile.id}: no exact value contract for {family} kind {kind}"
+            )
+        return ResolvedType(
+            self,
+            profile,
+            family,
+            kind,
+            self.length if type(self) is Character else None,
+        )
 
 
 def _kind(kind: int | None) -> None:
@@ -339,13 +385,21 @@ class Character(DestinationType):
 
 
 _DESCRIPTORS = (Integer, Real, DoublePrecision, Logical, Character, Complex)
-_FAMILIES = {Integer: "integer", Real: "real", DoublePrecision: "real",
-             Logical: "logical", Character: "character", Complex: "complex"}
+_FAMILIES = {
+    Integer: "integer",
+    Real: "real",
+    DoublePrecision: "real",
+    Logical: "logical",
+    Character: "character",
+    Complex: "complex",
+}
 
 
 def require_descriptor(value: Any) -> DestinationType:
     if type(value) not in _DESCRIPTORS:
-        raise TypeError("destination must be a library Integer, Real, DoublePrecision, Logical, Character or Complex instance")
+        raise TypeError(
+            "destination must be a library Integer, Real, DoublePrecision, Logical, Character or Complex instance"
+        )
     return value
 
 

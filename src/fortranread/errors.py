@@ -3,8 +3,8 @@
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from .results import ReadResult
     from .plans import PlanProgress
+    from .results import ReadResult
 
 
 class UnsupportedFeatureError(ValueError):
@@ -101,7 +101,9 @@ class FortranReadError(Exception):
         if not isinstance(result, ReadResult):
             raise TypeError("result must be a ReadResult")
         self.result = result
-        message = result.diagnostic.message if result.diagnostic else result.condition.value
+        message = (
+            result.diagnostic.message if result.diagnostic else result.condition.value
+        )
         super().__init__(message)
 
 

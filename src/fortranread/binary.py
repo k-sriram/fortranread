@@ -2,14 +2,14 @@
 
 from dataclasses import dataclass
 
-from ._real import RealClass, RealNaN, classification, info, value_from_bits
 from ._complex import ComplexInfo, ComplexValue
+from ._execution import _Statement, _Stop
+from ._real import RealClass, RealNaN, classification, info, value_from_bits
 from .conversion import ConversionResult, _resolve
 from .errors import UnsupportedFeatureError
-from .results import DestinationPath, Diagnostic, IOCondition, validate_path
-from ._execution import _Statement, _Stop
-from .types import DestinationType, ResolvedType, _component_type
 from .profiles import ProcessorProfile
+from .results import DestinationPath, Diagnostic, IOCondition, validate_path
+from .types import DestinationType, ResolvedType, _component_type
 
 
 @dataclass(frozen=True, init=False)
@@ -48,7 +48,12 @@ class BinaryConverter:
     type: ResolvedType
     byte_count: int
 
-    def __init__(self, destination: DestinationType | ResolvedType, *, profile: ProcessorProfile | None = None) -> None:
+    def __init__(
+        self,
+        destination: DestinationType | ResolvedType,
+        *,
+        profile: ProcessorProfile | None = None,
+    ) -> None:
         """Prepare a primitive destination for binary conversion.
 
         Parameters
@@ -69,11 +74,15 @@ class BinaryConverter:
         """
         resolved = _resolve(destination, profile)
         if resolved.kind not in resolved.profile.binary_kinds(resolved.family):
-            raise UnsupportedFeatureError("this profile has no verified binary representation for the destination")
+            raise UnsupportedFeatureError(
+                "this profile has no verified binary representation for the destination"
+            )
         object.__setattr__(self, "type", resolved)
         object.__setattr__(self, "byte_count", resolved.storage_bits // 8)
 
-    def convert(self, data: bytes, *, path: DestinationPath | None = None) -> ConversionResult:
+    def convert(
+        self, data: bytes, *, path: DestinationPath | None = None
+    ) -> ConversionResult:
         """Decode one complete primitive payload according to the profile.
 
         Parameters
@@ -110,8 +119,12 @@ class BinaryConverter:
             size = converter.byte_count
             real = converter.convert(data[:size], path=path)
             imag = converter.convert(data[size:], path=path)
-            return ConversionResult(IOCondition.OK, destination, ComplexValue(real.value, imag.value),
-                                    complex=ComplexInfo(real.real, imag.real))
+            return ConversionResult(
+                IOCondition.OK,
+                destination,
+                ComplexValue(real.value, imag.value),
+                complex=ComplexInfo(real.real, imag.real),
+            )
         if destination.family == "integer":
             value = int.from_bytes(data, order, signed=True)
         elif destination.family == "character":
@@ -123,22 +136,38 @@ class BinaryConverter:
             elif data == bytes.fromhex(model["false_hex"]):
                 value = False
             else:
-                return ConversionResult(IOCondition.ERROR, destination, diagnostic=Diagnostic(
-                    "logical bytes are outside the profile's canonical true/false representations",
-                    path=path, expected=destination, excerpt=data[:128].hex().upper(), category="representation"))
+                return ConversionResult(
+                    IOCondition.ERROR,
+                    destination,
+                    diagnostic=Diagnostic(
+                        "logical bytes are outside the profile's canonical true/false representations",
+                        path=path,
+                        expected=destination,
+                        excerpt=data[:128].hex().upper(),
+                        category="representation",
+                    ),
+                )
         else:
             bits = int.from_bytes(data, order)
             width = destination.storage_bits
             encoded = f"{bits:0{width // 4}X}"
-            value = (RealNaN(encoded) if classification(bits, width) is RealClass.NAN else
-                     value_from_bits(bits, width))
-            return ConversionResult(IOCondition.OK, destination, value, info(bits, width, None))
+            value = (
+                RealNaN(encoded)
+                if classification(bits, width) is RealClass.NAN
+                else value_from_bits(bits, width)
+            )
+            return ConversionResult(
+                IOCondition.OK, destination, value, info(bits, width, None)
+            )
         return ConversionResult(IOCondition.OK, destination, value)
 
 
 def execute_unformatted(source, plan):
     statement = _Statement(source, plan, converter=BinaryConverter)
-    converters = {descriptor: BinaryConverter(resolved) for descriptor, resolved in statement.types.items()}
+    converters = {
+        descriptor: BinaryConverter(resolved)
+        for descriptor, resolved in statement.types.items()
+    }
 
     def transfer():
         pending = statement.next_destination()

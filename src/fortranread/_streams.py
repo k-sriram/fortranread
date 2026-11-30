@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import codecs
 import io
+from dataclasses import dataclass
 from typing import Any
 
 from .errors import ReaderStateError, UnsupportedFeatureError
@@ -42,9 +42,13 @@ class TextStreamPolicy:
         try:
             name = codecs.lookup(self.codec).name
         except LookupError as error:
-            raise UnsupportedFeatureError(f"unknown text codec {self.codec!r}") from error
+            raise UnsupportedFeatureError(
+                f"unknown text codec {self.codec!r}"
+            ) from error
         if name != "iso8859-1" or self.newline_translation is not False:
-            raise UnsupportedFeatureError("text input requires Latin-1 and untranslated newlines")
+            raise UnsupportedFeatureError(
+                "text input requires Latin-1 and untranslated newlines"
+            )
         object.__setattr__(self, "codec", "latin-1")
 
 
@@ -67,10 +71,18 @@ class _StreamAdapter:
         if policy is not None and not isinstance(policy, TextStreamPolicy):
             raise TypeError("text_policy must be a TextStreamPolicy")
         if isinstance(stream, io.TextIOBase) and policy is None:
-            raise UnsupportedFeatureError("decoded text input requires an explicit TextStreamPolicy")
+            raise UnsupportedFeatureError(
+                "decoded text input requires an explicit TextStreamPolicy"
+            )
         encoding = getattr(stream, "encoding", None)
-        if policy is not None and encoding is not None and codecs.lookup(encoding).name != "iso8859-1":
-            raise UnsupportedFeatureError("text stream encoding disagrees with its Latin-1 policy")
+        if (
+            policy is not None
+            and encoding is not None
+            and codecs.lookup(encoding).name != "iso8859-1"
+        ):
+            raise UnsupportedFeatureError(
+                "text stream encoding disagrees with its Latin-1 policy"
+            )
         self.stream = stream
         self.text = policy is not None
         seekable = getattr(stream, "seekable", None)
@@ -80,7 +92,9 @@ class _StreamAdapter:
         self._expected = None
         self._units = 0
         if self.seekable:
-            if not callable(getattr(stream, "seek", None)) or not callable(getattr(stream, "tell", None)):
+            if not callable(getattr(stream, "seek", None)) or not callable(
+                getattr(stream, "tell", None)
+            ):
                 raise TypeError("a seekable stream must provide seek and tell")
             self._expected = self._tell()
         self.origin = self._checkpoint()
@@ -96,14 +110,21 @@ class _StreamAdapter:
         return cookie
 
     def _checkpoint(self) -> _Checkpoint:
-        return (_Checkpoint(cookie=self._expected, units=self._units) if self.text else
-                _Checkpoint(offset=self._expected, units=self._units))
+        return (
+            _Checkpoint(cookie=self._expected, units=self._units)
+            if self.text
+            else _Checkpoint(offset=self._expected, units=self._units)
+        )
 
     def check_position(self) -> None:
         if getattr(self.stream, "closed", False):
-            raise ReaderStateError("the attached stream was closed outside its connection")
+            raise ReaderStateError(
+                "the attached stream was closed outside its connection"
+            )
         if self.seekable and self._tell() != self._expected:
-            raise ReaderStateError("the attached stream moved; explicitly resynchronize the source")
+            raise ReaderStateError(
+                "the attached stream moved; explicitly resynchronize the source"
+            )
 
     def unit(self) -> tuple[str, _Checkpoint, _Checkpoint]:
         if self._pending is not None:
@@ -118,10 +139,14 @@ class _StreamAdapter:
             self._expected = self._tell()
         if self.text:
             if type(value) is not str or len(value) > 1:
-                raise TypeError("a text stream must return at most one string unit from read(1)")
+                raise TypeError(
+                    "a text stream must return at most one string unit from read(1)"
+                )
         else:
             if type(value) is not bytes or len(value) > 1:
-                raise TypeError("a binary stream must return at most one byte from read(1)")
+                raise TypeError(
+                    "a binary stream must return at most one byte from read(1)"
+                )
             value = value.decode("latin-1")
         self._units += len(value)
         after = self._checkpoint()
@@ -137,7 +162,9 @@ class _StreamAdapter:
 
     def read_bytes(self, count: int) -> bytes:
         if self.text or self._pending is not None:
-            raise ReaderStateError("block byte input requires an unbuffered binary adapter")
+            raise ReaderStateError(
+                "block byte input requires an unbuffered binary adapter"
+            )
         if type(count) is not int or count < 0:
             raise ValueError("byte count must be a nonnegative integer")
         if not count:
@@ -154,14 +181,18 @@ class _StreamAdapter:
 
     def seek_bytes(self, offset: int) -> None:
         if self.text or not self.seekable:
-            raise UnsupportedFeatureError("byte positioning requires a seekable binary adapter")
+            raise UnsupportedFeatureError(
+                "byte positioning requires a seekable binary adapter"
+            )
         if type(offset) is not int or offset < self.origin.offset:
             raise ValueError("byte position precedes the connected view")
         self.restore(_Checkpoint(offset=offset, units=offset - self.origin.offset))
 
     def skip_bytes(self, count: int) -> None:
         if self.text or self._pending is not None:
-            raise ReaderStateError("byte skipping requires an unbuffered binary adapter")
+            raise ReaderStateError(
+                "byte skipping requires an unbuffered binary adapter"
+            )
         if type(count) is not int or count < 0:
             raise ValueError("byte count must be a nonnegative integer")
         self.check_position()
@@ -171,7 +202,9 @@ class _StreamAdapter:
         while count:
             data = self.read_bytes(min(count, 65536))
             if not data:
-                raise OSError("end of forward-only stream while skipping an unformatted record")
+                raise OSError(
+                    "end of forward-only stream while skipping an unformatted record"
+                )
             count -= len(data)
 
     def rewind(self) -> None:

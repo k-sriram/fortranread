@@ -11,6 +11,7 @@ development extra. On Windows, use PowerShell from the repository root:
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+.\.venv\Scripts\python.exe -m pre_commit install
 .\.venv\Scripts\python.exe -c "import fortranread; print(fortranread.__version__)"
 ```
 
@@ -22,7 +23,24 @@ environment's interpreter:
 .\.venv\Scripts\python.exe -m build
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe tools/check_typing.py
+.\.venv\Scripts\python.exe -m pre_commit run --all-files
 ```
+
+Black formats Python code with an 88-column target and Python 3.11 syntax.
+isort sorts imports using its Black-compatible profile. The pre-commit hooks
+run isort before Black on staged Python files, fixing formatting automatically.
+If a hook changes a file, review and stage those changes, then commit again.
+The Formatting workflow runs the same hooks against all tracked files.
+
+To format directly, run `python -m isort .` followed by `python -m black .`
+inside the development environment. Tool versions are pinned in the development
+extra and hook configuration; update matching pins together.
+
+Eight capture-harness files are excluded from both formatters because the
+recorded native evidence binds their exact bytes. Their paths are listed in
+`pyproject.toml` and matched by the hook configuration. Preserve these files
+when making formatting changes; changing a capture harness requires reviewing
+and refreshing its evidence as part of that change.
 
 Run the named compiler-reference checks explicitly:
 
