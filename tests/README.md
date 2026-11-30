@@ -8,6 +8,13 @@ the 20 selected CPython/host combinations. See the
 and [development workflow](../CONTRIBUTING.md) for current gates and typing
 commands. Milestone counts below are historical results for their named builds.
 
+`tests/unit/test_release.py` checks source/version/tag identity in temporary Git
+repositories and rejects stale, failed, missing or inconsistent matrix/workload
+reports. Those evidence fixtures are synthetic unit inputs, not measurements
+of the named hosts. `tools/check_release.py` validates real metadata with Twine
+and writes a checksum/qualification record; [releasing](../docs/releasing.md)
+documents its use.
+
 M1 tests cover compiler-reference infrastructure, data schemas, frozen
 observations and the operation catalogue. M2 tests cover the shared runtime
 contracts. M3 adds source/position sequences and compiler comparisons.

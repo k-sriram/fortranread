@@ -5,9 +5,35 @@ interfaces and component responsibilities.
 
 ## Local development
 
-Create a virtual environment and install the development extra using the README
-instructions. Build distributions with `python -m build` from that environment.
-Implementation tests belong under `tests/` and run with `python -m pytest`.
+Create a virtual environment and install the editable package with its
+development extra. On Windows, use PowerShell from the repository root:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+.\.venv\Scripts\python.exe -c "import fortranread; print(fortranread.__version__)"
+```
+
+On Linux and macOS, use `.venv/bin/python` in place of
+`.\.venv\Scripts\python.exe`. Build distributions and run checks with the
+environment's interpreter:
+
+```powershell
+.\.venv\Scripts\python.exe -m build
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe tools/check_typing.py
+```
+
+Run the named compiler-reference checks explicitly:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q --run-reference --fortran-compiler gfortran
+```
+
+The reference run checks compiler identity and the recorded build. A missing
+or mismatched compiler is an error when reference execution is requested. The
+installed reader and compiler-independent tests need no Fortran compiler.
+Implementation tests belong under `tests/`.
 The suite verifies reference infrastructure, frozen evidence, shared contracts,
 source/position sequences, exact target conversion and all three input engines.
 Mixed-engine and source-derived regressions accompany the generic feature tests.
@@ -84,6 +110,11 @@ download succeeded. Workload measurements continue to use the original wheel.
 
 ## Public API and typing
 
+An executable documentation example can declare its input with a
+`text file=input.dat` fence. The distribution check creates that file from the
+displayed contents in its isolated working directory before running the Python
+example, so file examples exercise the data shown to the reader.
+
 The [API contract](docs/api.md) lists supported caller and extension interfaces,
 versioning rules and development-API migrations. The
 [extension specification](docs/extensions.md) defines the complex value and
@@ -94,7 +125,12 @@ compatibility and runtime support. Add user-visible entries to
 [CHANGELOG.md](CHANGELOG.md) and explain caller adjustments in the
 [migration guide](docs/migration.md). Keep the README, design, API, compatibility
 matrix, classifiers and package URLs consistent before qualifying artifacts.
-Breaking changes are made in major releases.
+Breaking changes are made in major releases. The [release procedure](docs/releasing.md)
+describes the version/tag checks, checksum record and manual package upload.
+`python tools/check_release.py` requires committed clean source and validates
+both archive sets with Twine. Add `--evidence-dir` for the downloaded matrix
+and workload reports and `--require-qualified` to require the matching tag too.
+Twine is a development/release dependency, not a reader runtime requirement.
 
 CI pins mypy 2.4.1 for reproducible qualification. The development extra accepts
 `mypy>=2.4.1,<3`. Qualify checker upgrades against both the strict consumers and
@@ -161,3 +197,21 @@ GNU profiles and the selected runtime matrix are qualified; new native builds
 retain their own evidence requirements. Historical receipts keep their original
 commit/environment identities. Final versioned artifacts require a fresh pass
 of the release gates even when a preceding development build passed.
+
+## Design, coverage and qualification records
+
+- [Behavior and architecture](docs/design.md)
+- [Implementation milestones and release progress](PLANNING.md)
+- [Public extension and processor-policy contracts](docs/extensions.md)
+- [Reference cases and data schemas](docs/reference-cases.md)
+- [Resolved source-operation catalogue](docs/coverage/README.md)
+- [Source audit and planning inventory](docs/phase1-source-audit.md)
+- [Machine-readable source inventory](docs/audit/phase1-read-inventory.json)
+- [Test coverage and historical milestone results](tests/README.md)
+- [Runtime and native verification](docs/portability.md)
+- [Generated, public-corpus and workload evidence](docs/reliability.md)
+- [Tagging, checksums and package publication](docs/releasing.md)
+
+The linked qualification records identify their source commits and artifact
+hashes. Development evidence does not qualify a later rebuilt release artifact;
+follow the release procedure for the candidate being published.

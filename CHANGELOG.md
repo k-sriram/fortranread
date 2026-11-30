@@ -1,14 +1,13 @@
 # Changelog
 
-Changes are recorded for users of the library. Entries under Unreleased describe
-the development tree; they do not announce a published release. Version numbers
-and compatibility decisions follow the [release policy](docs/release-policy.md).
+Changes are recorded for users of the library. Version numbers and compatibility
+decisions follow the [release policy](docs/release-policy.md).
 
-## Unreleased — preparing 1.0
+## Unreleased
 
-The current package version is `0.1.0.dev0`. There is no final 1.0 release in
-this record. See the [migration guide](docs/migration.md) when updating an
-earlier development checkout.
+These changes describe the development tree, currently `0.1.0.dev0`. No
+release candidate has been selected. See the [migration guide](docs/migration.md)
+when updating an earlier development checkout.
 
 ### Added
 
@@ -31,6 +30,8 @@ earlier development checkout.
 - Installed-wheel qualification on 20 CPython/host combinations, separately for
   the original wheel and the wheel rebuilt from the source archive. Archive
   checks cover resources, licenses, metadata and wheel RECORD integrity.
+- A release record linking the version, source commit, matching Git tag, archive
+  checksums, strict metadata checks and passing runtime/workload results.
 - MIT project license metadata, package URLs, tested-version/platform
   classifiers, a release policy and development migration guidance.
 
@@ -63,4 +64,5 @@ and the exact reviewed internal logical-field boundary, remain documented in
 the [compatibility baseline](docs/compatibility.md). Workload measurements
 establish working sizes rather than maximum capacities or throughput promises.
 
-Final version selection, tagging, publication and qualification of the final versioned artifacts remain pending.
+The [release procedure](docs/releasing.md) records how to choose a version, tag,
+qualify and publish release files when development and review are complete.

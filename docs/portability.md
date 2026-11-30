@@ -42,6 +42,12 @@ supplements, typing markers, metadata, license files and RECORD. ZIP timestamps
 and compression need not match. The two wheels and their common source archive
 are uploaded as separate original/rebuilt distribution artifacts; the archive
 inspection report is retained separately, including failures.
+Strict Twine validation also checks package metadata. Once the runtime and
+workload jobs pass, a final job binds their reports and artifact checksums to
+the source version/commit and any release tag. Its `release-record` artifact
+adds one output to the earlier artifact layout; the historical 27-artifact
+receipt above retains its original scope. See [releasing](releasing.md) for
+prepared/qualified status and publication of the exact tested files.
 Actions are pinned to commits. Runner image revisions and Python patch releases
 can change; reports retain their actual identities instead of treating a runner
 label or Python minor version as an immutable environment.
@@ -77,7 +83,10 @@ are under `build/qualification/rebuilt/`. Both trees are retained in the same
 host/Python artifact. The rebuilt qualification also runs after an original
 failure if its download succeeded and the job has not been cancelled. Thus a
 passing original wheel cannot stand in for missing rebuilt-wheel evidence.
-The four workload jobs continue to measure the original wheel only.
+The four workload jobs continue to measure the original wheel only. The release
+record verifies their 54 samples per host, input/source/harness identities and
+summary calculations, as well as the 40 runtime/JUnit reports. Reports from
+another commit, run or set of archive hashes are rejected.
 
 To reproduce one job, build distributions and run from the checkout:
 

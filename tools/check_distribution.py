@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_DOCS = ("README.md", "docs/reader.md", "docs/formats.md", "docs/binary.md",
                "docs/shared-contracts.md", "docs/conversion.md", "docs/sources.md", "docs/integration.md",
                "docs/api.md", "docs/extensions.md", "docs/complex.md", "docs/linux-profile.md",
-               "docs/design.md", "docs/release-policy.md", "docs/migration.md")
+               "docs/design.md", "docs/release-policy.md", "docs/migration.md", "docs/releasing.md")
 
 
 def artifacts(directory):
@@ -162,6 +162,7 @@ def required_source_files():
             "tests/reference/programs/extended_formats.f90", "tools/probe_extended_formats.py",
             "examples/format_families.py", "examples/typed_api.py", "tools/check_typing.py",
             "tools/check_api.py", "tests/unit/test_api_compatibility.py", "tests/fixtures/api/public-api.json",
+            "tools/check_release.py", "tests/unit/test_release.py",
             "tests/typing/contracts.py", "tests/typing/invalid.py", "examples/complex_reads.py",
             "tests/unit/test_distribution.py",
             "tests/fixtures/reference/complex.json", "tests/reference/complex_cases.py",
@@ -254,6 +255,22 @@ def compare_distributions(original, rebuilt):
                 rebuilt_sha256=hashlib.sha256(right.read_bytes()).hexdigest())
 
 
+def documentation_code(document):
+    """Turn Python and named input-file fences into one executable example."""
+    parts, blocks = [], 0
+    pattern = r"^```(?:python|text file=(?P<file>[A-Za-z0-9_.-]+))[ \t]*\n(?P<body>.*?)^```[ \t]*$"
+    for match in re.finditer(pattern, document, re.M | re.S):
+        filename, body = match.group("file"), match.group("body")
+        if filename is not None:
+            if filename in (".", ".."):
+                raise ValueError("documentation input needs a filename")
+            parts.append(f"__import__('pathlib').Path({filename!r}).write_bytes({body.encode('latin-1')!r})")
+        else:
+            parts.append(body)
+            blocks += 1
+    return "\n\n".join(parts), blocks
+
+
 def check(directory, *, inspect_only=False):
     result = inspect_distribution(directory)
     if inspect_only:
@@ -274,7 +291,7 @@ def check(directory, *, inspect_only=False):
         subprocess.run([str(python), "-I", "-c", """
 import importlib.util, importlib.metadata, pathlib, shutil, sys, fortranread
 assert shutil.which('gfortran') is None
-for module in ('pytest', 'jsonschema', 'fortranformat', 'mypy'):
+for module in ('pytest', 'jsonschema', 'fortranformat', 'mypy', 'twine'):
     assert importlib.util.find_spec(module) is None, module
 assert pathlib.Path(fortranread.__file__).is_relative_to(pathlib.Path(sys.prefix))
 assert fortranread.ProcessorProfile.load().supported_operations == frozenset({
@@ -284,9 +301,9 @@ assert all('extra ==' in requirement for requirement in (importlib.metadata.requ
         for path in examples:
             subprocess.run([str(python), "-I", str(path)], cwd=work, env=environment, check=True)
         for name in PUBLIC_DOCS:
-            code = re.findall(r"^```python\s*\n(.*?)^```\s*$", (ROOT / name).read_text(encoding="utf-8"), re.M | re.S)
-            subprocess.run([str(python), "-I", "-c", "\n\n".join(code)], cwd=work, env=environment, check=True)
-            blocks += len(code)
+            code, count = documentation_code((ROOT / name).read_text(encoding="utf-8"))
+            subprocess.run([str(python), "-I", "-c", code], cwd=work, env=environment, check=True)
+            blocks += count
     result.update(python=platform.python_version(), platform=platform.platform(), examples=len(examples),
                   documented_python_blocks=blocks, compiler_available=False, runtime_checked=True)
     return result

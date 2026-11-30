@@ -267,7 +267,7 @@ The later [runtime run 46414981590](https://github.com/k-sriram/fortranread/acti
 at `8cc8239` again passed all four workload jobs, including installed-wheel
 execution, the repeated sweep and report uploads. Its
 [CI receipt](verification/m14-ci-8cc8239.json) preserves the job/step results
-and artifact identities. The current reader and harness hashes still match
+and artifact identities. The reader and harness hashes for that commit match
 the four independently reviewed reports above. Latest timing reports are
 retained in GitHub artifacts; they have not been downloaded for another local
 summary review. The table above remains explicitly tied to `0a5046a` and is

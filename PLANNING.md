@@ -1167,7 +1167,7 @@ original and source-rebuilt qualification steps in all 20 CPython/host jobs,
 the distribution inspection/comparison gate, and all four repeated workload
 jobs. Installed bytes and unexpected skips are checked by each runtime gate.
 The workload jobs validate values and retain timing/memory reports; previously
-reviewed measurements still match the current reader and harness hashes.
+reviewed measurements match the reader and harness hashes of that commit.
 This receipt verifies public job/step and artifact metadata, not a new local
 review of every raw report. Measured working sizes retain their documented
 scope and limits.
@@ -1179,9 +1179,23 @@ records the metadata, source-archive, installed examples and documentation check
 The existing MIT license and separate LAPACK notice are retained. The changelog,
 release and compatibility guide and migration guide agree with the README,
 design, API and compatibility boundary. Beta metadata describes the current
-development stage; `0.1.0.dev0` remains the version until final artifact work.
-Breaking changes are made in major releases. Final versioning, tagging,
-publication procedures and qualification of the final artifacts remain pending.
+development stage; the package remains `0.1.0.dev0` during review.
+Breaking changes are made in major releases. The [release procedure](docs/releasing.md)
+describes future tagging and publication steps. Version selection, final artifact
+qualification and publication remain pending.
+
+#### Release traceability
+
+The package version remains `0.1.0.dev0`, sourced from `__version__`. A release
+version and tag have not been selected. The [release procedure](docs/releasing.md) documents
+committing/tagging, retaining the exact tested files and manual publication.
+`tools/check_release.py` verifies clean source/version/tag identity, archive
+contents/checksums, strict Twine metadata checks, all 40 installed-wheel/JUnit
+reports and all four workload reports. CI preserves this as `release-record`.
+An untagged candidate is `prepared`; a matching tag and complete passing
+runtime/workload evidence are required for `qualified`. Native verification
+remains a separate gate. Version selection, the actual release commit/tag and its fresh CI run
+are still required before a release is qualified or published.
 
 #### Acceptance
 

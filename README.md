@@ -5,214 +5,184 @@
 ![Python Version from PEP 621 TOML](https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2Fk-sriram%2Ffortranread%2Frefs%2Fheads%2Fmain%2Fpyproject.toml)
 [![Tests](https://img.shields.io/github/check-suites/k-sriram/fortranread/main?label=tests)](https://github.com/k-sriram/fortranread/actions)
 
+Read Fortran-style input from Python. Supply destination types and an optional
+format; fortranread handles conversion, record boundaries and the resulting
+values and I/O conditions.
 
-A Python library for reproducing Fortran input operations.
+It supports separated text values, fixed-width fields and sequential Fortran
+binary records, with integer, real, logical, character and complex destinations.
 
-Each read combines an input source, explicit Fortran destination types and the
-state of a file connection. The library preserves the resulting values,
-destination state, record consumption and I/O conditions.
+## Installation
 
-## Project status
+Python 3.11 or later is required. The reader needs no Fortran compiler or
+third-party runtime packages.
 
-The project is in Beta qualification for 1.0; the current development version
-is `0.1.0.dev0`. A final 1.0 release has not been published by this work.
-The [changelog](CHANGELOG.md), [release policy](docs/release-policy.md) and
-[migration guide](docs/migration.md) describe delivered changes, compatibility
-commitments and adjustments from earlier development checkouts.
+From the [project source](https://github.com/k-sriram/fortranread) directory
+containing `pyproject.toml`, install with:
 
-The package provides sequential list-directed, explicitly formatted,
-internal-file and unformatted binary reads. These share explicit destination
-descriptors, dependent plans, detailed result states, positioning and recovery.
-Integer, logical, character, real and complex destinations are supported within
-the [documented kind and input boundary](docs/compatibility.md#input-kind-and-mode-matrix).
-The format engine includes A/I/L/F/E/D/ES/EN/G editing, P scaling, X/T/TL/TR
-positioning, colon and mode controls. Normal use needs only Python's standard
-library; no compiler or third-party runtime packages are required.
-
-## Supported environments
-
-The tested runtime matrix is ordinary, 64-bit CPython 3.11-3.15 on Windows and
-Linux x86-64, Intel macOS x86-64 and Apple Silicon macOS arm64: 20 combinations.
-Other interpreters, architectures and free-threaded builds are unqualified.
-The installation minimum is Python 3.11; future versions are not implicitly
-tested by the open-ended minimum in package metadata.
-
-Native compatibility is separately verified for the recorded GNU Fortran
-15.1.0 Windows and Linux builds. The Windows profile is the default on every
-Python host; Linux semantics require explicit profile selection. A macOS
-runtime job does not establish native macOS Fortran compatibility. See the
-[portability specification](docs/portability.md) for qualification details.
-
-- [Public API and compatibility policy](docs/api.md)
-- [Release and compatibility](docs/release-policy.md)
-- [Development migration guide](docs/migration.md)
-- [Changelog](CHANGELOG.md)
-- [Complex and processor extension contracts](docs/extensions.md)
-- [Design specification](docs/design.md)
-- [Implementation plan and version 1.0 roadmap](PLANNING.md)
-- [List-directed reader and examples](docs/reader.md)
-- [Explicit formats and internal input](docs/formats.md)
-- [Complex destinations and component metadata](docs/complex.md)
-- [Sequential unformatted input](docs/binary.md)
-- [Composing reads and recovering from errors](docs/integration.md)
-- [Implemented shared contracts and examples](docs/shared-contracts.md)
-- [Record sources, positioning and recovery](docs/sources.md)
-- [Target conversion and processor policy](docs/conversion.md)
-- [Compatibility baseline](docs/compatibility.md)
-- [Reference cases and data schemas](docs/reference-cases.md)
-- [Resolved operation catalogue](docs/coverage/README.md)
-- [Development workflow](CONTRIBUTING.md)
-- [Test plan](tests/README.md)
-- [Implementation planning inventory](docs/phase1-source-audit.md)
-- [Machine-readable inventory](docs/audit/phase1-read-inventory.json)
-
-## Installation and development
-
-From a source checkout, `python -m pip install .` builds and installs the
-package using Python build tools. A built wheel installs without a compiler or
-third-party runtime dependencies. This documentation does not assume that a
-final release is already available from PyPI.
-
-On Windows, using PowerShell from the repository root:
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
-.\.venv\Scripts\python.exe -c "import fortranread; print(fortranread.__version__)"
+```console
+python -m pip install .
 ```
 
-On other platforms, use the corresponding virtual environment Python executable.
+If you have a built wheel, pass its filename to `python -m pip install` instead.
 
-To build a wheel and source distribution:
+## Your first read
 
-```powershell
-.\.venv\Scripts\python.exe -m build
-```
-
-Run the compiler-independent checks with:
-
-```powershell
-.\.venv\Scripts\python.exe -m pytest -q
-```
-
-Run the named compiler reference suite explicitly with:
-
-```powershell
-.\.venv\Scripts\python.exe -m pytest -q --run-reference --fortran-compiler gfortran
-```
-
-The reference run checks compiler identity and the recorded build. A missing
-or mismatched compiler is an error when reference execution is requested.
-
-GNU Fortran 15.1.0 is the first verification reference. A Fortran compiler is a
-development dependency for reference tests, not a package runtime requirement.
-
-## Reading values
+For space- or comma-separated values, declare the destinations in input order:
 
 ```python
 from fortranread import FortranReader, Integer, Real
 
 with FortranReader.internal("2 1D0 2D0") as reader:
-    assert reader.read(Integer(), Real(8), Real(8)) == (2, 1.0, 2.0)
+    values = reader.read(Integer(), Real(8), Real(8))
+
+assert values == (2, 1.0, 2.0)
 ```
 
-`FortranReader(path)` opens a file; `from_stream()` attaches an existing stream.
-`read_result()` returns detailed conditions and destination states, while
-`execute()` reads a dependent `ReadPlan` in one statement. `read_array()` returns
-a flat homogeneous tuple. See the [reader API](docs/reader.md) and run
-`python examples/list_directed.py` for complete examples.
+This executes one Fortran-style READ: one integer followed by two real values.
+The `D` exponent is interpreted using Fortran input rules. `read()` returns a
+Python tuple; the descriptors specify the Fortran destination types.
 
-## Available contracts
+`internal()` reads an in-memory string as a Fortran internal file. Each new
+internal read starts again at the beginning. Use a file or stream for a sequence
+of reads that advances through the input.
+
+## Files and streams
+
+For a file named `input.dat` containing:
+
+```text file=input.dat
+0007  1.2500
+0008  2.5000
+```
+
+Read the fixed-width records with a Fortran format:
 
 ```python
-from fortranread import Integer, Real, Character, ProcessorProfile
+from fortranread import FortranReader, Integer, Real
 
-profile = ProcessorProfile.load()
-assert Integer().resolve(profile).kind == 4
-assert Real(kind=8).resolve(profile).storage_bits == 64
-assert Character(length=80).resolve(profile).length == 80
-assert profile.supported_operations == frozenset({
-    "list-directed", "explicit-formatted", "sequential-unformatted",
-})
+with FortranReader("input.dat") as reader:
+    first = reader.read(Integer(), Real(8), format="(I4,F8.4)")
+    second = reader.read(Integer(), Real(8), format="(I4,F8.4)")
+
+assert first == (7, 1.25)
+assert second == (8, 2.5)
 ```
 
-Only library descriptor instances declare destinations; Python type objects
-such as `float` are rejected. Python scalar values remain the carriers for
-initial values and results. Initial values must already fit their target
-representation exactly. Binary NaNs use the exact `RealNaN` value carrier;
-destination declarations still use `Real`.
+`I4` reads an integer from the first four columns; `F8.4` reads a real from the
+next eight. Each call consumes one record. The context manager closes the file
+when finished.
 
-The [shared-contract example](examples/shared_contracts.py) demonstrates plan
-expansion and result states using already converted values. It performs no
-input parsing. Run it with `python examples/shared_contracts.py`.
+To attach an existing byte stream, use `FortranReader.from_stream(stream)`.
+Closing the reader leaves a borrowed stream open. See the
+[reader guide](docs/reader.md) for connection options and
+[record sources](docs/sources.md) for ownership, positioning and decoded-text
+streams.
 
-`FormattedSource` supplies the implemented record layer for paths, attached
-streams and internal files. The [record-source example](examples/record_sources.py)
-demonstrates traversal, BACKSPACE, REWIND and internal restart. It performs no
-typed input conversion. Run it with `python examples/record_sources.py`.
+## Destination types
 
-`convert_text()` and `TextConverter` convert isolated values and complete
-fields using explicit descriptors. The exact `round_decimal()` backend also
-provides mathematical rounding modes. The named processor's measured I/O
-deviations are recorded separately and exposed in conversion metadata.
-Run `python examples/target_conversion.py` for an example.
+Common declarations and the values they produce on assignment are:
 
-`Format` parses reusable A/I/L/F/E/D/ES/EN/G formats, nested groups, slash
-transitions, signed P scale factors, X/T/TL/TR positions, colon and mode controls. Explicit reads share the same result and recovery protocol
-as list-directed input. Run `python examples/explicit_formats.py` or see the
-[format API and parser decision](docs/formats.md). The additional
-`python examples/format_families.py` example composes the new families and controls.
+| Declaration | Returned value |
+| --- | --- |
+| `Integer()` | Python `int`. |
+| `Real(8)` | Python `float` for ordinary values; exact binary NaNs use `RealNaN`. |
+| `Logical()` | Python `bool`. |
+| `Character(20)` | Fixed-length Python `str`. |
+| `Complex(8)` | `ComplexValue` containing the real and imaginary components. |
 
-Unformatted reads require `form="unformatted"` on the connection and
-`format=None` on each statement. They decode the profile's primitive storage
-and logical records, including chained subrecords and partial-record reads.
-Run `python examples/sequential_binary.py` or see the [binary API](docs/binary.md).
+Kinds such as `8` are interpreted by the selected processor profile. The
+[API reference](docs/api.md) describes declarations, initial values and results;
+[complex input](docs/complex.md) explains component values and metadata.
 
-Run `python examples/integrated_reads.py` to alternate input styles on one
-connection, parse an external character value with a separate internal READ,
-and recover from an input error. The named GNU profile also supports legacy
-A editing into real storage, preserving bytes rather than parsing a number.
+## Reusable formats
 
-Run `python examples/complex_reads.py` for complex destinations across all
-three engines, exact component metadata and dependent plans.
+Create a `Format` once when you want to reuse the same layout:
 
-Select the separate [GNU/Linux processor profile](docs/linux-profile.md) explicitly
-when reproducing its measured rounding and subnormal behavior.
-`python examples/processor_profiles.py` compares both profiles on any Python host.
+```python
+from fortranread import Format, FortranReader, Integer, Real
 
-Run `python examples/typed_api.py` for annotated reader/plan/result usage.
-With the development extra installed, `python tools/check_typing.py` checks
-strict consumer examples and rejects intentionally invalid calls. The
-[API contract](docs/api.md) distinguishes supported extension services from
-implementation details and records the 1.0 compatibility policy.
+layout = Format("(I4,F8.4)")
+with FortranReader.internal("0042  1.2500") as reader:
+    values = reader.read(Integer(), Real(8), format=layout)
 
-After building distributions, run `python tools/check_distribution.py` to
-check their contents and execute every example and public Python documentation
-snippet in a fresh environment with no compiler or development dependencies.
-The check validates all runtime modules/resources, wheel RECORD hashes,
-metadata and project/third-party license notices. To check a rebuilt wheel too,
-place it and the same source archive in a separate directory and pass
-`--compare-dir` with that directory. CI qualifies both wheels independently.
+assert values == (42, 1.25)
+```
 
-## Qualification and limits
+A format string and a `Format` object describe the same input operation.
+Omitting `format`, or passing `format="*"`, selects separated-value
+(list-directed) input. See the [format guide](docs/formats.md) for supported
+editing controls and record traversal.
 
-[Runtime run 46414981590](https://github.com/k-sriram/fortranread/actions/runs/46414981590)
-qualified the original and source-rebuilt wheels for commit `8cc8239` on all
-20 runtime combinations and passed all four repeated workload jobs. The
-[CI receipt](docs/verification/m14-ci-8cc8239.json) records required-step results
-and artifact identities. Final versioned release artifacts must pass these
-gates again; a passing development build does not announce a 1.0 release.
+## Arrays and dependent input
 
-The [reliability evidence](docs/reliability.md) describes generated cases and
-public input decks verified against both native profiles, reviewed cross-host
-timing/memory measurements and exact compatibility boundaries. All 430 audited
-source read locations have executable mappings and compiler-backed coverage.
-Measured working sizes establish neither maximum capacity nor a throughput
-guarantee. The [roadmap](PLANNING.md#version-10-roadmap) tracks remaining release
-work, and the [compatibility baseline](docs/compatibility.md) is the authority
-for delivered scope and exclusions.
+Read a known number of values of one type with `read_array()`:
+
+```python
+from fortranread import FortranReader, Integer
+
+with FortranReader.internal("4*17") as reader:
+    values = reader.read_array(Integer(), count=4)
+
+assert values == (17, 17, 17, 17)
+```
+
+The input uses Fortran repetition syntax. The call executes one READ and
+returns a flat tuple. For mixed or nested input lists, including counts read
+earlier in the same statement, use `Field`, `Repeat` and `ReadPlan`; see
+[dependent read plans](docs/shared-contracts.md#plans-and-transfer-order).
+
+## Handling input errors
+
+`read()` raises `EndOfFileError` at end of input and `InputError` for an input
+error. Use `read_result()` when you want to inspect the I/O condition directly:
+
+```python
+from fortranread import FortranReader, Integer, IOCondition
+
+with FortranReader.internal("not-an-integer") as reader:
+    result = reader.read_result(Integer())
+
+assert result.condition is IOCondition.ERROR
+```
+
+A detailed result includes destination state, diagnostics and the resulting
+file position. Check its condition before using its values: an input failure
+can make destinations undefined. See [composing reads and recovering from
+errors](docs/integration.md) for complete workflows.
+
+## Compatibility
+
+The tested Python environments are ordinary, 64-bit CPython 3.11-3.15 on
+Windows/Linux x86-64 and macOS Intel/Apple Silicon.
+
+Input behavior follows a selected processor profile. The default reproduces
+the reviewed GNU Fortran 15.1.0 Windows build on every Python host. To reproduce
+the reviewed Linux build, select the [Linux profile](docs/linux-profile.md)
+explicitly. The [compatibility guide](docs/compatibility.md) lists supported
+kinds, formats, character encoding and limitations.
+
+## More documentation
+
+- [Reader operations and connection options](docs/reader.md)
+- [Explicit formats and internal files](docs/formats.md)
+- [Sequential unformatted binary input](docs/binary.md)
+- [Complex values](docs/complex.md)
+- [Read plans, initial values and result state](docs/shared-contracts.md)
+- [Combining reads and recovering from errors](docs/integration.md)
+- [Public API reference](docs/api.md)
+
+For updates, see the [changelog](CHANGELOG.md), [migration guide](docs/migration.md)
+and [versioning rules](docs/release-policy.md).
+
+## Development
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, tests, reference
+measurements and documentation. The [design](docs/design.md),
+[implementation plan](PLANNING.md) and [release procedure](docs/releasing.md)
+cover architecture, development progress and publication.
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
-Third-party LAPACK test inputs retain their [upstream license](tests/fixtures/corpus/lapack/LICENSE).
+fortranread is licensed under the [MIT License](LICENSE). The LAPACK test inputs
+in the source distribution retain their [upstream notice](tests/fixtures/corpus/lapack/LICENSE).

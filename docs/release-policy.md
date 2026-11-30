@@ -2,9 +2,10 @@
 
 ## Versioning
 
-The current version is `0.1.0.dev0`, a development snapshot preparing for 1.0.
-The Beta classifier describes the project's current stage; it does not announce
-a published release.
+The current version is `0.1.0.dev0`, a development snapshot. No release
+candidate has been selected. The Beta classifier describes the development
+stage. The
+[release procedure](releasing.md) records tagging, checksums and publication.
 
 Stable releases use `MAJOR.MINOR.PATCH`:
 
