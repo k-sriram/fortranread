@@ -22,4 +22,5 @@ INHERIT: Final[Literal[_Marker.INHERIT]] = _Marker.INHERIT
 
 
 def is_marker(value: object) -> bool:
+    """Return whether value is exactly UNCHANGED or UNDEFINED."""
     return value is UNCHANGED or value is UNDEFINED

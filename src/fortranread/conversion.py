@@ -86,6 +86,7 @@ class ConversionContext:
     scale: int = 0
 
     def __post_init__(self) -> None:
+        """Normalize modes and validate edit, width, digits and scale choices."""
         object.__setattr__(
             self,
             "edit",
@@ -152,6 +153,7 @@ class ConversionResult:
     complex: ComplexInfo | None = None
 
     def __post_init__(self) -> None:
+        """Validate the condition, destination value and representation metadata."""
         if not isinstance(self.type, ResolvedType):
             raise TypeError("conversion destination must be resolved")
         if not isinstance(self.condition, IOCondition) or self.condition not in (

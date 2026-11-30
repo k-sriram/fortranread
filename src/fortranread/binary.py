@@ -164,6 +164,25 @@ class BinaryConverter:
 
 
 def execute_unformatted(source, plan):
+    """Execute one unformatted READ for the reader facade.
+
+    This internal engine transfers a plan through one logical record and finishes
+    its advancing record effects. Use FortranReader for the supported statement
+    interface.
+
+    Parameters
+    ----------
+    source : UnformattedSource
+        Connected source supplying the profile's binary framing behavior.
+    plan : ReadPlan
+        Input list, including any lazily evaluated dependent repeats.
+
+    Returns
+    -------
+    ReadResult
+        Completed statement values, condition and resulting source position.
+        Ordinary I/O conditions are returned; Python-level failures propagate.
+    """
     statement = _Statement(source, plan, converter=BinaryConverter)
     converters = {
         descriptor: BinaryConverter(resolved)

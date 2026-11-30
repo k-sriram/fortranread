@@ -46,6 +46,7 @@ class ResolvedType:
     length: int | None = None
 
     def __post_init__(self) -> None:
+        """Validate declaration/profile agreement and exact value-carrier support."""
         require_descriptor(self.declaration)
         if not isinstance(self.profile, ProcessorProfile):
             raise TypeError("profile must be a ProcessorProfile")
@@ -270,6 +271,7 @@ class Integer(DestinationType):
     kind: int | None = None
 
     def __post_init__(self) -> None:
+        """Validate that kind is None or a positive integer, excluding bool."""
         _kind(self.kind)
 
 
@@ -296,6 +298,7 @@ class Real(DestinationType):
     kind: int | None = None
 
     def __post_init__(self) -> None:
+        """Validate that kind is None or a positive integer, excluding bool."""
         _kind(self.kind)
 
 
@@ -322,6 +325,7 @@ class Complex(DestinationType):
     kind: int | None = None
 
     def __post_init__(self) -> None:
+        """Validate that kind is None or a positive integer, excluding bool."""
         _kind(self.kind)
 
 
@@ -361,6 +365,7 @@ class Logical(DestinationType):
     kind: int | None = None
 
     def __post_init__(self) -> None:
+        """Validate that kind is None or a positive integer, excluding bool."""
         _kind(self.kind)
 
 
@@ -387,6 +392,7 @@ class Character(DestinationType):
     kind: int | None = None
 
     def __post_init__(self) -> None:
+        """Validate the kind and nonnegative character length."""
         _kind(self.kind)
         if type(self.length) is not int or self.length < 0:
             raise ValueError("character length must be a nonnegative integer")
@@ -404,6 +410,26 @@ _FAMILIES = {
 
 
 def require_descriptor(value: Any) -> DestinationType:
+    """Validate and return an exact library destination descriptor.
+
+    This internal guard accepts supported descriptor classes, excluding Python
+    scalar classes and user-defined descriptor subclasses.
+
+    Parameters
+    ----------
+    value : Any
+        Object to check as a Fortran destination declaration.
+
+    Returns
+    -------
+    DestinationType
+        The same descriptor instance.
+
+    Raises
+    ------
+    TypeError
+        value is not an exact supported library descriptor instance.
+    """
     if type(value) not in _DESCRIPTORS:
         raise TypeError(
             "destination must be a library Integer, Real, DoublePrecision, Logical, "

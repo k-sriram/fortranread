@@ -17,6 +17,24 @@ DestinationPath = tuple[str | int, ...]
 
 
 def validate_path(path: DestinationPath) -> None:
+    """Validate a path used by internal destination/result construction.
+
+    Parameters
+    ----------
+    path : DestinationPath
+        Nonempty tuple of nonempty strings or nonnegative integer indices.
+        Boolean values are not indices.
+
+    Returns
+    -------
+    None
+        Successful validation leaves the path unchanged.
+
+    Raises
+    ------
+    ValueError
+        The path shape or a component is invalid.
+    """
     if (
         type(path) is not tuple
         or not path
@@ -104,6 +122,7 @@ class DestinationResult:
     complex: ComplexInfo | None = None
 
     def __post_init__(self) -> None:
+        """Validate destination state, exact value fit and any component metadata."""
         validate_path(self.path)
         if not isinstance(self.type, ResolvedType) or not isinstance(
             self.assignment, AssignmentState
@@ -179,6 +198,7 @@ class GroupResult:
     marker: StateMarker = UNCHANGED
 
     def __post_init__(self) -> None:
+        """Validate the group path and agreement between children and marker."""
         validate_path(self.path)
         if not is_marker(self.marker):
             raise ValueError("group marker must be UNCHANGED or UNDEFINED")
@@ -250,6 +270,7 @@ class Diagnostic:
     component: Literal["real", "imag"] | None = None
 
     def __post_init__(self) -> None:
+        """Validate diagnostic fields and truncate the excerpt to 256 units."""
         if not isinstance(self.message, str):
             raise TypeError("diagnostic message must be a string")
         if self.path is not None:
@@ -298,6 +319,7 @@ class ReadResult:
     diagnostic: Diagnostic | None = None
 
     def __post_init__(self) -> None:
+        """Validate result shape, value definition and final position."""
         if not isinstance(self.condition, IOCondition) or not isinstance(
             self.position, FilePosition
         ):

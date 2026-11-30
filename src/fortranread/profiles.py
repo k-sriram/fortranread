@@ -419,6 +419,7 @@ class ProcessorProfile:
         object.__setattr__(self, "data", _freeze(copied))
 
     def __repr__(self) -> str:
+        """Return a concise representation containing the profile identifier."""
         return f"ProcessorProfile(id={self.id!r})"
 
     @classmethod

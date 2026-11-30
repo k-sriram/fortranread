@@ -386,5 +386,28 @@ class _Formatted:
 
 
 def execute_formatted(source, plan, format, modes):
+    """Execute one explicit-format READ for the reader facade.
+
+    This internal engine interprets data edits, record controls and format
+    reversion. Use FortranReader for validation and the supported statement
+    interface.
+
+    Parameters
+    ----------
+    source : FormattedSource
+        Connected external or internal formatted source.
+    plan : ReadPlan
+        Input list, including any lazily evaluated dependent repeats.
+    format : Format
+        Parsed explicit input format.
+    modes : ConnectionModes
+        Effective formatted modes for this statement.
+
+    Returns
+    -------
+    ReadResult
+        Completed statement values, condition and resulting source position.
+        Ordinary I/O conditions are returned; Python-level failures propagate.
+    """
     statement = _Statement(source, plan)
     return statement.run(_Formatted(statement, format, modes).transfer)

@@ -52,6 +52,7 @@ class UnformattedEvent:
     start: FilePosition | None = None
 
     def __post_init__(self) -> None:
+        """Validate condition, positions and optional immutable payload bytes."""
         if not isinstance(self.condition, IOCondition) or not isinstance(
             self.position, FilePosition
         ):

@@ -37,6 +37,35 @@ def test_public_functions_and_members_have_own_docstrings():
     assert not missing, f"Public functions or members without docstrings: {missing}"
 
 
+def test_package_definitions_include_helpers_and_magic_methods():
+    """Cover authored definitions beyond exports and selected protocol methods."""
+    missing = []
+    source = Path(fr.__file__).resolve().parent
+    for path in sorted(source.rglob("*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        scopes = [("", tree.body, False)]
+        while scopes:
+            prefix, nodes, in_class = scopes.pop()
+            for node in nodes:
+                if not isinstance(
+                    node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)
+                ):
+                    continue
+                magic = (
+                    in_class and node.name.startswith("__") and node.name.endswith("__")
+                )
+                if node.name.startswith("_") and not magic:
+                    continue
+                name = prefix + node.name
+                if not ast.get_docstring(node):
+                    missing.append(f"{path.relative_to(source)}:{node.lineno}: {name}")
+                if isinstance(node, ast.ClassDef):
+                    scopes.append((name + ".", node.body, True))
+    assert not missing, "Definitions without authored docstrings:\n" + "\n".join(
+        missing
+    )
+
+
 def test_public_module_docstring_examples():
     """Run examples in each module that supplies a public class or function."""
     modules = {

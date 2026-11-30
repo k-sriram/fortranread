@@ -27,6 +27,7 @@ class ComplexValue:
     imag: float | RealNaN
 
     def __post_init__(self) -> None:
+        """Require each component to be a float or an exact RealNaN."""
         if any(
             type(part) is not float and not isinstance(part, RealNaN)
             for part in (self.real, self.imag)
@@ -62,6 +63,7 @@ class ComplexInfo:
     imag: RealInfo
 
     def __post_init__(self) -> None:
+        """Require RealInfo components with equal representation widths."""
         if not isinstance(self.real, RealInfo) or not isinstance(self.imag, RealInfo):
             raise TypeError("complex metadata requires two RealInfo values")
         if len(self.real.bits) != len(self.imag.bits):

@@ -62,6 +62,7 @@ class ConnectionModes:
     encoding: str = "UNKNOWN"
 
     def __post_init__(self) -> None:
+        """Normalize and validate formatted mode choices and the encoding type."""
         for key, allowed in (
             ("decimal", ("POINT", "COMMA")),
             ("blank", ("NULL", "ZERO")),
@@ -137,6 +138,7 @@ class SourceCapabilities:
     resynchronize: bool
 
     def __post_init__(self) -> None:
+        """Require a boolean value for every capability flag."""
         if any(
             type(getattr(self, name)) is not bool
             for name in ("internal", "seekable", "rewind", "backspace", "resynchronize")
@@ -171,6 +173,7 @@ class SourceRecord:
     after: FilePosition
 
     def __post_init__(self) -> None:
+        """Validate the index, Latin-1 contents, terminator and record checkpoints."""
         if type(self.index) is not int or self.index < 1:
             raise ValueError("record index must be a positive integer")
         if type(self.text) is not str or any(ord(char) > 255 for char in self.text):
@@ -205,6 +208,7 @@ class RecordEvent:
     diagnostic: Diagnostic | None = None
 
     def __post_init__(self) -> None:
+        """Validate record presence, condition and source position consistency."""
         if self.condition not in (
             IOCondition.OK,
             IOCondition.EOF,

@@ -58,6 +58,8 @@ with docstrings. Use NumPy-style sections for parameters, returns and exceptions
 when they need explanation; describe Fortran behavior and ownership where they
 affect callers. Keep private construction details out of the public contract.
 The API docstring checks require authored documentation and execute its examples.
+Coverage includes module helpers and explicit magic methods such as
+`__post_init__`.
 
 The suite verifies reference infrastructure, frozen evidence, shared contracts,
 source/position sequences, exact target conversion and all three input engines.

@@ -82,6 +82,7 @@ class Field:
     initial: ScalarValue = UNCHANGED
 
     def __post_init__(self) -> None:
+        """Validate the name, descriptor and supported initial-value carrier."""
         _name(self.name)
         require_descriptor(self.type)
         if type(self.initial) not in (
@@ -139,6 +140,7 @@ class Repeat:
     ) = INHERIT
 
     def __post_init__(self) -> None:
+        """Validate repetition and snapshot its nested initial capacity."""
         _name(self.name)
         if not isinstance(self.body, ReadPlan):
             require_descriptor(self.body)
@@ -385,6 +387,7 @@ class ReadContext(Mapping[str, ReadValue]):
     _values: Mapping[str, ReadValue]
 
     def __post_init__(self) -> None:
+        """Snapshot named defined values for dependency lookup."""
         object.__setattr__(self, "_values", MappingProxyType(dict(self._values)))
         for name in self._values:
             _name(name)

@@ -37,6 +37,7 @@ class TextStreamPolicy:
     newline_translation: bool = False
 
     def __post_init__(self) -> None:
+        """Require untranslated Latin-1 input and normalize the codec name."""
         if not isinstance(self.codec, str):
             raise TypeError("text codec must be a string")
         try:

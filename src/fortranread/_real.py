@@ -60,6 +60,7 @@ class RealNaN:
     bits: str
 
     def __post_init__(self) -> None:
+        """Normalize hexadecimal bits and require an IEEE NaN representation."""
         if (
             type(self.bits) is not str
             or len(self.bits) not in (8, 16)
@@ -104,6 +105,12 @@ class RealNaN:
 
 
 def representation_bits(value, width):
+    """Return uppercase IEEE storage bits for an internal real carrier.
+
+    Internal callers supply a validated binary width of 32 or 64. RealNaN
+    values must have that exact width; Python numeric values use struct's
+    floating-point packing rules.
+    """
     if isinstance(value, RealNaN):
         if value.storage_bits != width:
             raise ValueError("NaN representation and target model disagree")
@@ -150,6 +157,7 @@ class RealInfo:
     deviation: str | None = None
 
     def __post_init__(self) -> None:
+        """Validate representation, classification, rounding and conversion flags."""
         if (
             not isinstance(self.classification, RealClass)
             or self.rounding is not None
@@ -205,6 +213,11 @@ class _Rounded:
 
 
 def mode(value) -> RoundingMode:
+    """Normalize an internal rounding choice to a RoundingMode.
+
+    Accept a RoundingMode or case-insensitive string. Raise TypeError for a
+    non-string value and ValueError for an unrecognized choice.
+    """
     if not isinstance(value, str):
         raise TypeError("rounding must be a RoundingMode or string")
     try:
@@ -214,6 +227,11 @@ def mode(value) -> RoundingMode:
 
 
 def classification(bits: int, width: int) -> RealClass:
+    """Classify a validated IEEE binary32 or binary64 bit pattern.
+
+    Internal callers supply unsigned integer bits and a width of 32 or 64.
+    Return the corresponding RealClass without decoding a Python float.
+    """
     fraction_bits, exponent_bits = (23, 8) if width == 32 else (52, 11)
     exponent = (bits >> fraction_bits) & ((1 << exponent_bits) - 1)
     fraction = bits & ((1 << fraction_bits) - 1)
@@ -225,6 +243,12 @@ def classification(bits: int, width: int) -> RealClass:
 
 
 def value_from_bits(bits: int, width: int) -> float:
+    """Decode a validated IEEE bit pattern as a Python float.
+
+    Internal callers supply unsigned integer bits and a width of 32 or 64.
+    Host conversion may quiet a signaling NaN; exact binary input retains a
+    RealNaN carrier instead.
+    """
     return struct.unpack(
         ">f" if width == 32 else ">d", bits.to_bytes(width // 8, "big")
     )[0]
@@ -240,6 +264,31 @@ def info(
     underflow=False,
     deviation=None,
 ) -> RealInfo:
+    """Build internal RealInfo metadata from an IEEE bit pattern.
+
+    Parameters
+    ----------
+    bits : int
+        Unsigned stored representation.
+    width : int
+        Validated IEEE storage width, 32 or 64.
+    rounding : RoundingMode or None
+        Effective rounding mode, or None for unrounded binary storage.
+    inexact : bool, default False
+        Whether conversion changed the exact input value.
+    overflow : bool, default False
+        Reported overflow flag; implies inexact.
+    underflow : bool, default False
+        Reported underflow flag; implies inexact and excludes overflow.
+    deviation : str or None, default None
+        Description of a measured processor deviation, when applicable.
+
+    Returns
+    -------
+    RealInfo
+        Uppercase hexadecimal representation, classification and supplied
+        conversion metadata. Construction validates their consistency.
+    """
     return RealInfo(
         f"{bits:0{width // 4}X}",
         classification(bits, width),
@@ -253,6 +302,11 @@ def info(
 
 def digits_to_int(digits: str) -> int:
     # Do not alter Python's process-wide integer-string security limit.
+    """Convert validated decimal digits to an integer in small chunks.
+
+    This internal helper avoids Python's whole-string conversion limit without
+    changing the process-wide limit.
+    """
     value = 0
     for index in range(0, len(digits), 9):
         chunk = digits[index : index + 9]
@@ -261,6 +315,11 @@ def digits_to_int(digits: str) -> int:
 
 
 def int_to_digits(value: int) -> str:
+    """Format a nonnegative integer as decimal digits in small chunks.
+
+    This internal helper avoids Python's whole-string conversion limit without
+    changing the process-wide limit.
+    """
     chunks = []
     while value >= 10**9:
         value, remainder = divmod(value, 10**9)

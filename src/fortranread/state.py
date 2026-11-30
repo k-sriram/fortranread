@@ -69,6 +69,7 @@ class FilePosition:
     endfile: EndfileState = EndfileState.UNKNOWN
 
     def __post_init__(self) -> None:
+        """Validate coordinates against position knowledge and endfile state."""
         if not isinstance(self.knowledge, PositionKnowledge):
             raise TypeError("knowledge must be PositionKnowledge")
         if not isinstance(self.endfile, EndfileState):
@@ -138,6 +139,7 @@ class ReaderState:
     position: FilePosition = FilePosition()
 
     def __post_init__(self) -> None:
+        """Require ReaderLifecycle and FilePosition instances."""
         if not isinstance(self.lifecycle, ReaderLifecycle) or not isinstance(
             self.position, FilePosition
         ):
