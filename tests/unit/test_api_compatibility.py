@@ -3,6 +3,7 @@ import copy
 from enum import Enum
 import inspect
 import json
+from pathlib import Path, PurePath
 from typing import Literal
 
 import pytest
@@ -135,6 +136,25 @@ def test_evaluated_and_string_annotations_have_the_same_baseline(monkeypatch):
     target = fr.FortranReader.read
     monkeypatch.setattr(target, "__annotations__", inspect.get_annotations(target, eval_str=True))
     assert capture_api() == before
+
+
+@pytest.mark.parametrize("module", ["pathlib", "pathlib._local"])
+def test_public_path_name_is_independent_of_stdlib_storage(monkeypatch, module):
+    # Python 3.13 exposes Path from a private module; both spellings name
+    # exactly the same public type accepted by our API.
+    monkeypatch.setattr(Path, "__module__", module)
+    expected = json.loads(BASELINE.read_text(encoding="utf-8"))
+    assert not api_diff(expected, capture_api())
+
+
+def test_public_path_normalization_still_detects_a_different_type(monkeypatch):
+    before = capture_api()
+    target = fr.FortranReader.__init__
+    signature = inspect.signature(target)
+    changed = [item.replace(annotation=str | PurePath) if item.name == "path" else item
+               for item in signature.parameters.values()]
+    monkeypatch.setattr(target, "__signature__", signature.replace(parameters=changed), raising=False)
+    assert api_diff(before, capture_api())
 
 
 def test_literal_order_does_not_change_the_contract(monkeypatch):

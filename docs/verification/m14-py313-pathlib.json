@@ -1,0 +1,133 @@
+{
+  "affected_commit": "d1cec457eaee129edb7805c2d7b173e8a3205c42",
+  "baseline_changed": false,
+  "baseline_sha256": "9b7e3abe028ab1546c7e8c1944e765576215eb3f25cfa5ee324cd7d5aba8be0a",
+  "cause": "Python 3.13 defines the public pathlib.Path class in pathlib._local. The API checker incorrectly recorded that private implementation module as a public type change in four annotations.",
+  "check": "Python 3.13 API-checker portability correction",
+  "fix": "Record the exact pathlib.Path class identity under its public import name. Do not strip private module names generally or merge different path types.",
+  "fix_source_sha256": {
+    "tests/unit/test_api_compatibility.py": "8aaa02bc8827881a90caa7e401ebc3ada72132865c5a6b4a822ba1a6ecbb48d0",
+    "tools/check_api.py": "62509d30f623beb9d6a3fca82cdc468b2da843d31a5799ceb34a278e11cf1d62"
+  },
+  "local_bundle": {
+    "path": "build/verification/m14-py313-pathlib-evidence.zip",
+    "sha256": "61153c17acc528c6c718b957a5087297a89cf402b5230efcd135dcf7290b9928",
+    "size_bytes": 1087307
+  },
+  "local_verification": {
+    "after_fix": "The unchanged 68-export baseline matches on Python 3.11 and Python 3.13.",
+    "before_fix": "Reproduced all four annotation differences on the actual Python 3.13 runtime.",
+    "focused_checks": {
+      "python311_passed": 27,
+      "python313_passed": 27
+    },
+    "full_suite": {
+      "failed": 0,
+      "native_skipped": 16,
+      "passed": 26410
+    },
+    "jsonschema": "4.26.0",
+    "pytest": "9.2.0",
+    "python313": "3.13.0 Windows amd64, official embedded distribution with the matching official venv module restored for test collection",
+    "runtime_sha256": "01c32d0737432240adcf0bbc1d32327f0976d3a1e1427774bc8febc8f1c03111",
+    "runtime_source": "https://www.python.org/ftp/python/3.13.0/python-3.13.0-embed-amd64.zip",
+    "venv_sha256": "a8dfccbcea44ecb9ec286aa5d071d89cf3d7f7702f6c2dc47b4c416a23b71a52",
+    "venv_source": "https://raw.githubusercontent.com/python/cpython/v3.13.0/Lib/venv/__init__.py"
+  },
+  "native_linux": {
+    "artifact": "gnu-linux-candidate (2).zip",
+    "expected_ci_artifact_id": 15368331733,
+    "independent_local_gate": {
+      "base_native_status": "passed",
+      "profile_id": "gfortran-15.1.0-x86_64-linux-gnu",
+      "schema_version": 1,
+      "status": "passed",
+      "suites": {
+        "corpus": {
+          "capture_sha256": "7277439f5d7111a200f8fe4308fc0b455ac9e46881c7673d62b340ebf3ebfe0b",
+          "cases": 3,
+          "differences": [],
+          "reviewed_sha256": "d21eb03e6050d7becc0f77f826d267940844f3887669c444d8232cf830361e60",
+          "status": "passed"
+        },
+        "generated": {
+          "capture_sha256": "86f4c92c015cb3d4727dffbb85c07f7cb9522fe2ba64a4b09b9875b5daf8ffa0",
+          "cases": 512,
+          "differences": [],
+          "reviewed_sha256": "2beb0d1472d7f7a00fd824df325277d7251dd98b1022928030f2c1b39464ab4b",
+          "status": "passed"
+        },
+        "generated-expanded": {
+          "capture_sha256": "dc439086ed8c63e3fda8769b16e25016bf9e575d139522a06853806dd92c6a1a",
+          "cases": 564,
+          "differences": [],
+          "reviewed_sha256": "688fd17698d58f5f445f2cc6b13fd981d3491ef761d7028f12401cb41bbffeb3",
+          "status": "passed"
+        }
+      }
+    },
+    "sha256": "e42e575f722a1f2f3f0cdc3651f3e0fb76917901014edc857f9cd389031d8d3f"
+  },
+  "original_failures": [
+    {
+      "artifact": "runtime-linux-x86_64-py3.13.zip",
+      "commit": "d1cec457eaee129edb7805c2d7b173e8a3205c42",
+      "failed": 1,
+      "failing_test": "tests.unit.test_api_compatibility::test_public_api_matches_reviewed_baseline",
+      "host": "Linux",
+      "machine": "x86_64",
+      "native_skipped": 16,
+      "passed": 26406,
+      "python": "3.13.18",
+      "sha256": "21327d2224c5d2243946ca27926dd86926f20154c04b67eaff4e4166cd8ef50e"
+    },
+    {
+      "artifact": "runtime-macos-arm64-py3.13.zip",
+      "commit": "d1cec457eaee129edb7805c2d7b173e8a3205c42",
+      "failed": 1,
+      "failing_test": "tests.unit.test_api_compatibility::test_public_api_matches_reviewed_baseline",
+      "host": "Darwin",
+      "machine": "arm64",
+      "native_skipped": 16,
+      "passed": 26406,
+      "python": "3.13.17",
+      "sha256": "5254d988ec2ac16427f36d1043895b20054b7eaa39c09d9fb247ec5b5029ddb4"
+    },
+    {
+      "artifact": "runtime-macos-x86_64-py3.13.zip",
+      "commit": "d1cec457eaee129edb7805c2d7b173e8a3205c42",
+      "failed": 1,
+      "failing_test": "tests.unit.test_api_compatibility::test_public_api_matches_reviewed_baseline",
+      "host": "Darwin",
+      "machine": "x86_64",
+      "native_skipped": 16,
+      "passed": 26406,
+      "python": "3.13.15",
+      "sha256": "dabe4d08009b28fb213cb71a9bf87253b8cb2ad6c0d006fa9734f1173ad64943"
+    },
+    {
+      "artifact": "runtime-windows-x86_64-py3.13.zip",
+      "commit": "d1cec457eaee129edb7805c2d7b173e8a3205c42",
+      "failed": 1,
+      "failing_test": "tests.unit.test_api_compatibility::test_public_api_matches_reviewed_baseline",
+      "host": "Windows",
+      "machine": "x86_64",
+      "native_skipped": 16,
+      "passed": 26406,
+      "python": "3.13.17",
+      "sha256": "b6c1a2fc6ad1681c0be2d54ad9ab460c7883d72ba44de4a0ff871f19e3fe5436"
+    }
+  ],
+  "original_runtime_run": 46397257124,
+  "primary_source": "https://raw.githubusercontent.com/python/cpython/v3.13.0/Lib/pathlib/__init__.py",
+  "regression_coverage": [
+    "public pathlib module spelling",
+    "private pathlib._local module spelling",
+    "genuine Path-to-PurePath annotation change remains detectable"
+  ],
+  "remaining": "Rerun the existing full GitHub matrix after committing and pushing this correction; successful local verification does not replace those CI results.",
+  "runtime_source_changed": false,
+  "schema_version": 1,
+  "status": "fixed_locally_ci_rerun_pending",
+  "verified_utc": "2026-11-30T10:35:03.683100+00:00"
+}

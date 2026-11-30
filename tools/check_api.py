@@ -31,7 +31,9 @@ class _Recorder:
     def __init__(self, module):
         self.module = module
         self.exports = sorted(module.__all__)
-        self.names = {}
+        # Path is a public stdlib type even when Python 3.13 stores its class
+        # in pathlib._local. Record the public identity, not that private path.
+        self.names = {id(Path): "pathlib.Path"}
         self.aliases = {}
         for name in self.exports:
             value = getattr(module, name)
