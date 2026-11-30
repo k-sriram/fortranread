@@ -6,6 +6,15 @@ import struct
 
 
 class RoundingMode(str, Enum):
+    """Requested real rounding control, represented by string enum values.
+
+    NEAREST selects nearest with ties to even; COMPATIBLE selects nearest with
+    ties away from zero. UP and DOWN round toward positive and negative infinity,
+    respectively. ZERO rounds toward zero. PROCESSOR_DEFINED asks an I/O policy
+    to resolve the processor's behavior and is not a mathematical rounding mode
+    accepted by round_decimal.
+    """
+
     NEAREST = "NEAREST"
     COMPATIBLE = "COMPATIBLE"
     UP = "UP"
@@ -15,6 +24,12 @@ class RoundingMode(str, Enum):
 
 
 class RealClass(str, Enum):
+    """IEEE representation class: ZERO, SUBNORMAL, NORMAL, INFINITY or NAN.
+
+    Classification describes stored bits, independent of the conversion flags in
+    RealInfo. Enum values use the corresponding uppercase strings.
+    """
+
     ZERO = "ZERO"
     SUBNORMAL = "SUBNORMAL"
     NORMAL = "NORMAL"
@@ -24,10 +39,22 @@ class RealClass(str, Enum):
 
 @dataclass(frozen=True)
 class RealNaN:
-    """An exact IEEE NaN representation, including signaling state and payload.
+    """Exact IEEE NaN carrier preserving sign, signaling state and payload.
 
-    Binary input uses this carrier for every NaN. as_float() explicitly gives
-    up representation preservation where Python's conversion quiets a NaN.
+    Binary conversion uses this value instead of a Python float for every NaN.
+    Converting explicitly with as_float may quiet a signaling NaN or change its
+    payload; retaining this object preserves the original representation.
+
+    Parameters
+    ----------
+    bits : str
+        Eight or sixteen hexadecimal digits encoding a binary32 or binary64 NaN.
+        Stored in uppercase.
+
+    Raises
+    ------
+    ValueError
+        bits has an unsupported width or does not encode an IEEE NaN.
     """
 
     bits: str
@@ -42,21 +69,30 @@ class RealNaN:
 
     @property
     def storage_bits(self) -> int:
+        """Storage width of this NaN in bits: 32 or 64."""
         return len(self.bits) * 4
 
     @property
     def signaling(self) -> bool:
+        """Whether the encoded quiet bit is clear, indicating a signaling NaN."""
         return not bool(int(self.bits, 16) & (1 << (22 if self.storage_bits == 32 else 51)))
 
     @property
     def negative(self) -> bool:
+        """Whether the encoded sign bit is set."""
         return bool(int(self.bits, 16) >> (self.storage_bits - 1))
 
     @property
     def payload(self) -> int:
+        """Payload as an integer, excluding the sign, exponent and quiet bit."""
         return int(self.bits, 16) & ((1 << (22 if self.storage_bits == 32 else 51)) - 1)
 
     def as_float(self) -> float:
+        """Return a Python float approximation of this NaN representation.
+
+        The host may quiet a signaling NaN or alter payload bits. The RealNaN object
+        is unchanged; use bits when exact storage matters.
+        """
         return value_from_bits(int(self.bits, 16), self.storage_bits)
 
 
@@ -70,6 +106,34 @@ def representation_bits(value, width):
 
 @dataclass(frozen=True)
 class RealInfo:
+    """Immutable representation and conversion metadata for one real component.
+
+    Parameters
+    ----------
+    bits : str
+        Eight or sixteen hexadecimal digits for IEEE binary32 or binary64 storage.
+        The stored spelling is uppercase and preserves sign and NaN payload bits.
+    classification : RealClass
+        Must agree with the encoded representation.
+    rounding : RoundingMode or None
+        Effective conversion mode; None for a representation obtained without
+        rounding, such as binary input.
+    inexact : bool, default False
+        Whether the conversion changed the exact input value.
+    overflow : bool, default False
+        Reported overflow flag; implies inexact.
+    underflow : bool, default False
+        Reported underflow flag; implies inexact and excludes overflow.
+    deviation : str or None, default None
+        Description of a measured processor deviation, when applicable.
+
+    Notes
+    -----
+    With rounding=None, flags must be false and deviation must be None. Metadata
+    describes the conversion that produced the value; it is not a Python floating
+    point exception state.
+    """
+
     bits: str
     classification: RealClass
     rounding: RoundingMode | None

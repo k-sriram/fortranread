@@ -12,10 +12,25 @@ from .errors import ReaderStateError, UnsupportedFeatureError
 
 @dataclass(frozen=True)
 class TextStreamPolicy:
-    """The caller certifies a lossless byte view with untranslated newlines.
+    """Certify how an attached text stream was decoded.
 
-    Python does not expose an existing TextIOWrapper's newline configuration.
-    This explicit declaration is required even for StringIO.
+    The policy records a caller guarantee; it does not reconfigure or inspect the
+    stream's decoder. It is required even for an in-memory text stream. For a
+    TextIOWrapper, use encoding="latin-1" and newline="" when opening it.
+    Binary streams do not need this policy.
+
+    Parameters
+    ----------
+    codec : str, default "latin-1"
+        Latin-1 codec or an equivalent recognized alias. Each character must
+        preserve the corresponding input byte.
+    newline_translation : bool, default False
+        Must be False: CR, LF and CRLF must reach the reader unchanged.
+
+    Raises
+    ------
+    UnsupportedFeatureError
+        The codec is not Latin-1 or newline translation is not explicitly False.
     """
 
     codec: str = "latin-1"

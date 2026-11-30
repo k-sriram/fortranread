@@ -17,6 +17,28 @@ from .profiles import ProcessorProfile, real_layout
 
 @dataclass(frozen=True)
 class ResolvedType:
+    """Bind a destination declaration to one profile's exact value model.
+
+    Parameters
+    ----------
+    declaration : DestinationType
+        Original immutable descriptor.
+    profile : ProcessorProfile
+        Profile supplying the declaration's kind and representation.
+    family : str
+        Resolved family: integer, real, logical, character or complex.
+    kind : int
+        Explicit kind, agreeing with the declaration and profile defaults.
+    length : int, optional
+        Character length; None for other families.
+
+    Notes
+    -----
+    Usually obtained with descriptor.resolve(profile). Manual construction must
+    agree with that resolution. Invalid combinations raise TypeError or ValueError;
+    unsupported exact models raise UnsupportedFeatureError.
+    """
+
     declaration: "DestinationType"
     profile: ProcessorProfile
     family: str
@@ -41,16 +63,40 @@ class ResolvedType:
 
     @property
     def model(self) -> Mapping[str, Any]:
+        """Immutable measured model for this family and kind, including complex component layout."""
         return self.profile.model(self.family, self.kind)
 
     @property
     def storage_bits(self) -> int:
+        """Total destination storage in bits, including every character unit or complex component."""
         if self.family == "character":
             return self.model["unit_bits"] * self.length
         return self.model["storage_bits"]
 
     def validate_initial(self, value: ScalarValue) -> ScalarValue:
-        """Validate a stored value; never round, pad, truncate or parse it."""
+        """Validate an already stored value without parsing or rounding it.
+
+        Parameters
+        ----------
+        value : ScalarValue
+            Defined carrier, UNCHANGED or UNDEFINED. Character values need exact length;
+            real/complex components must fit the target representation exactly.
+
+        Returns
+        -------
+        ScalarValue
+            Valid carrier or unchanged state marker. An exact integer supplied for a
+            real destination is returned as a Python float after exactness checks.
+
+        Raises
+        ------
+        TypeError
+            The Python carrier does not match the destination family.
+        ValueError
+            Range, length, units or exact representation do not fit the destination.
+        UnsupportedFeatureError
+            The host cannot supply the required IEEE binary64 float carrier.
+        """
         if is_marker(value):
             return value
         if self.family == "integer":
@@ -96,9 +142,38 @@ class ResolvedType:
 
 
 class DestinationType:
-    """Base for library-owned declarations; user subclasses are not accepted."""
+    """Common annotation base for the library's Fortran destination descriptors.
+
+    Use Integer, Real, DoublePrecision, Logical, Character or Complex instances.
+    This base is not a custom-descriptor extension hook: user subclasses are
+    rejected by read plans and resolution. Python scalar classes do not declare
+    Fortran destinations.
+    """
 
     def resolve(self, profile: ProcessorProfile) -> ResolvedType:
+        """Resolve this declaration against a measured processor profile.
+
+        Parameters
+        ----------
+        profile : ProcessorProfile
+            Supplies default kinds, exact models and supported value representations.
+
+        Returns
+        -------
+        ResolvedType
+            Immutable declaration/profile binding with family, kind and character length.
+
+        Raises
+        ------
+        TypeError
+            The declaration or profile is not a supported library object.
+        UnsupportedFeatureError
+            No exact value-carrier contract exists for the selected family/kind.
+
+        Notes
+        -----
+        Successful resolution does not establish text or binary input-engine support.
+        """
         if type(self) not in _DESCRIPTORS:
             raise TypeError("use a library destination descriptor")
         if not isinstance(profile, ProcessorProfile):
@@ -120,6 +195,24 @@ def _kind(kind: int | None) -> None:
 
 @dataclass(frozen=True)
 class Integer(DestinationType):
+    """Declare one Fortran integer destination.
+
+    Parameters
+    ----------
+    kind : int, optional
+        Positive processor kind identifier. None selects the profile's default
+        integer kind. Kind identifiers are not universal byte counts.
+
+    Notes
+    -----
+    Defined values use Python int values, excluding bool.
+    Resolution checks exact value-carrier support;
+    an available measured kind does not by itself establish input-engine support.
+    The descriptor is immutable and can be reused across statements. Invalid
+    kind arguments raise ValueError; unsupported resolved kinds raise
+    UnsupportedFeatureError when resolved against a profile.
+    """
+
     kind: int | None = None
 
     def __post_init__(self) -> None:
@@ -128,6 +221,24 @@ class Integer(DestinationType):
 
 @dataclass(frozen=True)
 class Real(DestinationType):
+    """Declare one Fortran real destination.
+
+    Parameters
+    ----------
+    kind : int, optional
+        Positive processor kind identifier. None selects the profile's default
+        real kind. Kind identifiers are not universal byte counts.
+
+    Notes
+    -----
+    Defined values use Python floats or exact RealNaN values.
+    Resolution checks exact value-carrier support;
+    an available measured kind does not by itself establish input-engine support.
+    The descriptor is immutable and can be reused across statements. Invalid
+    kind arguments raise ValueError; unsupported resolved kinds raise
+    UnsupportedFeatureError when resolved against a profile.
+    """
+
     kind: int | None = None
 
     def __post_init__(self) -> None:
@@ -136,6 +247,24 @@ class Real(DestinationType):
 
 @dataclass(frozen=True)
 class Complex(DestinationType):
+    """Declare one Fortran complex destination.
+
+    Parameters
+    ----------
+    kind : int, optional
+        Positive processor kind identifier. None selects the profile's default
+        complex kind. Kind identifiers are not universal byte counts.
+
+    Notes
+    -----
+    Defined values use ComplexValue objects with independently preserved components.
+    Resolution checks exact value-carrier support;
+    an available measured kind does not by itself establish input-engine support.
+    The descriptor is immutable and can be reused across statements. Invalid
+    kind arguments raise ValueError; unsupported resolved kinds raise
+    UnsupportedFeatureError when resolved against a profile.
+    """
+
     kind: int | None = None
 
     def __post_init__(self) -> None:
@@ -144,11 +273,37 @@ class Complex(DestinationType):
 
 @dataclass(frozen=True)
 class DoublePrecision(DestinationType):
+    """Declare a Fortran DOUBLE PRECISION real destination.
+
+    The profile selects its double-precision kind; this declaration takes no kind
+    argument and does not assume a universal storage size. Values use the same
+    carriers and exact initial-value rules as Real. Resolution can reject a
+    profile without a supported exact representation.
+    """
+
     pass
 
 
 @dataclass(frozen=True)
 class Logical(DestinationType):
+    """Declare one Fortran logical destination.
+
+    Parameters
+    ----------
+    kind : int, optional
+        Positive processor kind identifier. None selects the profile's default
+        logical kind. Kind identifiers are not universal byte counts.
+
+    Notes
+    -----
+    Defined values use Python bool values.
+    Resolution checks exact value-carrier support;
+    an available measured kind does not by itself establish input-engine support.
+    The descriptor is immutable and can be reused across statements. Invalid
+    kind arguments raise ValueError; unsupported resolved kinds raise
+    UnsupportedFeatureError when resolved against a profile.
+    """
+
     kind: int | None = None
 
     def __post_init__(self) -> None:
@@ -157,6 +312,23 @@ class Logical(DestinationType):
 
 @dataclass(frozen=True)
 class Character(DestinationType):
+    """Declare one fixed-length Fortran character destination.
+
+    Parameters
+    ----------
+    length : int
+        Nonnegative number of character units, excluding bool. Zero length is valid.
+    kind : int, optional
+        Positive processor character-kind identifier, or the default when None.
+
+    Notes
+    -----
+    The implemented representation uses Latin-1 units. Input editing can pad or
+    truncate a value; supplied initial values must already have the exact length
+    and supported units. Construction rejects invalid length/kind values with
+    ValueError; resolution rejects unsupported kinds with UnsupportedFeatureError.
+    """
+
     length: int
     kind: int | None = None
 

@@ -166,10 +166,38 @@ def _has_data(items):
 
 @dataclass(frozen=True, init=False)
 class Format:
-    """Parse once and reuse a sequential input format across readers/statements.
+    """An immutable, parsed explicit input format.
 
-    Supports A/I/L/F/E/D/EN/ES/G, positions, scale, colon, slash and mode controls.
-    Parsing has no processor lookup, input consumption or repeat expansion.
+    Parsing checks the entire format before a statement consumes input. The format
+    does not select a processor profile or expand repeated edits into a flat list.
+    Supported edits include A, I, L, F, E, D, ES, EN and G, finite groups and
+    repeats, record and column controls, and input-mode controls.
+
+    Parameters
+    ----------
+    specification : str
+        Complete parenthesized Fortran format, for example "(I4,F8.4)".
+
+    Raises
+    ------
+    TypeError
+        specification is not a string.
+    ValueError
+        The format is malformed.
+    UnsupportedFeatureError
+        An edit or feature is outside the supported subset, or a repeat,
+        parameter or nesting depth exceeds the parser's supported limits.
+
+    Attributes
+    ----------
+    text : str
+        Original format specification.
+
+    Examples
+    --------
+    >>> layout = Format("(I4,F8.4)")
+    >>> layout.has_data
+    True
     """
 
     text: str
@@ -177,6 +205,23 @@ class Format:
     _reversion: tuple = field(repr=False)
 
     def __init__(self, specification: str) -> None:
+        """Parse a complete explicit input format.
+
+        Parameters
+        ----------
+        specification : str
+            Complete parenthesized Fortran format, for example "(I4,F8.4)".
+
+        Raises
+        ------
+        TypeError
+            specification is not a string.
+        ValueError
+            The format is malformed.
+        UnsupportedFeatureError
+            An edit or feature is outside the supported subset, or a repeat,
+            parameter or nesting depth exceeds the parser's supported limits.
+        """
         parser = _Parser(specification)
         items = parser.group()
         if parser.peek():
@@ -191,8 +236,10 @@ class Format:
 
     @property
     def has_data(self) -> bool:
+        """Whether the complete format contains an edit that transfers a value."""
         return _has_data(self._items)
 
     @property
     def reversion_has_data(self) -> bool:
+        """Whether the portion repeated at format reversion contains a data edit."""
         return _has_data(self._reversion)

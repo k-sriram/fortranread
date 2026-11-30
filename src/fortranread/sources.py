@@ -21,6 +21,34 @@ from .state import EndfileState, FilePosition, PositionKnowledge, ReaderLifecycl
 
 @dataclass(frozen=True)
 class ConnectionModes:
+    """Immutable default modes for a formatted connection.
+
+    A statement may override these defaults without changing the connection.
+    String choices except encoding are normalized to uppercase.
+
+    Parameters
+    ----------
+    decimal : str, default "POINT"
+        "POINT" uses a decimal point and "COMMA" a decimal comma.
+    blank : str, default "NULL"
+        "NULL" ignores numeric-field blanks; "ZERO" treats them as zeros.
+    pad : str, default "YES"
+        "YES" permits virtual blanks beyond a short record. "NO" leaves a short
+        transfer to report the applicable input condition.
+    rounding : str, default "PROCESSOR_DEFINED"
+        One of "NEAREST", "COMPATIBLE", "UP", "DOWN", "ZERO" or
+        "PROCESSOR_DEFINED". Effective real rounding follows the profile policy.
+    encoding : str, default "UNKNOWN"
+        Fortran connection mode, distinct from a text stream's Python codec.
+        The reader supports "UNKNOWN" and "DEFAULT"; constructing this object
+        alone does not check whether an arbitrary encoding name is supported.
+
+    Raises
+    ------
+    TypeError, ValueError
+        A mode has the wrong type or an invalid choice.
+    """
+
     decimal: str = "POINT"
     blank: str = "NULL"
     pad: str = "YES"
@@ -45,6 +73,18 @@ class ConnectionModes:
 
     @classmethod
     def from_profile(cls, profile: ProcessorProfile) -> ConnectionModes:
+        """Build connection defaults from a profile's measured connection modes.
+
+        Parameters
+        ----------
+        profile : ProcessorProfile
+            Profile supplying decimal, blank, pad, rounding and encoding defaults.
+
+        Returns
+        -------
+        ConnectionModes
+            Immutable normalized connection defaults.
+        """
         if not isinstance(profile, ProcessorProfile):
             raise TypeError("profile must be a ProcessorProfile")
         modes = profile.data["measured"]["connection_modes"]
@@ -53,6 +93,27 @@ class ConnectionModes:
 
 @dataclass(frozen=True)
 class SourceCapabilities:
+    """Immutable capabilities of a particular attached source.
+
+    Parameters
+    ----------
+    internal : bool
+        Whether input is an internal character snapshot.
+    seekable : bool
+        Whether the external stream supports usable seek/tell checkpoints.
+    rewind : bool
+        Whether REWIND to the connection's initial point is available.
+    backspace : bool
+        Whether the source supports the selected profile's BACKSPACE behavior.
+    resynchronize : bool
+        Whether explicit recovery can establish the connection's initial point.
+
+    Notes
+    -----
+    These flags describe operations offered by the source, not every operation
+    that an underlying Python stream might happen to implement.
+    """
+
     internal: bool
     seekable: bool
     rewind: bool
@@ -67,6 +128,24 @@ class SourceCapabilities:
 
 @dataclass(frozen=True)
 class SourceRecord:
+    """Immutable physical or internal formatted input record.
+
+    Parameters
+    ----------
+    index : int
+        One-based record number within the connection.
+    text : str
+        Latin-1 input units, excluding the external record terminator.
+    terminator : str
+        "\\n", "\\r", "\\r\\n", or an empty string. Internal records and an
+        unterminated final external record use an empty string.
+    start : FilePosition
+        Position at the beginning of the record's contents.
+    after : FilePosition
+        Position after the physical record, including any terminator. This is not
+        necessarily the active statement's current position.
+    """
+
     index: int
     text: str
     terminator: str
@@ -86,7 +165,19 @@ class SourceRecord:
 
 @dataclass(frozen=True)
 class RecordEvent:
-    """A record-layer event using the shared condition and position model."""
+    """Result of formatted record acquisition, before typed conversion.
+
+    Parameters
+    ----------
+    condition : IOCondition
+        OK, EOF or ERROR. EOR is outside the advancing source interface.
+    position : FilePosition
+        Event position; indeterminate after ERROR.
+    record : SourceRecord or None, default None
+        Acquired record on OK; absent for EOF or ERROR.
+    diagnostic : Diagnostic or None, default None
+        Descriptive context for a source condition.
+    """
 
     condition: IOCondition
     position: FilePosition
@@ -125,11 +216,26 @@ def _profile(profile: ProcessorProfile | None, *, external: bool) -> ProcessorPr
 
 
 class FormattedSource:
-    """An engine-facing source for sequential advancing formatted input.
+    """Record and positioning services for sequential advancing formatted input.
 
-    Use open(), from_stream() or internal(). An attached stream's current
-    checkpoint is the connection's initial point. Exclusive stream access is
-    required until close or explicit resynchronization.
+    Use open, from_stream or internal; direct construction is unsupported. Most
+    applications use FortranReader, which composes these services with an input
+    engine. A source manages records and connection state, not value conversion
+    or the full semantics of a READ statement.
+
+    An attached stream's current checkpoint becomes the connection's initial point.
+    Require exclusive access until close or explicit resynchronization. Binary
+    streams preserve input units directly; decoded streams require TextStreamPolicy.
+    An internal file snapshots character records and restarts for each statement.
+
+    Attributes
+    ----------
+    form : str
+        Always "formatted".
+    access : str
+        Always "sequential".
+    advancing : bool
+        Always True.
     """
 
     form = "formatted"
@@ -140,6 +246,10 @@ class FormattedSource:
                  "_condition", "_aborted", "_state", "_scan_position", "_scan_excerpt", "_replay", "_record_units")
 
     def __init__(self) -> None:
+        """Reject direct construction with TypeError.
+
+        Use open, from_stream or internal to establish a connection.
+        """
         raise TypeError("use FormattedSource.open(), from_stream() or internal()")
 
     @classmethod
@@ -179,6 +289,29 @@ class FormattedSource:
     @classmethod
     def open(cls, path: str | Path, *, profile: ProcessorProfile | None = None,
              modes: ConnectionModes | None = None) -> FormattedSource:
+        """Open an owned external formatted file.
+
+        Parameters
+        ----------
+        path : str or pathlib.Path
+            File opened in binary input mode. The source owns and closes this stream.
+        profile : ProcessorProfile or None, optional
+            Processor behavior; None loads DEFAULT_PROFILE independently of the host.
+        modes : ConnectionModes or None, optional
+            Connection defaults; None takes the measured profile defaults.
+
+        Returns
+        -------
+        FormattedSource
+            Connected source. Use it as a context manager to close the owned file.
+
+        Raises
+        ------
+        OSError
+            The file cannot be opened.
+        TypeError, ValueError
+            Connection arguments are invalid.
+        """
         selected = _profile(profile, external=True)
         if modes is not None and not isinstance(modes, ConnectionModes):
             raise TypeError("modes must be ConnectionModes")
@@ -193,6 +326,36 @@ class FormattedSource:
     def from_stream(cls, stream: BinaryStream | TextStream, *, profile: ProcessorProfile | None = None,
                     text_policy: TextStreamPolicy | None = None, owned: bool = False,
                     modes: ConnectionModes | None = None, identity: str | None = None) -> FormattedSource:
+        """Attach an external stream at its current checkpoint.
+
+        Parameters
+        ----------
+        stream : BinaryStream or TextStream
+            Exclusively used input stream. Forward-only streams support reading;
+            positioning capabilities depend on usable seek/tell methods.
+        text_policy : TextStreamPolicy or None, optional
+            Required for decoded text: certify Latin-1 and no newline translation.
+        modes : ConnectionModes or None, optional
+            Connection defaults; None takes the measured profile defaults.
+        profile : ProcessorProfile or None, optional
+            Processor behavior; None loads DEFAULT_PROFILE independently of the host.
+        owned : bool, default False
+            If True, closing the source also closes the supplied stream.
+        identity : str or None, optional
+            Descriptive source label for diagnostics, not a path to open.
+
+        Returns
+        -------
+        FormattedSource
+            Connected source; the stream remains open on close unless owned=True.
+
+        Raises
+        ------
+        TypeError, ValueError
+            The stream or connection arguments are invalid.
+        UnsupportedFeatureError
+            The text stream's decoding contract is unsupported or uncertified.
+        """
         if type(owned) is not bool:
             raise TypeError("owned must be bool")
         selected = _profile(profile, external=True)
@@ -201,6 +364,32 @@ class FormattedSource:
     @classmethod
     def internal(cls, records: str | Sequence[str], *, profile: ProcessorProfile | None = None,
                  modes: ConnectionModes | None = None, identity: str | None = None) -> FormattedSource:
+        """Snapshot an internal scalar character file or record array.
+
+        Parameters
+        ----------
+        records : str or Sequence[str]
+            One record or equal-length records containing Latin-1 units. Newline
+            characters are ordinary contents and do not split records. The snapshot
+            is independent of subsequent changes to the supplied sequence.
+        profile : ProcessorProfile or None, optional
+            Processor behavior; None loads DEFAULT_PROFILE.
+        modes : ConnectionModes or None, optional
+            Connection defaults; None takes the measured profile defaults.
+        identity : str or None, optional
+            Descriptive source label for diagnostics.
+
+        Returns
+        -------
+        FormattedSource
+            Internal source. Each begin restarts the file, except after a Python abort,
+            which requires explicit resynchronization.
+
+        Raises
+        ------
+        TypeError, ValueError
+            Records or connection arguments are invalid.
+        """
         selected = _profile(profile, external=False)
         if isinstance(records, str):
             frozen = (records,)
@@ -220,49 +409,57 @@ class FormattedSource:
 
     @property
     def profile(self) -> ProcessorProfile:
+        """ProcessorProfile selected for this connection."""
         return self._profile
 
     @property
     def modes(self) -> ConnectionModes:
+        """Immutable formatted connection defaults."""
         return self._modes
 
     @property
     def record_count(self) -> int | None:
-        """Snapshot size for an internal file; unknown for external streams."""
+        """Number of internal records, or None for an external stream."""
         return len(self._records) if self._records is not None else None
 
     @property
     def internal_scalar(self) -> bool | None:
-        """Scalar versus array internal file; None for an external connection."""
+        """True for a scalar internal file, False for an array, or None externally."""
         return self._internal_scalar
 
     @property
     def record_length(self) -> int | None:
-        """Fixed internal record length, zero for an empty array, or None externally."""
+        """Internal record length in units, zero for an empty array, or None externally."""
         return len(self._records[0]) if self._records else 0 if self._records is not None else None
 
     @property
     def identity(self) -> str | None:
+        """Descriptive source label, or None when no label was supplied."""
         return self._identity
 
     @property
     def capabilities(self) -> SourceCapabilities:
+        """Supported positioning and internal/external source capabilities."""
         return self._capabilities
 
     @property
     def state(self) -> ReaderState:
+        """Current immutable ReaderState snapshot."""
         return self._state
 
     @property
     def position(self) -> FilePosition:
+        """Current FilePosition snapshot, with one-based records and columns."""
         return self._state.position
 
     @property
     def current_record(self) -> SourceRecord | None:
+        """Currently acquired SourceRecord, or None between acquisitions."""
         return self._current
 
     @property
     def owned(self) -> bool:
+        """Whether closing this source also closes its attached stream."""
         return self._owned
 
     def _position(self, index: int, column: int, checkpoint: _Checkpoint) -> FilePosition:
@@ -293,6 +490,17 @@ class FormattedSource:
                 raise ReaderStateError("source changed outside the connection; explicitly resynchronize it") from None
 
     def begin(self) -> None:
+        """Enter EXECUTING for one transfer; return None.
+
+        Internal files restart here. After a Python-level abort, explicitly
+        resynchronize before reuse, including for internal files.
+
+        Raises
+        ------
+        ReaderStateError
+            The connection is closed, already executing, requires recovery, or its
+            attached stream has been moved outside the source.
+        """
         if self._records is not None:
             if self._state.lifecycle in (ReaderLifecycle.EXECUTING, ReaderLifecycle.CLOSED) or self._aborted:
                 raise ReaderStateError("internal source is executing, closed or requires explicit abort recovery")
@@ -336,6 +544,20 @@ class FormattedSource:
                             self._position(self._next_index + 1, 1, adapter.boundary))
 
     def next_record(self) -> RecordEvent:
+        """Acquire the next formatted record during an active transfer.
+
+        Returns
+        -------
+        RecordEvent
+            OK with a buffered SourceRecord, EOF on exhaustion, or ERROR with a
+            diagnostic. Acquisition replaces the previous current record and its
+            unread suffix. A source condition must be completed before further input.
+
+        Raises
+        ------
+        ReaderStateError
+            No transfer is active, a condition is pending, or the stream was moved.
+        """
         self._require(ReaderLifecycle.EXECUTING)
         if self._condition is not IOCondition.OK:
             raise ReaderStateError("complete the current condition before requesting another record")
@@ -423,7 +645,25 @@ class FormattedSource:
         return None
 
     def take(self, count: int) -> str:
-        """Consume at most count available units, without padding or crossing records."""
+        """Consume available units from the current record.
+
+        Parameters
+        ----------
+        count : int
+            Nonnegative requested number of Latin-1 units, excluding bool.
+
+        Returns
+        -------
+        str
+            At most count units. This method neither pads nor crosses record boundaries.
+
+        Raises
+        ------
+        ValueError
+            count is not a nonnegative integer.
+        ReaderStateError
+            No transfer or current record is active, or the stream was moved.
+        """
         if type(count) is not int or count < 0:
             raise ValueError("unit count must be a nonnegative integer")
         self._require(ReaderLifecycle.EXECUTING)
@@ -443,20 +683,51 @@ class FormattedSource:
         return text
 
     def skip(self, count: int) -> FilePosition:
-        """Move forward within one logical record, including virtual columns.
+        """Move the logical column forward within the current record.
 
-        No record is crossed and no padding is returned. An internal boundary
-        can be positioned before its record is acquired by an input engine.
+        Parameters
+        ----------
+        count : int
+            Nonnegative unit count, excluding bool. Positions beyond the record's
+            contents are allowed; this does not create padding or acquire a record.
+
+        Returns
+        -------
+        FilePosition
+            Updated logical position.
+
+        Raises
+        ------
+        ValueError
+            count is invalid.
+        ReaderStateError
+            The transfer cannot currently be positioned.
         """
         if type(count) is not int or count < 0:
             raise ValueError("position count must be a nonnegative integer")
         return self.position_column(self._column + count + 1)
 
     def position_column(self, column: int) -> FilePosition:
-        """Set a one-based logical column within the buffered current record.
+        """Set a one-based logical column without acquiring another record.
 
-        Moving backward reuses character units; it never adjusts a text cookie
-        or seeks the underlying stream. Internal virtual positions are allowed.
+        Parameters
+        ----------
+        column : int
+            Positive target column, excluding bool. Backward moves reuse buffered text;
+            forward moves may extend beyond the physical contents.
+
+        Returns
+        -------
+        FilePosition
+            Updated position. Virtual columns need not have a physical byte offset.
+
+        Raises
+        ------
+        ValueError
+            column is invalid.
+        ReaderStateError
+            No transfer is active, a condition is pending, an external record has not
+            been acquired, or the stream was moved.
         """
         if type(column) is not int or column < 1:
             raise ValueError("column must be a positive integer")
@@ -480,10 +751,28 @@ class FormattedSource:
         return position
 
     def finish_internal_record(self, count: int = 1) -> FilePosition:
-        """End a logical internal record without requiring a following one.
+        """Advance internal record boundaries without requesting a following record.
 
-        Format controls can advance beyond the snapshot without performing a
-        data transfer. A subsequent next_record still diagnoses exhaustion.
+        Parameters
+        ----------
+        count : int, default 1
+            Nonnegative number of boundaries to advance, excluding bool. Zero leaves
+            the position unchanged.
+
+        Returns
+        -------
+        FilePosition
+            Logical boundary position. Format controls may advance beyond the snapshot;
+            subsequent acquisition, rather than this operation, detects exhaustion.
+
+        Raises
+        ------
+        ValueError
+            count is invalid.
+        UnsupportedFeatureError
+            The source is external.
+        ReaderStateError
+            No transfer is active or a source condition is pending.
         """
         if type(count) is not int or count < 0:
             raise ValueError("record count must be a nonnegative integer")
@@ -501,10 +790,20 @@ class FormattedSource:
         return self.position
 
     def internal_endfile(self) -> RecordEvent:
-        """Record an internal EOF detected by the input engine, without reading.
+        """Report internal-file exhaustion without acquiring another record.
 
-        The named processor's PAD=NO transfer from a zero-length internal
-        record is one such condition. This does not create a data record.
+        Returns
+        -------
+        RecordEvent
+            EOF with a diagnostic and no current record. Engines use this when a
+            transfer establishes exhaustion directly, such as a short unpadded field.
+
+        Raises
+        ------
+        UnsupportedFeatureError
+            The source is external.
+        ReaderStateError
+            No transfer is active or a source condition is pending.
         """
         self._require(ReaderLifecycle.EXECUTING)
         if self._records is None:
@@ -522,6 +821,33 @@ class FormattedSource:
                                                  source=self.identity, category="endfile"))
 
     def complete(self, condition: IOCondition | None = None) -> FilePosition:
+        """Complete the active transfer and discard the current record buffer.
+
+        An input engine is responsible for statement-specific record effects before
+        completion; this method does not tokenize, convert or virtually pad a field.
+
+        Parameters
+        ----------
+        condition : IOCondition or None, optional
+            None uses the current source condition. An engine may promote a condition
+            to ERROR, but cannot hide an encountered failure or invent EOF.
+
+        Returns
+        -------
+        FilePosition
+            Final boundary snapshot. ERROR makes position indeterminate and requires
+            recovery; a known completion returns the source to READY.
+
+        Raises
+        ------
+        TypeError, ValueError
+            The condition is invalid or contradicts the encountered source condition.
+        UnsupportedFeatureError
+            EOR is requested; these sources support advancing input only.
+        ReaderStateError
+            No transfer is active, required record effects are unfinished, or the
+            stream was moved outside the source.
+        """
         self._require(ReaderLifecycle.EXECUTING)
         if condition is None:
             condition = self._condition
@@ -541,6 +867,12 @@ class FormattedSource:
         return position
 
     def abort(self) -> None:
+        """Abort the active transfer after a Python-level failure; return None.
+
+        Discard active buffers and mark the connection RECOVERY_REQUIRED with
+        indeterminate position. No stream rollback is attempted. Explicit recovery is
+        required before reuse. Raise ReaderStateError unless a transfer is executing.
+        """
         self._require(ReaderLifecycle.EXECUTING)
         self._current = None
         self._aborted = True
@@ -564,6 +896,23 @@ class FormattedSource:
             raise UnsupportedFeatureError("this source does not support the requested positioning operation")
 
     def rewind(self) -> FilePosition:
+        """Reposition to the connection's initial attachment point.
+
+        Returns
+        -------
+        FilePosition
+            Recovered initial position. For an attached stream this is its original
+            checkpoint, which need not be the physical beginning of the file.
+
+        Raises
+        ------
+        UnsupportedFeatureError
+            The connection has no REWIND capability.
+        ReaderStateError
+            The source is executing or closed.
+        OSError, TypeError, ValueError
+            Stream repositioning fails; the source is left requiring recovery.
+        """
         self._positionable(self.capabilities.rewind)
         try:
             self._adapter.rewind()
@@ -574,6 +923,26 @@ class FormattedSource:
         return self.position
 
     def backspace(self) -> FilePosition:
+        """Move to the preceding record boundary using the profile's semantics.
+
+        After an EOF encounter, BACKSPACE first moves across the endfile boundary
+        without moving across an ordinary record. Positioning uses stream checkpoints
+        and record structure, not arithmetic on opaque text cookies.
+
+        Returns
+        -------
+        FilePosition
+            Established boundary position.
+
+        Raises
+        ------
+        UnsupportedFeatureError
+            This connection has no BACKSPACE capability.
+        ReaderStateError
+            The connection is not READY.
+        OSError, TypeError, ValueError
+            Repositioning fails; position becomes indeterminate and recovery is needed.
+        """
         self._positionable(self.capabilities.backspace)
         self._require(ReaderLifecycle.READY)
         self._check_stream()
@@ -615,7 +984,14 @@ class FormattedSource:
         return self.position
 
     def resynchronize(self) -> FilePosition:
-        """Discard buffered state and restore this connection's initial point."""
+        """Recover at the connection's initial point and return its FilePosition.
+
+        This explicitly abandons the prior transfer position, including after a
+        Python-level abort. Internal formatted files reset their snapshot; external
+        streams seek to the attachment checkpoint. Raise UnsupportedFeatureError
+        without this capability, or ReaderStateError while executing or closed.
+        Stream repositioning errors propagate and leave recovery required.
+        """
         self._positionable(self.capabilities.resynchronize)
         if self._adapter is not None:
             return self.rewind()
@@ -623,6 +999,11 @@ class FormattedSource:
         return self.position
 
     def close(self) -> None:
+        """Close the connection; close its stream only when owned=True.
+
+        Return None. Repeated close is harmless. Raise ReaderStateError during an
+        active transfer; context-manager exit aborts such a transfer before closing.
+        """
         state = self._state.close()
         if self._state.lifecycle is not ReaderLifecycle.CLOSED and self._owned:
             try:
@@ -637,12 +1018,18 @@ class FormattedSource:
             self._replay = None
 
     def __enter__(self) -> FormattedSource:
+        """Return this source, or raise ReaderStateError if it is closed."""
         if self._state.lifecycle is ReaderLifecycle.CLOSED:
             raise ReaderStateError("source is closed")
         return self
 
     def __exit__(self, exc_type: type[BaseException] | None, exc_value: BaseException | None,
                  traceback: TracebackType | None) -> None:
+        """Abort any active transfer and close the source without suppressing exceptions.
+
+        The context-manager arguments carry the exiting exception, if any. Borrowed
+        streams remain open. Return None.
+        """
         if self._state.lifecycle is ReaderLifecycle.EXECUTING:
             self.abort()
         self.close()

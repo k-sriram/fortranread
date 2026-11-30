@@ -253,11 +253,49 @@ def real_layout(model: Mapping) -> str | None:
 
 @dataclass(frozen=True, init=False)
 class ProcessorProfile:
-    """Validated, immutable measured data and current contract capabilities."""
+    """Measured Fortran processor models and the library's supported policies.
+
+    A valid profile describes declarations; it grants conversion capabilities only
+    when its evidence matches a reviewed policy. Loading a document does not run a
+    compiler or inspect the machine that produced its provenance paths. The default
+    profile is the same on every host; it is not selected from the host operating
+    system.
+
+    Parameters
+    ----------
+    data : Mapping[str, Any]
+        Profile document, including its schema, measured models and provenance.
+        The constructor validates and takes an immutable snapshot of this data.
+
+    Raises
+    ------
+    ValueError
+        The document fails profile validation or cannot be represented as supported
+        profile data.
+
+    Attributes
+    ----------
+    data : Mapping[str, Any]
+        Validated, recursively immutable profile document.
+    """
 
     data: Mapping[str, Any]
 
     def __init__(self, data: Mapping[str, Any]) -> None:
+        """Validate and snapshot a processor profile document.
+
+        Parameters
+        ----------
+        data : Mapping[str, Any]
+            Profile document, including its schema, measured models and provenance.
+            The constructor validates and takes an immutable snapshot of this data.
+
+        Raises
+        ------
+        ValueError
+            The document fails profile validation or cannot be represented as supported
+            profile data.
+        """
         try:
             copied = _thaw(_freeze(_mapping(data, "profile")))
         except RecursionError as error:
@@ -270,6 +308,26 @@ class ProcessorProfile:
 
     @classmethod
     def load(cls, profile_id: str = DEFAULT_PROFILE) -> "ProcessorProfile":
+        """Load a named profile bundled with the installed package.
+
+        Parameters
+        ----------
+        profile_id : str, optional
+            Packaged profile identifier; defaults to DEFAULT_PROFILE. Identifiers may
+            contain letters, digits, underscores, dots and hyphens.
+
+        Returns
+        -------
+        ProcessorProfile
+            Validated immutable profile.
+
+        Raises
+        ------
+        ValueError
+            The identifier or profile document is invalid.
+        UnsupportedFeatureError
+            No packaged profile has this identifier.
+        """
         if not isinstance(profile_id, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+", profile_id):
             raise ValueError("invalid packaged profile identifier")
         resource = files("fortranread.data.profiles").joinpath(profile_id + ".json")
@@ -280,32 +338,109 @@ class ProcessorProfile:
 
     @classmethod
     def from_file(cls, path: str | Path) -> "ProcessorProfile":
+        """Load and validate a UTF-8 JSON profile from a file.
+
+        Parameters
+        ----------
+        path : str or pathlib.Path
+            Profile document to open.
+
+        Returns
+        -------
+        ProcessorProfile
+            Validated immutable profile; loading alone does not grant I/O support.
+
+        Raises
+        ------
+        OSError
+            The file cannot be read.
+        ValueError
+            JSON decoding or profile validation fails.
+        """
         return cls(json.loads(Path(path).read_text(encoding="utf-8")))
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> "ProcessorProfile":
+        """Validate and snapshot an in-memory profile document.
+
+        Parameters
+        ----------
+        data : Mapping[str, Any]
+            Profile document, including its schema, measured models and provenance.
+            The constructor validates and takes an immutable snapshot of this data.
+
+        Raises
+        ------
+        ValueError
+            The document fails profile validation or cannot be represented as supported
+            profile data.
+
+        Returns
+        -------
+        ProcessorProfile
+            Profile independent of subsequent changes to data.
+        """
         return cls(data)
 
     def to_dict(self) -> dict[str, Any]:
+        """Return a detached, mutable dictionary suitable for JSON serialization."""
         return _thaw(self.data)
 
     @property
     def id(self) -> str:
+        """The identifier declared by the profile document."""
         return self.data["id"]
 
     @property
     def catalogue(self) -> Mapping[str, Any]:
+        """Immutable measured kind catalogue, including a reviewed complex supplement.
+
+        Presence in this catalogue alone does not imply conversion support.
+        """
         base = self.data["measured"]["catalogue"]
         if self.policy_id is None:
             return base
         return MappingProxyType({**base, **_complex_supplement(self.policy_id)["catalogue"]})
 
     def available_kinds(self, family: str) -> tuple[int, ...]:
+        """List measured kind numbers for one intrinsic family.
+
+        Parameters
+        ----------
+        family : str
+            One of "integer", "real", "logical", "character" or "complex".
+
+        Returns
+        -------
+        tuple[int, ...]
+            Measured kinds, which may include models without an exact Python carrier.
+
+        Raises
+        ------
+        ValueError
+            family is not a supported family name.
+        """
         self._family(family)
         return self.catalogue.get(f"{family}_kinds", ())
 
     def declaration_kinds(self, family: str) -> tuple[int, ...]:
-        """Kinds with exact value carriers; this does not advertise reads."""
+        """List measured kinds with exact carriers supported by the library.
+
+        Parameters
+        ----------
+        family : str
+            One of "integer", "real", "logical", "character" or "complex".
+
+        Returns
+        -------
+        tuple[int, ...]
+            Kinds usable in declarations; this does not promise a reviewed I/O policy.
+
+        Raises
+        ------
+        ValueError
+            family is not a supported family name.
+        """
         kinds = self.available_kinds(family)
         if family == "complex":
             real_kinds = self.declaration_kinds("real")
@@ -326,18 +461,29 @@ class ProcessorProfile:
         return kinds
 
     def conversion_kinds(self, family: str) -> tuple[int, ...]:
-        """Exact carriers with the verified text-conversion policy."""
+        """List kinds supported by the reviewed text conversion policy.
+
+        Parameters
+        ----------
+        family : str
+            One of "integer", "real", "logical", "character" or "complex".
+
+        Returns
+        -------
+        tuple[int, ...]
+            Supported kinds, or an empty tuple when no reviewed policy is bound.
+
+        Raises
+        ------
+        ValueError
+            family is not a supported family name.
+        """
         kinds = self.declaration_kinds(family)
         return kinds if self.policy_id is not None else ()
 
     @property
     def policy_id(self) -> str | None:
-        """Reviewed runtime policy bound to this evidence, or None for data only.
-
-        Profile names and provenance paths do not grant capabilities. Selection
-        compares the recorded build, runtime, environment, flags, measurements
-        and adapter representation; it never inspects the current host toolchain.
-        """
+        """Reviewed conversion-policy identifier, or None for a data-only profile."""
         key = _policy_key(self.data)
         for resource, policy in _REVIEWED_PROFILES.items():
             if key == _reference_policy_key(resource):
@@ -346,22 +492,62 @@ class ProcessorProfile:
 
     @property
     def conversion_policy(self) -> Mapping[str, Any]:
+        """Immutable reviewed conversion policy bound to this profile.
+
+        Raises
+        ------
+        UnsupportedFeatureError
+            The profile has no reviewed policy binding.
+        """
         if self.policy_id is None:
             raise UnsupportedFeatureError("this processor build has no verified conversion policy")
         return _CONVERSION_POLICIES[self.policy_id]
 
     @property
     def supported_operations(self) -> frozenset[str]:
-        """Delivered statement engines for this verified processor build."""
+        """Supported operation names as a frozenset of strings.
+
+        Reviewed profiles support "list-directed", "explicit-formatted" and
+        "sequential-unformatted". A data-only profile returns an empty set.
+        """
         return (frozenset({"list-directed", "explicit-formatted", "sequential-unformatted"})
                 if self.policy_id is not None else frozenset())
 
     def binary_kinds(self, family: str) -> tuple[int, ...]:
+        """List kinds supported by the reviewed binary conversion policy.
+
+        Parameters
+        ----------
+        family : str
+            One of "integer", "real", "logical", "character" or "complex".
+
+        Returns
+        -------
+        tuple[int, ...]
+            Supported kinds, or an empty tuple when no reviewed policy is bound.
+
+        Raises
+        ------
+        ValueError
+            family is not a supported family name.
+        """
         self._family(family)
         return self.declaration_kinds(family) if "sequential-unformatted" in self.supported_operations else ()
 
     @property
     def binary_policy(self) -> Mapping[str, Any]:
+        """Binary byte order, record framing and primitive representation policy.
+
+        Returns
+        -------
+        Mapping[str, Any]
+            Immutable policy data.
+
+        Raises
+        ------
+        UnsupportedFeatureError
+            The profile has no reviewed policy for this operation.
+        """
         if "sequential-unformatted" not in self.supported_operations:
             raise UnsupportedFeatureError("this processor build has no verified binary policy")
         measured = self.data["measured"]["binary_sequential"]
@@ -375,6 +561,18 @@ class ProcessorProfile:
 
     @property
     def list_directed_policy(self) -> Mapping[str, Any]:
+        """Reviewed list-directed token and statement behavior.
+
+        Returns
+        -------
+        Mapping[str, Any]
+            Immutable policy data.
+
+        Raises
+        ------
+        UnsupportedFeatureError
+            The profile has no reviewed policy for this operation.
+        """
         if "list-directed" not in self.supported_operations:
             raise UnsupportedFeatureError("this processor build has no verified list-directed policy")
         return MappingProxyType({"max_repeat": 200000000,
@@ -387,6 +585,18 @@ class ProcessorProfile:
 
     @property
     def formatted_policy(self) -> Mapping[str, Any]:
+        """Reviewed explicit-format input and record-control behavior.
+
+        Returns
+        -------
+        Mapping[str, Any]
+            Immutable policy data.
+
+        Raises
+        ------
+        UnsupportedFeatureError
+            The profile has no reviewed policy for this operation.
+        """
         if "explicit-formatted" not in self.supported_operations:
             raise UnsupportedFeatureError("this processor build has no verified explicit-format policy")
         return MappingProxyType({"external_point_comma_terminates_numeric_field": True,
@@ -412,6 +622,28 @@ class ProcessorProfile:
                                  "lone_cr_completion_without_eor": "DISCARD_TO_LF"})
 
     def model(self, family: str, kind: int) -> Mapping[str, Any]:
+        """Return the measured model for one intrinsic kind.
+
+        Parameters
+        ----------
+        family : str
+            One of "integer", "real", "logical", "character" or "complex".
+        kind : int
+            Measured kind number, excluding bool. Kind numbers are processor-specific;
+            they are not assumed to be byte counts.
+
+        Returns
+        -------
+        Mapping[str, Any]
+            Immutable model, including a reviewed supplement for complex kinds.
+
+        Raises
+        ------
+        ValueError
+            family is not a supported family name.
+        UnsupportedFeatureError
+            kind is not available for this family in the profile.
+        """
         if type(kind) is not int or kind not in self.available_kinds(family):
             raise UnsupportedFeatureError(f"{self.id}: unavailable {family} kind {kind!r}")
         if family == "complex":

@@ -14,12 +14,59 @@ from .profiles import ProcessorProfile
 
 @dataclass(frozen=True, init=False)
 class BinaryConverter:
-    """Decode one complete primitive from bytes, without rounding or text parsing."""
+    """Decode complete primitive values without text parsing or rounding.
+
+    The converter accepts payload bytes only; sequential-unformatted record
+    markers are the source layer's responsibility. Real and complex NaNs retain
+    their exact representation through RealNaN. Logical input accepts only the
+    profile's canonical true and false encodings.
+
+    Parameters
+    ----------
+    destination : DestinationType or ResolvedType
+        Library-defined descriptor or already resolved primitive model.
+    profile : ProcessorProfile or None, optional
+        Resolution profile. None uses the default for a descriptor and the existing
+        profile for a resolved destination. An explicit profile must agree with
+        the resolved destination.
+
+    Raises
+    ------
+    ValueError
+        An explicit profile disagrees with the resolved destination.
+    UnsupportedFeatureError
+        The kind has no supported binary conversion policy.
+
+    Attributes
+    ----------
+    type : ResolvedType
+        Resolved destination model.
+    byte_count : int
+        Exact number of payload bytes required per conversion.
+    """
 
     type: ResolvedType
     byte_count: int
 
     def __init__(self, destination: DestinationType | ResolvedType, *, profile: ProcessorProfile | None = None) -> None:
+        """Prepare a primitive destination for binary conversion.
+
+        Parameters
+        ----------
+        destination : DestinationType or ResolvedType
+            Library-defined descriptor or already resolved primitive model.
+        profile : ProcessorProfile or None, optional
+            Resolution profile. None uses the default for a descriptor and the existing
+            profile for a resolved destination. An explicit profile must agree with
+            the resolved destination.
+
+        Raises
+        ------
+        ValueError
+            An explicit profile disagrees with the resolved destination.
+        UnsupportedFeatureError
+            The kind has no supported binary conversion policy.
+        """
         resolved = _resolve(destination, profile)
         if resolved.kind not in resolved.profile.binary_kinds(resolved.family):
             raise UnsupportedFeatureError("this profile has no verified binary representation for the destination")
@@ -27,6 +74,29 @@ class BinaryConverter:
         object.__setattr__(self, "byte_count", resolved.storage_bits // 8)
 
     def convert(self, data: bytes, *, path: DestinationPath | None = None) -> ConversionResult:
+        """Decode one complete primitive payload according to the profile.
+
+        Parameters
+        ----------
+        data : bytes
+            Exactly byte_count payload bytes, without record markers.
+        path : DestinationPath or None, optional
+            Destination location to include in any diagnostic.
+
+        Returns
+        -------
+        ConversionResult
+            OK with an exact carrier and any component metadata. Invalid logical
+            encodings return ERROR with UNDEFINED and a diagnostic. Real metadata
+            has rounding=None because no numeric rounding takes place.
+
+        Raises
+        ------
+        TypeError
+            data is not bytes.
+        ValueError
+            The byte count or diagnostic path is invalid.
+        """
         if type(data) is not bytes:
             raise TypeError("binary conversion needs immutable bytes")
         if len(data) != self.byte_count:

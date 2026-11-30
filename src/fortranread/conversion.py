@@ -33,6 +33,41 @@ def _choice(value, name, choices):
 
 @dataclass(frozen=True)
 class ConversionContext:
+    """Describe one text field's input edit and numeric controls.
+
+    This value supplies conversion rules; it does not acquire records, position a
+    source or tokenize a list-directed statement. String choices are normalized to
+    uppercase during construction.
+
+    Parameters
+    ----------
+    edit : str, default "LIST"
+        "LIST" for an isolated list-directed value, or "I", "L", "A", "F",
+        "E", "D", "EN", "ES" or "G" for a formatted field.
+    width : int or None, default None
+        Positive explicit field width. None uses the destination character length
+        for character edits, otherwise the supplied field length. LIST requires
+        None. Conversion checks the field length; it does not fetch or pad input.
+    digits : int, default 0
+        Nonnegative digits parameter. For real input without a decimal symbol it
+        supplies the implied fractional digits. I.m accepts m without changing
+        input conversion. Other nonnumeric edits require zero.
+    decimal : str, default "POINT"
+        "POINT" uses a decimal point; "COMMA" uses a decimal comma.
+    blank : str, default "NULL"
+        "NULL" ignores blanks in numeric fields; "ZERO" treats them as zeros.
+    rounding : RoundingMode or str, default RoundingMode.PROCESSOR_DEFINED
+        Requested rounding control. A text converter resolves the profile's
+        measured behavior and exposes the effective mode separately.
+    scale : int, default 0
+        Signed P scale factor for real input; other edits require zero.
+
+    Raises
+    ------
+    ValueError
+        A mode, width, digits parameter or scale factor is invalid for the edit.
+    """
+
     edit: str = "LIST"
     width: int | None = None
     digits: int = 0
@@ -62,6 +97,33 @@ class ConversionContext:
 
 @dataclass(frozen=True)
 class ConversionResult:
+    """Immutable result of converting one complete primitive value.
+
+    Conversion does not encounter record or file boundaries, so only OK and ERROR
+    conditions are possible. On ERROR the value is UNDEFINED and conversion
+    metadata is absent. Use FortranReader for complete statement behavior.
+
+    Parameters
+    ----------
+    condition : IOCondition
+        OK for a defined value or ERROR for failed conversion.
+    type : ResolvedType
+        Destination model used for conversion.
+    value : ScalarValue, default UNDEFINED
+        Exact destination carrier on success; UNDEFINED on error.
+    real : RealInfo or None, default None
+        Representation and rounding information for a real value only.
+    diagnostic : Diagnostic or None, default None
+        Required for an error; descriptive context rather than a parsing protocol.
+    complex : ComplexInfo or None, default None
+        Paired component information for a complex value only.
+
+    Raises
+    ------
+    TypeError, ValueError
+        The value, metadata or condition is inconsistent with the destination.
+    """
+
     condition: IOCondition
     type: ResolvedType
     value: ScalarValue = UNDEFINED
@@ -240,7 +302,40 @@ def _real(text, resolved, context, effective):
 
 @dataclass(frozen=True, init=False)
 class TextConverter:
-    """Prepare static type/context checks before an engine consumes input."""
+    """Prepared conversion of isolated text values to one destination type.
+
+    Construction validates the type, edit and profile before any text is consumed.
+    Each convert call is independent. This service does not process record
+    boundaries, list-directed separators, repetition or null values. Complex input
+    here uses LIST; formatted complex statements are handled by FortranReader.
+
+    Parameters
+    ----------
+    destination : DestinationType or ResolvedType
+        Library-defined destination descriptor or already resolved model.
+    profile : ProcessorProfile or None, optional
+        Profile used to resolve a descriptor. None uses the default profile for a
+        descriptor and the existing profile for a resolved type. An explicit
+        profile must agree with a resolved destination.
+    context : ConversionContext or None, optional
+        Field controls; None selects list-directed conversion.
+
+    Raises
+    ------
+    ValueError
+        The edit is incompatible with the destination, or profiles disagree.
+    UnsupportedFeatureError
+        The destination has no supported text conversion policy.
+
+    Attributes
+    ----------
+    type : ResolvedType
+        Resolved destination model.
+    context : ConversionContext
+        Validated field controls.
+    effective_rounding : RoundingMode
+        Profile-resolved rounding, which may differ from the requested control.
+    """
 
     type: ResolvedType
     context: ConversionContext
@@ -248,6 +343,26 @@ class TextConverter:
 
     def __init__(self, destination: DestinationType | ResolvedType, *, profile: ProcessorProfile | None = None,
                  context: ConversionContext | None = None) -> None:
+        """Prepare a destination and field controls for repeated conversions.
+
+        Parameters
+        ----------
+        destination : DestinationType or ResolvedType
+            Library-defined destination descriptor or already resolved model.
+        profile : ProcessorProfile or None, optional
+            Profile used to resolve a descriptor. None uses the default profile for a
+            descriptor and the existing profile for a resolved type. An explicit
+            profile must agree with a resolved destination.
+        context : ConversionContext or None, optional
+            Field controls; None selects list-directed conversion.
+
+        Raises
+        ------
+        ValueError
+            The edit is incompatible with the destination, or profiles disagree.
+        UnsupportedFeatureError
+            The destination has no supported text conversion policy.
+        """
         resolved = _resolve(destination, profile)
         context = ConversionContext() if context is None else context
         if not isinstance(context, ConversionContext):
@@ -265,6 +380,32 @@ class TextConverter:
                            RoundingMode(resolved.profile.conversion_policy["rounding"][context.rounding.value]))
 
     def convert(self, text: str, *, path: DestinationPath | None = None) -> ConversionResult:
+        """Convert one isolated text field without reading or repositioning a source.
+
+        Parameters
+        ----------
+        text : str
+            Complete isolated field. LIST character input supplies already decoded
+            contents, without Fortran quote processing. LIST complex input supplies
+            the complete parenthesized pair. An explicit-width field must already
+            have exactly the required length, including any source-layer padding.
+        path : DestinationPath or None, optional
+            Destination location to include in any conversion diagnostic.
+
+        Returns
+        -------
+        ConversionResult
+            Defined value and metadata on OK, or UNDEFINED and a diagnostic on ERROR.
+            Lexical errors and values outside the destination range are conditions,
+            not raised I/O exceptions.
+
+        Raises
+        ------
+        TypeError
+            text is not a string.
+        ValueError
+            The explicit field length or diagnostic path is invalid.
+        """
         if type(text) is not str:
             raise TypeError("conversion input must be a string")
         if path is not None:
@@ -304,6 +445,40 @@ class TextConverter:
 def convert_text(text: str, destination: DestinationType | ResolvedType, *,
                  profile: ProcessorProfile | None = None, context: ConversionContext | None = None,
                  path: DestinationPath | None = None) -> ConversionResult:
+    """Convert an isolated text value using a newly prepared TextConverter.
+
+    Parameters
+    ----------
+    text : str
+        Complete field or isolated LIST value. LIST character contents are already
+        decoded; LIST complex input includes its parentheses and separator.
+    destination : DestinationType or ResolvedType
+        Library-defined destination descriptor or already resolved model.
+    profile : ProcessorProfile or None, optional
+        Resolution profile. None uses the default for a descriptor and the existing
+        profile for a resolved destination.
+    context : ConversionContext or None, optional
+        Field controls; None selects LIST. Explicit fields must have the required
+        width before conversion, including any padding.
+    path : DestinationPath or None, optional
+        Destination location to include in diagnostics.
+
+    Returns
+    -------
+    ConversionResult
+        OK with a value and metadata, or ERROR with UNDEFINED and a diagnostic.
+
+    Raises
+    ------
+    TypeError, ValueError
+        An API argument, field width, edit/type combination or profile is invalid.
+    UnsupportedFeatureError
+        The destination has no supported text conversion policy.
+
+    See Also
+    --------
+    TextConverter : Reuse preparation when converting multiple values.
+    """
     return TextConverter(destination, profile=profile, context=context).convert(text, path=path)
 
 
@@ -342,10 +517,44 @@ def _convert_complex(text, resolved, context, path):
 def round_decimal(significand: int, exponent: int, destination: DestinationType | ResolvedType, *,
                   rounding: RoundingMode | str = RoundingMode.NEAREST, negative_zero: bool = False,
                   profile: ProcessorProfile | None = None) -> ConversionResult:
-    """Round the exact mathematical value significand * 10**exponent.
+    """Round an exact decimal number to a supported binary real model.
 
-    This backend honors the selected mathematical rounding mode. Text input
-    separately resolves a profile's measured I/O rounding behavior.
+    The mathematical input is significand * 10**exponent. This service follows the
+    requested mathematical rounding mode; text conversion separately follows the
+    profile's measured I/O behavior. No compiler or input stream is involved.
+
+    Parameters
+    ----------
+    significand : int
+        Exact signed integer coefficient, excluding bool.
+    exponent : int
+        Exact power of ten, excluding bool.
+    destination : DestinationType or ResolvedType
+        Supported real destination model, such as Real() or DoublePrecision().
+    rounding : RoundingMode or str, default RoundingMode.NEAREST
+        Explicit mathematical mode. PROCESSOR_DEFINED is not accepted here.
+    negative_zero : bool, default False
+        Preserve a negative sign for a zero significand. True requires a zero
+        significand; nonzero inputs derive their sign from the coefficient.
+    profile : ProcessorProfile or None, optional
+        Resolution profile. None uses the default for a descriptor and the existing
+        profile for a resolved destination.
+
+    Returns
+    -------
+    ConversionResult
+        OK with the rounded value and RealInfo. Overflow may produce infinity
+        with flags; it does not by itself produce an ERROR condition here.
+
+    Raises
+    ------
+    TypeError
+        Integer arguments are not integers, negative_zero is not bool, or the
+        destination is not real.
+    ValueError
+        The rounding mode, negative-zero request or profile combination is invalid.
+    UnsupportedFeatureError
+        The real model has no supported exact carrier.
     """
     if type(significand) is not int or type(exponent) is not int:
         raise TypeError("significand and exponent must be integers, excluding bool")

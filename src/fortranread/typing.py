@@ -19,12 +19,53 @@ StreamCookie: TypeAlias = int | str | bytes
 
 
 class BinaryStream(Protocol):
-    """Minimum binary input: blocking read(size) returns bytes, including b'' at EOF."""
+    """Structural interface for a binary input stream's read operation.
 
-    def read(self, size: int, /) -> bytes: ...
+    Implement read(size) returning bytes. Forward-only streams are supported;
+    seek and tell are optional and enable positioning when available. A connection
+    requires exclusive access to its stream until it is closed or resynchronized.
+    Passing a stream transfers ownership only when owned=True is requested.
+    """
+
+    def read(self, size: int, /) -> bytes:
+        """Read up to size bytes, or the remaining input when size is negative.
+
+        Parameters
+        ----------
+        size : int
+            Maximum number of bytes to read; a negative value requests all remaining
+            bytes.
+
+        Returns
+        -------
+        bytes
+            Available input, using b"" for end of input. Short reads are allowed.
+        """
+        ...
 
 
 class TextStream(Protocol):
-    """Minimum decoded input; attaching it also requires TextStreamPolicy."""
+    """Structural interface for an already decoded text input stream.
 
-    def read(self, size: int, /) -> str: ...
+    Implement read(size) returning str. Attachment also requires an explicit
+    TextStreamPolicy certifying Latin-1 decoding without newline translation.
+    Optional seek and tell methods enable positioning; their cookies are opaque.
+    The connection requires exclusive access until close or resynchronization.
+    """
+
+    def read(self, size: int, /) -> str:
+        """Read up to size characters, or the remaining input when size is negative.
+
+        Parameters
+        ----------
+        size : int
+            Maximum number of characters to read; a negative value requests all
+            remaining characters.
+
+        Returns
+        -------
+        str
+            Available input, using an empty string for end of input. Short reads are
+            allowed.
+        """
+        ...

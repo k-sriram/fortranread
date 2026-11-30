@@ -34,6 +34,13 @@ The reference run checks compiler identity and the recorded build. A missing
 or mismatched compiler is an error when reference execution is requested. The
 installed reader and compiler-independent tests need no Fortran compiler.
 Implementation tests belong under `tests/`.
+
+Document public classes, functions and explicitly defined methods and properties
+with docstrings. Use NumPy-style sections for parameters, returns and exceptions
+when they need explanation; describe Fortran behavior and ownership where they
+affect callers. Keep private construction details out of the public contract.
+The API docstring checks require authored documentation and execute its examples.
+
 The suite verifies reference infrastructure, frozen evidence, shared contracts,
 source/position sequences, exact target conversion and all three input engines.
 Mixed-engine and source-derived regressions accompany the generic feature tests.

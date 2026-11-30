@@ -23,6 +23,13 @@ def validate_path(path: DestinationPath) -> None:
 
 
 class IOCondition(str, Enum):
+    """Normalized outcome of a Fortran input operation.
+
+    OK denotes success; EOF denotes end of file; ERROR denotes an input failure.
+    EOR represents end of record for the shared result model, although nonadvancing
+    input is not implemented. The string values are stable public identifiers.
+    """
+
     OK = "OK"
     EOF = "EOF"
     EOR = "EOR"
@@ -30,12 +37,26 @@ class IOCondition(str, Enum):
 
 
 class DefinitionState(str, Enum):
+    """Whether a destination has a usable value after the statement.
+
+    DEFINED has a stored carrier. UNSPECIFIED corresponds to UNCHANGED without a
+    supplied prior value. UNDEFINED corresponds to UNDEFINED, including invalidation
+    after EOF or ERROR. Definition is separate from whether an assignment occurred.
+    """
+
     DEFINED = "DEFINED"
     UNSPECIFIED = "UNSPECIFIED"
     UNDEFINED = "UNDEFINED"
 
 
 class AssignmentState(str, Enum):
+    """Whether a statement assigned, retained or invalidated a destination.
+
+    ASSIGNED records a defined transfer; UNCHANGED records retention of prior
+    state; INDETERMINATE records an invalidated assignment with an undefined value.
+    Use DestinationResult.definition separately to determine value validity.
+    """
+
     ASSIGNED = "ASSIGNED"
     UNCHANGED = "UNCHANGED"
     INDETERMINATE = "INDETERMINATE"
@@ -43,6 +64,30 @@ class AssignmentState(str, Enum):
 
 @dataclass(frozen=True)
 class DestinationResult:
+    """Immutable state and representation of one effective scalar destination.
+
+    Parameters
+    ----------
+    path : DestinationPath
+        Nonempty tuple of names and nonnegative repeat indices.
+    type : ResolvedType
+        Exact destination declaration/profile binding.
+    value : ScalarValue, optional
+        Stored carrier or state marker; defaults to UNCHANGED.
+    assignment : AssignmentState, optional
+        Transfer state, default UNCHANGED, independent of value definition.
+    real : RealInfo, optional
+        Matching metadata for an ASSIGNED scalar real only.
+    complex : ComplexInfo, optional
+        Matching paired metadata for an ASSIGNED complex only.
+
+    Notes
+    -----
+    Construction validates exact target fit and representation agreement. An
+    ASSIGNED result cannot contain a marker; INDETERMINATE requires UNDEFINED.
+    Invalid paths/carriers/state combinations raise TypeError or ValueError.
+    """
+
     path: DestinationPath
     type: ResolvedType
     value: ScalarValue = UNCHANGED
@@ -75,6 +120,7 @@ class DestinationResult:
 
     @property
     def definition(self) -> DefinitionState:
+        """Value definition state, independent of whether assignment occurred."""
         if self.value is UNCHANGED:
             return DefinitionState.UNSPECIFIED
         if self.value is UNDEFINED:
@@ -84,7 +130,24 @@ class DestinationResult:
 
 @dataclass(frozen=True)
 class GroupResult:
-    """Known children, or one aggregate marker for an unexpanded group."""
+    """Preserve a repeated/nested group or its unknown extent in a read result.
+
+    Parameters
+    ----------
+    path : DestinationPath
+        Path identifying the group.
+    items : tuple of DestinationResult or GroupResult, optional
+        Established immediate children. An empty tuple is a known empty group;
+        None means the shape has not been expanded.
+    marker : StateMarker, optional
+        UNCHANGED or UNDEFINED for an unknown group. Known children require the
+        default UNCHANGED marker and supply their own state.
+
+    Notes
+    -----
+    No child paths or repeat extents are invented for an unentered dependency.
+    Invalid child paths or marker combinations raise TypeError or ValueError.
+    """
 
     path: DestinationPath
     items: tuple[DestinationResult | GroupResult, ...] | None = None
@@ -101,6 +164,7 @@ class GroupResult:
 
     @property
     def value(self) -> ReadValue:
+        """Nested tuple of established child values, or the aggregate marker for an unexpanded group."""
         if self.items is None:
             return self.marker
         return tuple(item.value for item in self.items)
@@ -118,6 +182,33 @@ def _validate_items(items: tuple, parent: DestinationPath = ()) -> None:
 
 @dataclass(frozen=True)
 class Diagnostic:
+    """Immutable structured context for an input or conversion failure.
+
+    Parameters
+    ----------
+    message : str
+        Human-readable explanation; wording is not a machine-readable protocol.
+    path : DestinationPath, optional
+        Effective destination path where the condition was detected.
+    expected : ResolvedType, optional
+        Expected destination type.
+    position : FilePosition, optional
+        Available detection position, which can differ from the final position.
+    source : str, optional
+        Descriptive source identity.
+    excerpt : str, optional
+        Input context, truncated to at most 256 units.
+    category : str, optional
+        Descriptive failure category supplied by the engine or converter.
+    component : {"real", "imag"}, optional
+        Failing complex component, while path/type still identify the whole value.
+
+    Notes
+    -----
+    Use structured fields rather than parsing message or excerpt text. Invalid
+    field types, paths or component labels raise TypeError or ValueError.
+    """
+
     message: str
     path: DestinationPath | None = None
     expected: ResolvedType | None = None
@@ -148,6 +239,28 @@ class Diagnostic:
 
 @dataclass(frozen=True)
 class ReadResult:
+    """Immutable condition, shaped destinations and final position of one READ.
+
+    Parameters
+    ----------
+    condition : IOCondition
+        Normalized statement outcome.
+    items : tuple of DestinationResult or GroupResult, optional
+        Immediate result children in input-list order; default is empty.
+    position : FilePosition, optional
+        Final source position, unavailable by default. ERROR requires an
+        indeterminate position.
+    diagnostic : Diagnostic, optional
+        Detection context for the condition.
+
+    Notes
+    -----
+    EOF/ERROR require all effective destinations and unexpanded groups to be
+    UNDEFINED, regardless of earlier observed transfers. Successful nulls and
+    early termination can retain initial values or markers. Invalid trees or
+    condition/state combinations raise TypeError or ValueError.
+    """
+
     condition: IOCondition
     items: tuple[DestinationResult | GroupResult, ...] = ()
     position: FilePosition = FilePosition()
@@ -169,10 +282,12 @@ class ReadResult:
 
     @property
     def values(self) -> tuple[ReadValue, ...]:
+        """Top-level values in plan order, preserving nested tuples and aggregate state markers."""
         return tuple(item.value for item in self.items)
 
     @property
     def destinations(self) -> tuple[DestinationResult, ...]:
+        """Depth-first tuple of established scalar destinations; unknown groups add none."""
         def walk(items):
             for item in items:
                 if isinstance(item, DestinationResult):
@@ -183,6 +298,7 @@ class ReadResult:
 
     @property
     def unexpanded_groups(self) -> tuple[GroupResult, ...]:
+        """Depth-first tuple of groups whose expansion was never reached."""
         def walk(items):
             for item in items:
                 if isinstance(item, GroupResult):
@@ -193,6 +309,22 @@ class ReadResult:
         return tuple(walk(self.items))
 
     def raise_for_condition(self) -> None:
+        """Return None for OK, otherwise raise an I/O exception carrying this result.
+
+        Raises
+        ------
+        EndOfFileError
+            condition is EOF.
+        EndOfRecordError
+            condition is EOR.
+        InputError
+            condition is ERROR.
+
+        Notes
+        -----
+        The exception's result is this same completed snapshot; raising does not
+        execute another read or change its values, definition states or position.
+        """
         from .errors import EndOfFileError, EndOfRecordError, InputError
 
         exception = {IOCondition.EOF: EndOfFileError, IOCondition.EOR: EndOfRecordError,

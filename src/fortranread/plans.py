@@ -47,6 +47,25 @@ def _initial(value: Any, active: set[int] | None = None) -> Any:
 
 @dataclass(frozen=True)
 class Field:
+    """Describe one named scalar destination in a READ input list.
+
+    Parameters
+    ----------
+    name : str
+        Python identifier unique within the enclosing plan. Earlier defined fields
+        can be referenced by this name in dependent-count callbacks.
+    type : DestinationType
+        Library destination descriptor, not a Python scalar class.
+    initial : ScalarValue, optional
+        Existing target value or state marker; defaults to UNCHANGED. Exact target
+        validation occurs when the plan is resolved against a profile.
+
+    Notes
+    -----
+    Fields are immutable. Invalid names raise ValueError; invalid descriptors or
+    initial carriers raise TypeError. A field does not read input by itself.
+    """
+
     name: str
     type: DestinationType
     initial: ScalarValue = UNCHANGED
@@ -60,6 +79,35 @@ class Field:
 
 @dataclass(frozen=True)
 class Repeat:
+    """Repeat one descriptor or nested input plan within a single READ.
+
+    Parameters
+    ----------
+    name : str
+        Identifier for the repeat group, unique within the enclosing plan.
+    body : DestinationType or ReadPlan
+        Scalar declaration or nested input list repeated in transfer order.
+    count : int or callable
+        Nonnegative integer, excluding bool, or a callback taking a ReadContext
+        and returning such an integer. Callbacks run only when expansion reaches
+        the group and can use defined earlier values in scope.
+    initial : sequence or state marker, optional
+        Per-iteration initial capacity, UNCHANGED or UNDEFINED. Omission inherits
+        the enclosing capacity. Lists are snapshotted to tuples; extra capacity
+        can accommodate a dependent count, but insufficient capacity is invalid.
+
+    Raises
+    ------
+    TypeError, ValueError
+        Name, body, count or initial capacity is invalid. Dependency failures at
+        execution time are reported as ReadPlanError.
+
+    Notes
+    -----
+    A repeat is an input-list group, not another statement. A zero count still
+    validates static declarations but does not execute the body or its dependencies.
+    """
+
     name: str
     body: DestinationType | ReadPlan
     count: int | Callable[[ReadContext], int]
@@ -82,9 +130,43 @@ class Repeat:
 
 @dataclass(frozen=True, init=False)
 class ReadPlan:
+    """An immutable ordered input list for one Fortran-style READ.
+
+    Parameters
+    ----------
+    *items : Field or Repeat
+        Destinations and groups in transfer order. Names must be unique within
+        this plan; an empty plan is valid.
+
+    Attributes
+    ----------
+    items : tuple
+        Immutable Field/Repeat sequence.
+
+    Notes
+    -----
+    Pass a plan to FortranReader.execute for input. start creates a lower-level
+    PlanExecution that accepts already converted values, without reading a source.
+    Invalid item types raise TypeError and duplicate names raise ValueError.
+    """
+
     items: tuple[Field | Repeat, ...]
 
     def __init__(self, *items: Field | Repeat) -> None:
+        """Snapshot Field and Repeat items in transfer order.
+
+        Parameters
+        ----------
+        *items : Field or Repeat
+            Input-list entries, with distinct names at this nesting level.
+
+        Raises
+        ------
+        TypeError
+            An item is not an exact library Field or Repeat instance.
+        ValueError
+            Two entries have the same name.
+        """
         if any(type(item) not in (Field, Repeat) for item in items):
             raise TypeError("a read plan contains Field and Repeat instances")
         if len({item.name for item in items}) != len(items):
@@ -93,7 +175,30 @@ class ReadPlan:
 
     @classmethod
     def from_types(cls, *types: DestinationType, initial: Sequence[ScalarValue] | None = None) -> ReadPlan:
-        """Normalize a flat destination list; paths use names _0, _1, ..."""
+        """Build a flat named plan from destination descriptors.
+
+        Parameters
+        ----------
+        *types : DestinationType
+            Library descriptors in transfer order, including an empty sequence.
+        initial : sequence of ScalarValue, optional
+            One existing value or state marker per descriptor. Omission uses UNCHANGED.
+
+        Returns
+        -------
+        ReadPlan
+            Fields named _0, _1, and so on, preserving the original order.
+
+        Raises
+        ------
+        TypeError, ValueError
+            A descriptor, initial sequence or destination count is invalid.
+
+        Notes
+        -----
+        This normalizes declarations only. Profile-specific exact initial validation
+        occurs during validate/start or execution.
+        """
         for descriptor in types:
             require_descriptor(descriptor)
         if initial is None:
@@ -108,9 +213,44 @@ class ReadPlan:
                      for index, (descriptor, value) in enumerate(zip(types, values))))
 
     def validate(self, profile: ProcessorProfile) -> None:
+        """Validate static declarations and initial capacities without reading input.
+
+        Parameters
+        ----------
+        profile : ProcessorProfile
+            Supplies destination kind/default and exact-value contracts.
+
+        Returns
+        -------
+        None
+            Successful validation changes neither the plan nor a source.
+
+        Raises
+        ------
+        TypeError, ValueError, UnsupportedFeatureError
+            A declaration or initial capacity is invalid or unsupported by the profile.
+
+        Notes
+        -----
+        All static branches are checked, including zero-trip groups. Dependent-count
+        callbacks are not evaluated; their values are validated when reached.
+        """
         _compile(self, profile)
 
     def start(self, profile: ProcessorProfile) -> PlanExecution:
+        """Create a single-use transfer cursor after static profile validation.
+
+        Parameters
+        ----------
+        profile : ProcessorProfile
+            Profile used to resolve every destination.
+
+        Returns
+        -------
+        PlanExecution
+            Cursor for an input engine to request, assign/retain and finalize destinations.
+            No source is read and no dependent callback runs until expansion reaches it.
+        """
         return PlanExecution(self, profile)
 
 
@@ -183,7 +323,19 @@ def _child_initial(initial: Any, index: int, fallback: Any) -> Any:
 
 @dataclass(frozen=True)
 class ReadContext(Mapping[str, ReadValue]):
-    """A read-only snapshot containing only defined earlier values."""
+    """Read-only defined earlier values supplied to a dependent-count callback.
+
+    Index by a Field or Repeat name in scope. A scalar field yields its carrier;
+    an established group can yield nested tuples. Local names shadow outer names.
+    Unavailable, undefined or not-yet-read values are absent.
+
+    Notes
+    -----
+    The library constructs these immutable snapshots while expanding a plan.
+    Callers annotate callback parameters as ReadContext and use mapping operations;
+    direct construction is outside the supported API. Looking up an absent name
+    raises ReadPlanError rather than providing a default or inventing an extent.
+    """
 
     _values: Mapping[str, ReadValue]
 
@@ -195,23 +347,50 @@ class ReadContext(Mapping[str, ReadValue]):
             raise ValueError("a dependency context contains defined values only")
 
     def __getitem__(self, name: str) -> ReadValue:
+        """Return a defined earlier value by name.
+
+        Raises
+        ------
+        ReadPlanError
+            The dependency is unavailable, undefined or not earlier in transfer order.
+        """
         try:
             return self._values[name]
         except KeyError as error:
             raise ReadPlanError(f"dependency {name!r} is unavailable, undefined or not earlier") from error
 
     def __iter__(self) -> Iterator[str]:
+        """Iterate the names of available defined earlier values in snapshot order."""
         return iter(self._values)
 
     def __len__(self) -> int:
+        """Return the number of available named values in this snapshot."""
         return len(self._values)
 
     def __contains__(self, name: object) -> bool:
+        """Return whether a name is available without evaluating or reading a dependency."""
         return name in self._values
 
 
 @dataclass(frozen=True)
 class PendingDestination:
+    """The next scalar transfer requested by a PlanExecution.
+
+    Parameters
+    ----------
+    path : DestinationPath
+        Nonempty tuple of field/group names and zero-based repeat indices.
+    type : ResolvedType
+        Destination already resolved against the execution profile.
+    initial : ScalarValue
+        Prior exact stored value or state marker, retained for null input.
+
+    Notes
+    -----
+    The object is immutable and normally returned by next_destination. Satisfy it
+    with assign or retain before requesting another destination.
+    """
+
     path: DestinationPath
     type: ResolvedType
     initial: ScalarValue
@@ -219,7 +398,24 @@ class PendingDestination:
 
 @dataclass(frozen=True)
 class PlanProgress:
-    """Observations before an abort, not valid post-error destination values."""
+    """Immutable observations captured before completion or a Python dependency abort.
+
+    Parameters
+    ----------
+    destinations : tuple of DestinationResult
+        Transfers observed so far, in their established order.
+    pending : DestinationPath or None
+        Current destination awaiting assign/retain, if any.
+    extents : tuple of (DestinationPath, int)
+        Repeat extents established so far, preserving expansion order.
+    aborted : bool
+        Whether expansion has aborted.
+
+    Notes
+    -----
+    Progress is diagnostic evidence, not a valid post-error result. Do not treat
+    earlier observed assignments as defined destinations after EOF or ERROR.
+    """
 
     destinations: tuple[DestinationResult, ...]
     pending: DestinationPath | None
@@ -233,13 +429,34 @@ def _defined(value: Any) -> bool:
 
 
 class PlanExecution:
-    """A single-use transfer cursor shared by future input engines.
+    """Transfer already converted values through one lazy READ input list.
 
-    Request one destination, then assign an already converted value or retain
-    its initial state. Completion never evaluates an unentered dependency.
+    Parameters
+    ----------
+    plan : ReadPlan
+        Immutable input list to resolve and traverse once.
+    profile : ProcessorProfile
+        Profile for static declarations and exact initial-value checks.
+
+    Notes
+    -----
+    This is an engine-composition service, not a parser or file connection. Request
+    one destination with next_destination, then assign a defined target value or
+    retain its initial state before advancing. finish publishes the result once.
+    Callbacks cannot re-enter the cursor; dependency failures abort it and carry
+    diagnostic progress in ReadPlanError.
     """
 
     def __init__(self, plan: ReadPlan, profile: ProcessorProfile) -> None:
+        """Create a fresh single-use cursor and validate its static plan.
+
+        Parameters
+        ----------
+        plan : ReadPlan
+            Immutable input list to resolve and traverse once.
+        profile : ProcessorProfile
+            Profile for static declarations and exact initial-value checks.
+        """
         if not isinstance(plan, ReadPlan):
             raise TypeError("plan must be a ReadPlan")
         self._specs = _compile(plan, profile)
@@ -254,6 +471,7 @@ class PlanExecution:
 
     @property
     def progress(self) -> PlanProgress:
+        """Snapshot of transfers, the pending path, established extents and abort state."""
         return PlanProgress(tuple(self._observed.values()), self._pending.path if self._pending else None,
                             tuple(self._extents.items()), self._aborted)
 
@@ -264,6 +482,22 @@ class PlanExecution:
             raise ReaderStateError("a dependency cannot re-enter its plan execution")
 
     def next_destination(self) -> PendingDestination | None:
+        """Expand lazily to the next scalar destination.
+
+        Returns
+        -------
+        PendingDestination or None
+            Next transfer request, or None when the effective input list is exhausted.
+
+        Raises
+        ------
+        ReaderStateError
+            A prior destination is still pending, execution has ended/aborted, or a
+            callback attempts recursive access.
+        ReadPlanError
+            A dependent count or expansion fails. The cursor aborts and the exception
+            carries diagnostic progress; unentered dependencies are not evaluated.
+        """
         self._active()
         if self._pending is not None:
             raise ReaderStateError("assign or retain the pending destination first")
@@ -283,6 +517,30 @@ class PlanExecution:
 
     def assign(self, value: int | float | bool | str | RealNaN | ComplexValue, *,
                real: RealInfo | None = None, complex: ComplexInfo | None = None) -> None:
+        """Assign an already converted defined value to the pending destination.
+
+        Parameters
+        ----------
+        value : scalar carrier
+            Exact stored value for the pending type. State markers are not assignments;
+            use retain for null input.
+        real : RealInfo, optional
+            Matching representation metadata for an assigned scalar real.
+        complex : ComplexInfo, optional
+            Matching paired metadata for an assigned complex value.
+
+        Raises
+        ------
+        ReaderStateError
+            No destination is pending or execution is not active.
+        TypeError, ValueError
+            Carrier, exact target fit or metadata is invalid.
+
+        Notes
+        -----
+        This validates a value; it does not parse, pad, truncate or round input. A complex
+        assignment is atomic and requires both components.
+        """
         self._active()
         if self._pending is None:
             raise ReaderStateError("there is no pending destination")
@@ -294,6 +552,12 @@ class PlanExecution:
         self._pending = None
 
     def retain(self) -> None:
+        """Retain the pending destination's initial state, as for null input.
+
+        Raises ReaderStateError if no destination is pending or execution is not active.
+        The retained value can be a defined prior carrier, UNCHANGED or UNDEFINED;
+        retaining an undefined value does not make it available to dependencies.
+        """
         self._active()
         if self._pending is None:
             raise ReaderStateError("there is no pending destination")
@@ -369,6 +633,37 @@ class PlanExecution:
 
     def finish(self, condition: IOCondition = IOCondition.OK, *, position: FilePosition | None = None,
                diagnostic: Diagnostic | None = None, terminated: bool = False) -> ReadResult:
+        """Finalize this input list and publish its immutable result once.
+
+        Parameters
+        ----------
+        condition : IOCondition, optional
+            Statement condition, default OK. EOR finalization is unsupported.
+        position : FilePosition, optional
+            Resulting source position. Omission leaves it unavailable; ERROR always
+            replaces it with an indeterminate position.
+        diagnostic : Diagnostic, optional
+            Statement detection details to attach to the result.
+        terminated : bool, optional
+            True permits successful early termination, such as a slash, retaining
+            unconsumed initial state without evaluating unentered dependencies.
+
+        Returns
+        -------
+        ReadResult
+            Shaped result. EOF/ERROR invalidate every effective destination and
+            unexpanded group, including assignments observed before the failure.
+
+        Raises
+        ------
+        ReaderStateError
+            Execution has ended/aborted or successful completion is requested before
+            exhaustion without explicit termination.
+        UnsupportedFeatureError
+            EOR finalization is requested.
+        TypeError, ValueError
+            Condition, position, diagnostic or termination arguments are invalid.
+        """
         self._active()
         if not isinstance(condition, IOCondition):
             raise TypeError("condition must be IOCondition")

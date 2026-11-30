@@ -8,12 +8,25 @@ from .errors import ReaderStateError
 
 
 class PositionKnowledge(str, Enum):
+    """Availability of resumable source coordinates.
+
+    KNOWN exposes established coordinates or endfile state. UNAVAILABLE means no
+    such position was supplied. INDETERMINATE means a failure invalidated position;
+    it must not be treated as a recoverable offset.
+    """
+
     KNOWN = "KNOWN"
     INDETERMINATE = "INDETERMINATE"
     UNAVAILABLE = "UNAVAILABLE"
 
 
 class EndfileState(str, Enum):
+    """Logical relation to an external endfile boundary.
+
+    BEFORE, AT and AFTER describe known endfile state; UNKNOWN means that relation
+    is unavailable. Endfile state is independent of byte offsets and record indices.
+    """
+
     BEFORE = "BEFORE"
     AT = "AT"
     AFTER = "AFTER"
@@ -22,9 +35,30 @@ class EndfileState(str, Enum):
 
 @dataclass(frozen=True)
 class FilePosition:
-    """Record/column are one-based; byte offsets are zero-based.
+    """Immutable logical coordinates and an optional physical checkpoint.
 
-    A stream cookie is opaque. Consumers must never do arithmetic on it.
+    Parameters
+    ----------
+    knowledge : PositionKnowledge, optional
+        Availability of the position; defaults to UNAVAILABLE.
+    record : int, optional
+        One-based logical record number.
+    column : int, optional
+        One-based logical character column; requires a record number.
+    byte_offset : int, optional
+        Zero-based physical byte offset, when the source can establish it.
+    cookie : StreamCookie, optional
+        Opaque integer, string or bytes checkpoint, especially for decoded text.
+        Pass it back unchanged; arithmetic on a cookie is invalid.
+    endfile : EndfileState, optional
+        Logical endfile relation, default UNKNOWN.
+
+    Notes
+    -----
+    Unknown/indeterminate positions expose no coordinates or known endfile state.
+    Known positions need at least one coordinate or endfile relation. Logical
+    columns can be virtual and do not imply an equivalent physical offset.
+    Invalid coordinates or state combinations raise TypeError or ValueError.
     """
 
     knowledge: PositionKnowledge = PositionKnowledge.UNAVAILABLE
@@ -56,10 +90,18 @@ class FilePosition:
 
     @classmethod
     def indeterminate(cls) -> "FilePosition":
+        """Return a position invalidated by failure, without resumable coordinates."""
         return cls(PositionKnowledge.INDETERMINATE)
 
 
 class ReaderLifecycle(str, Enum):
+    """Allowed connection states for statement execution and recovery.
+
+    READY permits a statement, EXECUTING denotes an active transfer,
+    RECOVERY_REQUIRED blocks normal reuse until supported recovery, and CLOSED
+    ends the connection's lifetime.
+    """
+
     READY = "READY"
     EXECUTING = "EXECUTING"
     RECOVERY_REQUIRED = "RECOVERY_REQUIRED"
@@ -68,6 +110,22 @@ class ReaderLifecycle(str, Enum):
 
 @dataclass(frozen=True)
 class ReaderState:
+    """An immutable lifecycle/position pair for source implementations.
+
+    Parameters
+    ----------
+    lifecycle : ReaderLifecycle, optional
+        Initial lifecycle, default READY.
+    position : FilePosition, optional
+        Position snapshot, unavailable by default.
+
+    Notes
+    -----
+    Transition methods return new states; they do not perform I/O or establish
+    coordinates themselves. The owning source supplies actual positions and
+    capabilities. Invalid field types raise TypeError.
+    """
+
     lifecycle: ReaderLifecycle = ReaderLifecycle.READY
     position: FilePosition = FilePosition()
 
@@ -76,10 +134,30 @@ class ReaderState:
             raise TypeError("invalid reader lifecycle or position")
 
     def begin(self) -> "ReaderState":
+        """Return an EXECUTING state from READY; raise ReaderStateError in any other lifecycle."""
         self._require(ReaderLifecycle.READY)
         return replace(self, lifecycle=ReaderLifecycle.EXECUTING)
 
     def complete(self, position: FilePosition) -> "ReaderState":
+        """Finish an EXECUTING state with an established position snapshot.
+
+        Parameters
+        ----------
+        position : FilePosition
+            Final position supplied by the source.
+
+        Returns
+        -------
+        ReaderState
+            RECOVERY_REQUIRED if position is indeterminate, otherwise READY.
+
+        Raises
+        ------
+        ReaderStateError
+            No statement is executing.
+        TypeError
+            position is not a FilePosition.
+        """
         self._require(ReaderLifecycle.EXECUTING)
         if not isinstance(position, FilePosition):
             raise TypeError("position must be a FilePosition")
@@ -89,10 +167,24 @@ class ReaderState:
         return ReaderState(lifecycle, position)
 
     def abort(self) -> "ReaderState":
+        """Return RECOVERY_REQUIRED with indeterminate position; requires EXECUTING or raises ReaderStateError."""
         self._require(ReaderLifecycle.EXECUTING)
         return ReaderState(ReaderLifecycle.RECOVERY_REQUIRED, FilePosition.indeterminate())
 
     def recover(self, position: FilePosition) -> "ReaderState":
+        """Return READY at a known position established by the source.
+
+        Parameters
+        ----------
+        position : FilePosition
+            Must have PositionKnowledge.KNOWN.
+
+        Raises
+        ------
+        ReaderStateError
+            Current lifecycle is neither READY nor RECOVERY_REQUIRED, or the supplied
+            position is not known. This method does not reposition a real stream.
+        """
         if self.lifecycle not in (ReaderLifecycle.READY, ReaderLifecycle.RECOVERY_REQUIRED):
             raise ReaderStateError(f"cannot recover a {self.lifecycle.value} reader")
         if not isinstance(position, FilePosition) or position.knowledge is not PositionKnowledge.KNOWN:
@@ -100,6 +192,7 @@ class ReaderState:
         return ReaderState(position=position)
 
     def close(self) -> "ReaderState":
+        """Return CLOSED without performing I/O; raise ReaderStateError if a transfer is EXECUTING."""
         if self.lifecycle is ReaderLifecycle.EXECUTING:
             raise ReaderStateError("cannot close during a transfer")
         return replace(self, lifecycle=ReaderLifecycle.CLOSED)

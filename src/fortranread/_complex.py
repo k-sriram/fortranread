@@ -7,10 +7,20 @@ from ._real import RealInfo, RealNaN, representation_bits
 
 @dataclass(frozen=True)
 class ComplexValue:
-    """One complex value with independently preserved float/NaN components.
+    """A complex destination value with independently preserved real components.
 
-    This is a value carrier, not a destination descriptor. Both components are
-    required; exact target-kind validation belongs to the resolved declaration.
+    Parameters
+    ----------
+    real : float or RealNaN
+        Real component. Integers are not implicitly converted.
+    imag : float or RealNaN
+        Imaginary component. Integers are not implicitly converted.
+
+    Notes
+    -----
+    This carrier is independent of a destination kind. Resolving or assigning it
+    checks that both components fit the selected real model exactly. Use
+    as_complex only when a Python complex is needed.
     """
 
     real: float | RealNaN
@@ -21,14 +31,27 @@ class ComplexValue:
             raise TypeError("complex components must be floats or exact RealNaN values")
 
     def as_complex(self) -> complex:
-        """Explicitly allow Python complex conversion, including possible NaN quieting."""
+        """Return a Python complex using the two components.
+
+        Converting RealNaN components may quiet signaling NaNs or change payloads.
+        The exact components in this object remain unchanged.
+        """
         return complex(self.real.as_float() if isinstance(self.real, RealNaN) else self.real,
                        self.imag.as_float() if isinstance(self.imag, RealNaN) else self.imag)
 
 
 @dataclass(frozen=True)
 class ComplexInfo:
-    """Representation and conversion observations for real then imaginary parts."""
+    """Immutable conversion metadata for both components of a complex value.
+
+    Parameters
+    ----------
+    real : RealInfo
+        Real component's representation, rounding and conversion flags.
+    imag : RealInfo
+        Imaginary component's independent representation and conversion flags.
+        Both components must have the same storage width.
+    """
 
     real: RealInfo
     imag: RealInfo
