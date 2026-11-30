@@ -1,8 +1,8 @@
 # Compatibility baseline
 
 This document defines the current input, processor and runtime boundary for
-fortranread's 1.0 preparation. The package remains a development snapshot,
-`0.1.0.dev0`; the [release policy](release-policy.md) defines the
+fortranread's `1.0rc1` release candidate. The
+[release policy](release-policy.md) defines the
 compatibility promise and the [migration guide](migration.md) covers earlier
 development interfaces. A final 1.0 release is not declared here.
 

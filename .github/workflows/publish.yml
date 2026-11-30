@@ -1,0 +1,94 @@
+name: Publish to PyPI
+
+on:
+  workflow_dispatch:
+    inputs:
+      qualification-run-id:
+        description: Successful Runtime portability run ID for this release commit
+        required: true
+        type: string
+      repository:
+        description: Package index to upload to
+        required: true
+        default: testpypi
+        type: choice
+        options:
+          - testpypi
+          - pypi
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.ref }}-${{ inputs.repository }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify the qualified release files
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    env:
+      QUALIFICATION_RUN_ID: ${{ inputs.qualification-run-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.11'
+      - name: Check the release tag and successful source workflow
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python tools/check_publishing.py --run-id "$QUALIFICATION_RUN_ID"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.qualification-run-id }}
+          path: build/evidence
+      - run: python -m pip install 'twine==7.0.0'
+      - name: Recheck the exact distributions and all qualification reports
+        run: >-
+          python tools/check_release.py
+          --dist-dir build/evidence/distributions
+          --rebuilt-dir build/evidence/rebuilt-distributions
+          --evidence-dir build/evidence --output-dir build/publication
+          --require-qualified --qualification-run-id "$QUALIFICATION_RUN_ID"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: pypi-distributions
+          path: |
+            build/evidence/distributions/*.whl
+            build/evidence/distributions/*.tar.gz
+          if-no-files-found: error
+      - name: Preserve publication checks and failures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: publication-record
+          path: build/publication/
+          if-no-files-found: error
+
+  publish:
+    name: Upload to ${{ inputs.repository }}
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: ${{ inputs.repository }}
+      url: ${{ inputs.repository == 'pypi' && 'https://pypi.org/p/fortranread' || 'https://test.pypi.org/p/fortranread' }}
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: pypi-distributions
+          path: dist
+      - name: Publish the original wheel and source archive
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          repository-url: ${{ inputs.repository == 'pypi' && 'https://upload.pypi.org/legacy/' || 'https://test.pypi.org/legacy/' }}
+          attestations: true

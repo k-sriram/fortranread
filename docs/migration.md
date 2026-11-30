@@ -1,8 +1,8 @@
 # Migration from development snapshots
 
 This guide describes the delivered interface when updating an earlier
-fortranread checkout toward 1.0. It does not announce a final release. The
-current version remains `0.1.0.dev0`; consult the [changelog](../CHANGELOG.md)
+fortranread checkout to the `1.0rc1` release candidate. It does not announce
+a final release. Consult the [changelog](../CHANGELOG.md)
 for user-visible changes and the [release policy](release-policy.md) for
 versioning and compatibility.
 

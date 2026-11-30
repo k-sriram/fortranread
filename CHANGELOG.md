@@ -3,11 +3,11 @@
 Changes are recorded for users of the library. Version numbers and compatibility
 decisions follow the [release policy](docs/release-policy.md).
 
-## Unreleased
+## 1.0rc1 (unreleased)
 
-These changes describe the development tree, currently `0.1.0.dev0`. No
-release candidate has been selected. See the [migration guide](docs/migration.md)
-when updating an earlier development checkout.
+This is the first 1.0 release candidate, prepared for qualification and
+publication. See the [migration guide](docs/migration.md) when updating an
+earlier development checkout.
 
 ### Added
 
@@ -23,7 +23,7 @@ when updating an earlier development checkout.
   independent component metadata. Binary NaNs retain their exact representations.
 - Reviewed GNU Fortran 15.1.0 Windows and Linux processor profiles, including
   separate complex supplements and explicit processor-policy binding.
-- Public inline typing, `py.typed`, strict consumer examples, invalid-call
+- Public inline typing, `py.typed`, strict library and consumer checks, invalid-call
   checks and an explicit public API compatibility baseline.
 - Compiler-backed operation coverage, generated differential cases, public
   LAPACK input decks and repeated workload measurements on four runtime hosts.
@@ -32,6 +32,8 @@ when updating an earlier development checkout.
   checks cover resources, licenses, metadata and wheel RECORD integrity.
 - A release record linking the version, source commit, matching Git tag, archive
   checksums, strict metadata checks and passing runtime/workload results.
+- A manual GitHub Actions workflow for PyPI and TestPyPI trusted publishing,
+  uploading the exact qualified files without a stored PyPI API token.
 - MIT project license metadata, package URLs, tested-version/platform
   classifiers, a release policy and development migration guidance.
 

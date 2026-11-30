@@ -102,7 +102,7 @@ def read_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def qualifications(directory, inspections, source):
+def qualifications(directory, inspections, source, *, qualification_run_id=None):
     """Bind every installed-wheel and workload report to these exact inputs."""
     commit, version = source["commit"], source["version"]
     run_ids, runtime = set(), []
@@ -199,8 +199,13 @@ def qualifications(directory, inspections, source):
     )
     require(len(run_ids) == 1, "qualification reports mix different CI runs")
     (run_id,) = run_ids
+    expected_run_id = (
+        os.environ.get("GITHUB_RUN_ID") or None
+        if qualification_run_id is None
+        else qualification_run_id
+    )
     require(
-        not os.environ.get("GITHUB_RUN_ID") or os.environ["GITHUB_RUN_ID"] == run_id,
+        expected_run_id is None or expected_run_id == run_id,
         "qualification reports are from a different workflow run",
     )
     expected_source = {
@@ -312,6 +317,7 @@ def check(
     evidence_dir=None,
     require_tag=False,
     require_qualified=False,
+    qualification_run_id=None,
 ):
     output_dir.mkdir(parents=True, exist_ok=True)
     report = dict(
@@ -389,7 +395,12 @@ def check(
             for path in distribution.artifacts(directory)
         }
         report["qualification"] = (
-            qualifications(evidence_dir, inspections, report["source"])
+            qualifications(
+                evidence_dir,
+                inspections,
+                report["source"],
+                qualification_run_id=qualification_run_id,
+            )
             if evidence_dir is not None
             else dict(status="not_requested")
         )
@@ -431,6 +442,10 @@ def main(argv=None):
     parser.add_argument("--output-dir", type=Path, default=ROOT / "build/release")
     parser.add_argument("--require-tag", action="store_true")
     parser.add_argument("--require-qualified", action="store_true")
+    parser.add_argument(
+        "--qualification-run-id",
+        help="expected source run when rechecking evidence in a separate publishing run",
+    )
     args = parser.parse_args(argv)
     report = check(
         args.dist_dir.resolve(),
@@ -439,6 +454,7 @@ def main(argv=None):
         evidence_dir=args.evidence_dir.resolve() if args.evidence_dir else None,
         require_tag=args.require_tag,
         require_qualified=args.require_qualified,
+        qualification_run_id=args.qualification_run_id,
     )
     print(json.dumps(report, indent=2))
     return 1 if report["status"] == "failed" else 0

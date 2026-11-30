@@ -208,6 +208,28 @@ def test_all_forty_wheel_results_and_four_workload_reports_are_recorded(evidence
     assert sum(item["samples"] for item in result["workloads"]) == 216
 
 
+def test_default_qualification_run_must_match_the_current_workflow(
+    evidence, monkeypatch
+):
+    monkeypatch.setenv("GITHUB_RUN_ID", "456")
+    with pytest.raises(ValueError, match="different workflow run"):
+        release.qualifications(*evidence)
+
+
+def test_publishing_can_recheck_an_explicit_successful_source_run(
+    evidence, monkeypatch
+):
+    monkeypatch.setenv("GITHUB_RUN_ID", "456")
+    report = release.qualifications(*evidence, qualification_run_id="123")
+    assert report["status"] == "passed" and report["workflow_run_id"] == "123"
+
+
+@pytest.mark.parametrize("run_id", ["", "456"])
+def test_explicit_source_run_cannot_accept_other_evidence(evidence, run_id):
+    with pytest.raises(ValueError, match="different workflow run"):
+        release.qualifications(*evidence, qualification_run_id=run_id)
+
+
 @pytest.mark.parametrize(
     "damage",
     [

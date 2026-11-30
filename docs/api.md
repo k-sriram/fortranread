@@ -6,7 +6,7 @@ version `__version__`. Importing the same object from its defining public
 module is also supported. These contracts cover callers and authors composing
 their own input engines. The reader remains the entry point for ordinary use.
 
-The package is a development snapshot, version `0.1.0.dev0`. The
+The current package version is `1.0rc1`, the first 1.0 release candidate. The
 [release policy](release-policy.md) describes versioning,
 compatibility and runtime support, and the [migration guide](migration.md)
 describes adjustments from earlier development checkouts.

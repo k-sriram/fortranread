@@ -1125,7 +1125,7 @@ artifacts agree and pass reproducible release gates.
   compiler-free environments.
 - [ ] Run all supported runtime, native-profile, generated-regression and corpus
   gates. Resolve release-blocking differences and retain the test/matrix results.
-- [ ] Produce and inspect the 1.0 release candidate's wheel and source archive;
+- [x] Produce and inspect the 1.0 release candidate's wheel and source archive;
   document version/tagging and package-publication procedures.
 
 #### Functional correctness qualification
@@ -1178,24 +1178,27 @@ The [release documentation receipt](docs/verification/m14-release-docs-8cc8239.m
 records the metadata, source-archive, installed examples and documentation checks.
 The existing MIT license and separate LAPACK notice are retained. The changelog,
 release and compatibility guide and migration guide agree with the README,
-design, API and compatibility boundary. Beta metadata describes the current
-development stage; the package remains `0.1.0.dev0` during review.
+design, API and compatibility boundary. That historical check used the
+`0.1.0.dev0` development version. The selected candidate is now `1.0rc1`,
+with Beta metadata for its prerelease stage.
 Breaking changes are made in major releases. The [release procedure](docs/releasing.md)
-describes future tagging and publication steps. Version selection, final artifact
-qualification and publication remain pending.
+describes tagging and publication steps. Final versioned artifact qualification
+and publication remain pending.
 
 #### Release traceability
 
-The package version remains `0.1.0.dev0`, sourced from `__version__`. A release
-version and tag have not been selected. The [release procedure](docs/releasing.md) documents
-committing/tagging, retaining the exact tested files and manual publication.
+The selected candidate is `1.0rc1`, sourced from `__version__`, with matching
+tag name `v1.0rc1`. Local candidate archive inspection does not replace its fresh
+tagged CI qualification. The [release procedure](docs/releasing.md) documents
+committing/tagging, retaining the exact tested files and manual trusted publishing
+to PyPI or TestPyPI.
 `tools/check_release.py` verifies clean source/version/tag identity, archive
 contents/checksums, strict Twine metadata checks, all 40 installed-wheel/JUnit
 reports and all four workload reports. CI preserves this as `release-record`.
 An untagged candidate is `prepared`; a matching tag and complete passing
 runtime/workload evidence are required for `qualified`. Native verification
-remains a separate gate. Version selection, the actual release commit/tag and its fresh CI run
-are still required before a release is qualified or published.
+remains a separate gate. The actual release tag and its fresh CI run are still
+required before this candidate is qualified or published.
 
 #### Acceptance
 
