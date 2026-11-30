@@ -72,6 +72,11 @@ versioning rules and development-API migrations. The
 per-component metadata contract for M11, and reviewed policy binding for M12.
 Keep future interfaces clearly separate from current exports and capabilities.
 
+CI pins mypy 2.4.1 for reproducible qualification. The development extra accepts
+`mypy>=2.4.1,<3`. Qualify checker upgrades against both the strict consumers and
+the exact invalid-call diagnostics before updating the CI pin and development
+requirement together.
+
 After installing `.[dev]`, run `python tools/check_typing.py`. It checks
 `examples/typed_api.py`, `examples/complex_reads.py` and
 `tests/typing/contracts.py` in strict consumer mode,
