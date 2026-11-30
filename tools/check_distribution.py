@@ -18,7 +18,8 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_DOCS = ("README.md", "docs/reader.md", "docs/formats.md", "docs/binary.md",
                "docs/shared-contracts.md", "docs/conversion.md", "docs/sources.md", "docs/integration.md",
-               "docs/api.md", "docs/extensions.md", "docs/complex.md", "docs/linux-profile.md")
+               "docs/api.md", "docs/extensions.md", "docs/complex.md", "docs/linux-profile.md",
+               "docs/design.md")
 
 
 def check(directory):

@@ -1,0 +1,327 @@
+{
+  "check": "M14 typing and executable examples",
+  "host": {
+    "platform": "Windows-10-10.0.19045-SP0",
+    "python": "3.11.0"
+  },
+  "inventory": {
+    "all_tracked_markdown_python_blocks_covered": true,
+    "documents": {
+      "README.md": 2,
+      "docs/api.md": 2,
+      "docs/binary.md": 2,
+      "docs/complex.md": 3,
+      "docs/conversion.md": 2,
+      "docs/design.md": 3,
+      "docs/extensions.md": 1,
+      "docs/formats.md": 4,
+      "docs/integration.md": 1,
+      "docs/linux-profile.md": 1,
+      "docs/reader.md": 3,
+      "docs/shared-contracts.md": 3,
+      "docs/sources.md": 1
+    },
+    "examples": [
+      "examples/complex_reads.py",
+      "examples/explicit_formats.py",
+      "examples/format_families.py",
+      "examples/integrated_reads.py",
+      "examples/list_directed.py",
+      "examples/processor_profiles.py",
+      "examples/record_sources.py",
+      "examples/sequential_binary.py",
+      "examples/shared_contracts.py",
+      "examples/target_conversion.py",
+      "examples/typed_api.py"
+    ],
+    "total_python_blocks": 28
+  },
+  "local_bundle": {
+    "path": "build/verification/m14-typing-examples-4f0b911.zip",
+    "sha256": "7609a9b7b02183469b52ca2323e37bbf3fbb2cc8ec9d608f812b0cec6694663c",
+    "size_bytes": 16810753
+  },
+  "modified_qualification_inputs": {
+    "docs/design.md": "46a1c7cc8787bccbc1d434d487c38b3baaabe9ee131457964fa215aaefea5098",
+    "tests/typing/contracts.py": "783b51db17c92fc12373cfe1894282e9c6f591ade79d34d497bf009bfc6fdaf6",
+    "tools/check_distribution.py": "885e32d55932c7efacde41efe336b96b195b9e912b57a99e1d53f52baafc0acb"
+  },
+  "mypy": "2.4.1",
+  "notes": [
+    "Consumer typing uses the project strict configuration with only mypy_path cleared, in a workspace with no src directory.",
+    "Runtime examples and documentation use separate clean installations with no compiler or development dependencies.",
+    "Three previously contextual design snippets are now self-contained and included in the persistent distribution gate.",
+    "The static consumer accepts a library-provided ReadContext parameter rather than depending on its unsupported constructor."
+  ],
+  "public_api_and_runtime_source_changed": false,
+  "qualified_base_commit": "4f0b91186286d865be59a610c403eabfc768b5c2",
+  "remaining": "This local typing/examples check is complete; remaining M14 release acceptance and the next full CI run remain separate.",
+  "schema_version": 1,
+  "status": "passed",
+  "variants": {
+    "rebuilt-wheel": {
+      "artifact": "rebuilt-wheel",
+      "commands": [
+        {
+          "argv": [
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\rebuilt-wheel\\environment\\Scripts\\python.exe",
+            "-I",
+            "-m",
+            "pip",
+            "install",
+            "--no-index",
+            "--find-links",
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\tool-wheels",
+            "mypy==2.4.1",
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\rebuilt-dist\\fortranread-0.1.0.dev0-py3-none-any.whl"
+          ],
+          "cwd": "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\rebuilt-wheel",
+          "name": "install",
+          "returncode": 0
+        },
+        {
+          "argv": [
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\rebuilt-wheel\\environment\\Scripts\\python.exe",
+            "-I",
+            "-B",
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\installed_gate.py",
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\rebuilt-wheel\\consumer",
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\rebuilt-dist\\fortranread-0.1.0.dev0-py3-none-any.whl",
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\rebuilt-wheel"
+          ],
+          "cwd": "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\rebuilt-wheel\\consumer",
+          "name": "typing-gate",
+          "returncode": 0
+        },
+        {
+          "argv": [
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-mypy2-3z6pjjvu\\environment\\Scripts\\python.exe",
+            "-I",
+            "-B",
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\source\\tools\\check_distribution.py",
+            "--dist-dir",
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\rebuilt-dist",
+            "--report",
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\rebuilt-wheel\\distribution.json"
+          ],
+          "cwd": "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\source",
+          "name": "runtime-examples",
+          "returncode": 0
+        }
+      ],
+      "completed_utc": "2026-11-30T10:57:46.304815+00:00",
+      "distribution": {
+        "compiler_available": false,
+        "documented_python_blocks": 28,
+        "examples": 11,
+        "platform": "Windows-10-10.0.19045-SP0",
+        "python": "3.11.0",
+        "runtime_dependencies": [],
+        "sdist": "fortranread-0.1.0.dev0.tar.gz",
+        "sdist_sha256": "b1c9a7541885919cf2908a3287a64a6cd14825b86e1cb6f7dae6fdf13d415af6",
+        "wheel": "fortranread-0.1.0.dev0-py3-none-any.whl",
+        "wheel_sha256": "552fae8e9e11e2cc77fe7c51a9c897cfede188cc95e0155b97a23701f99b3c00"
+      },
+      "started_utc": "2026-11-30T10:56:52.428534+00:00",
+      "status": "passed",
+      "typing": {
+        "commands": [
+          {
+            "argv": [
+              "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\rebuilt-wheel\\environment\\Scripts\\python.exe",
+              "-m",
+              "mypy",
+              "--config-file",
+              "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\rebuilt-wheel\\consumer\\pyproject.toml",
+              "--no-incremental",
+              "--no-error-summary",
+              "--no-pretty",
+              "examples/typed_api.py",
+              "examples/complex_reads.py",
+              "tests/typing/contracts.py"
+            ],
+            "files": [
+              "examples/typed_api.py",
+              "examples/complex_reads.py",
+              "tests/typing/contracts.py"
+            ],
+            "returncode": 0
+          },
+          {
+            "argv": [
+              "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\rebuilt-wheel\\environment\\Scripts\\python.exe",
+              "-m",
+              "mypy",
+              "--config-file",
+              "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\rebuilt-wheel\\consumer\\pyproject.toml",
+              "--no-incremental",
+              "--no-error-summary",
+              "--no-pretty",
+              "tests/typing/invalid.py"
+            ],
+            "files": [
+              "tests/typing/invalid.py"
+            ],
+            "returncode": 1
+          }
+        ],
+        "config_path": "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\rebuilt-wheel\\consumer\\pyproject.toml",
+        "exact_diagnostic_codes": true,
+        "import_probe_argv": [
+          "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\rebuilt-wheel\\environment\\Scripts\\python.exe",
+          "-m",
+          "mypy",
+          "--config-file",
+          "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\rebuilt-wheel\\consumer\\pyproject.toml",
+          "--no-incremental",
+          "--verbose",
+          "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\rebuilt-wheel\\consumer\\installed_import_probe.py"
+        ],
+        "installed_package": "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\rebuilt-wheel\\environment\\Lib\\site-packages\\fortranread",
+        "invalid_calls_rejected": 24,
+        "mypy": "2.4.1",
+        "mypy_path": "",
+        "positive_files": 3,
+        "python": "3.11.0 (main, Oct 24 2022, 18:26:48) [MSC v.1933 64 bit (AMD64)]",
+        "source_tree_available": false,
+        "status": "passed",
+        "typechecker_import_origin_verified": true,
+        "wheel_members_verified": 29
+      },
+      "wheel_sha256": "552fae8e9e11e2cc77fe7c51a9c897cfede188cc95e0155b97a23701f99b3c00"
+    },
+    "wheel": {
+      "artifact": "wheel",
+      "commands": [
+        {
+          "argv": [
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\wheel\\environment\\Scripts\\python.exe",
+            "-I",
+            "-m",
+            "pip",
+            "install",
+            "--no-index",
+            "--find-links",
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\tool-wheels",
+            "mypy==2.4.1",
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\source\\dist\\fortranread-0.1.0.dev0-py3-none-any.whl"
+          ],
+          "cwd": "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\wheel",
+          "name": "install",
+          "returncode": 0
+        },
+        {
+          "argv": [
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\wheel\\environment\\Scripts\\python.exe",
+            "-I",
+            "-B",
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\installed_gate.py",
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\wheel\\consumer",
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\source\\dist\\fortranread-0.1.0.dev0-py3-none-any.whl",
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\wheel"
+          ],
+          "cwd": "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\wheel\\consumer",
+          "name": "typing-gate",
+          "returncode": 0
+        },
+        {
+          "argv": [
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-mypy2-3z6pjjvu\\environment\\Scripts\\python.exe",
+            "-I",
+            "-B",
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\source\\tools\\check_distribution.py",
+            "--dist-dir",
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\source\\dist",
+            "--report",
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\wheel\\distribution.json"
+          ],
+          "cwd": "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\source",
+          "name": "runtime-examples",
+          "returncode": 0
+        }
+      ],
+      "completed_utc": "2026-11-30T10:57:46.304815+00:00",
+      "distribution": {
+        "compiler_available": false,
+        "documented_python_blocks": 28,
+        "examples": 11,
+        "platform": "Windows-10-10.0.19045-SP0",
+        "python": "3.11.0",
+        "runtime_dependencies": [],
+        "sdist": "fortranread-0.1.0.dev0.tar.gz",
+        "sdist_sha256": "b1c9a7541885919cf2908a3287a64a6cd14825b86e1cb6f7dae6fdf13d415af6",
+        "wheel": "fortranread-0.1.0.dev0-py3-none-any.whl",
+        "wheel_sha256": "1173a8ab129d53a85cf318652167a17894704519bb17f581c863881fae2c3d98"
+      },
+      "started_utc": "2026-11-30T10:56:53.354092+00:00",
+      "status": "passed",
+      "typing": {
+        "commands": [
+          {
+            "argv": [
+              "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\wheel\\environment\\Scripts\\python.exe",
+              "-m",
+              "mypy",
+              "--config-file",
+              "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\wheel\\consumer\\pyproject.toml",
+              "--no-incremental",
+              "--no-error-summary",
+              "--no-pretty",
+              "examples/typed_api.py",
+              "examples/complex_reads.py",
+              "tests/typing/contracts.py"
+            ],
+            "files": [
+              "examples/typed_api.py",
+              "examples/complex_reads.py",
+              "tests/typing/contracts.py"
+            ],
+            "returncode": 0
+          },
+          {
+            "argv": [
+              "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\wheel\\environment\\Scripts\\python.exe",
+              "-m",
+              "mypy",
+              "--config-file",
+              "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\wheel\\consumer\\pyproject.toml",
+              "--no-incremental",
+              "--no-error-summary",
+              "--no-pretty",
+              "tests/typing/invalid.py"
+            ],
+            "files": [
+              "tests/typing/invalid.py"
+            ],
+            "returncode": 1
+          }
+        ],
+        "config_path": "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\wheel\\consumer\\pyproject.toml",
+        "exact_diagnostic_codes": true,
+        "import_probe_argv": [
+          "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\wheel\\environment\\Scripts\\python.exe",
+          "-m",
+          "mypy",
+          "--config-file",
+          "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\wheel\\consumer\\pyproject.toml",
+          "--no-incremental",
+          "--verbose",
+          "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\wheel\\consumer\\installed_import_probe.py"
+        ],
+        "installed_package": "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-typing-luiqbips\\wheel\\environment\\Lib\\site-packages\\fortranread",
+        "invalid_calls_rejected": 24,
+        "mypy": "2.4.1",
+        "mypy_path": "",
+        "positive_files": 3,
+        "python": "3.11.0 (main, Oct 24 2022, 18:26:48) [MSC v.1933 64 bit (AMD64)]",
+        "source_tree_available": false,
+        "status": "passed",
+        "typechecker_import_origin_verified": true,
+        "wheel_members_verified": 29
+      },
+      "wheel_sha256": "1173a8ab129d53a85cf318652167a17894704519bb17f581c863881fae2c3d98"
+    }
+  },
+  "verified_utc": "2026-11-30T10:59:30.785585+00:00",
+  "wheel_members_identical_after_sdist_rebuild": true
+}

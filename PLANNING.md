@@ -1136,6 +1136,17 @@ retained fresh Windows observations and fresh Linux native verification. All
 documented compatibility boundaries remain unchanged. This check is complete;
 the remaining M14 release acceptance items above remain pending.
 
+#### Typing and executable examples qualification
+
+The [typing/examples receipt](docs/verification/m14-typing-examples-4f0b911.md)
+records mypy 2.4.1 qualification of both the built wheel and the wheel rebuilt
+from the source archive in clean installations: three strict consumers, all
+24 exact invalid-call diagnostics, all 11 examples and all 28 documentation
+blocks pass for each artifact. Import traces verify installed-package typing
+without the checkout's `src` directory. The design examples are now included
+in the persistent documentation gate. This check is complete; the remaining
+M14 release acceptance items above remain pending.
+
 #### Acceptance
 
 M9-M13 pass, and every capability in the 1.0 scope has documented behavior and

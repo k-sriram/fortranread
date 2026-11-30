@@ -26,7 +26,7 @@ class ForwardBytes:
         return b""
 
 
-def declarations_and_values(profile: ProcessorProfile) -> None:
+def declarations_and_values(profile: ProcessorProfile, context: ReadContext) -> None:
     descriptor: DestinationType = Integer(1)
     resolved = descriptor.resolve(profile)
     assert_type(resolved.storage_bits, int)
@@ -34,7 +34,6 @@ def declarations_and_values(profile: ProcessorProfile) -> None:
     initial: InitialValue = [[1, 2], [UNCHANGED, UNDEFINED]]
     marker: StateMarker = UNDEFINED
     assert_type(marker, StateMarker)
-    context = ReadContext({"n": 2})
     assert_type(context["n"], ReadValue)
     plan = ReadPlan(Field("n", Integer()), Repeat("x", Real(8), 2, initial=(1.0, 2.0)))
     assert_type(plan.items, tuple[Field | Repeat, ...])

@@ -346,12 +346,15 @@ Initial values are optional. For a simple read they are supplied in destination
 order:
 
 ```python
-reader = FortranReader.internal("1,,3", profile=profile)
-values = reader.read(
-    Integer(), Integer(), Integer(),
-    initial=(0, 20, 0),
-)
-# values == (1, 20, 3)
+from fortranread import FortranReader, Integer, ProcessorProfile
+
+profile = ProcessorProfile.load()
+with FortranReader.internal("1,,3", profile=profile) as reader:
+    values = reader.read(
+        Integer(), Integer(), Integer(),
+        initial=(0, 20, 0),
+    )
+assert values == (1, 20, 3)
 ```
 
 Initial values are checked against their destination declarations. The library
@@ -404,10 +407,18 @@ and its measured processor behavior.
 Each call represents one complete read statement:
 
 ```python
-with FortranReader("input.dat", profile=profile) as reader:
-    identifier, scale = reader.read(Integer(), Real(kind=8))
-    enabled, = reader.read(Logical())
-    title, = reader.read(Character(length=80), format="(A)")
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from fortranread import Character, FortranReader, Integer, Logical, Real
+
+with TemporaryDirectory() as directory:
+    path = Path(directory) / "input.dat"
+    path.write_bytes(b"7 1.25\nT\nExample model\n")
+    with FortranReader(path) as reader:
+        identifier, scale = reader.read(Integer(), Real(kind=8))
+        enabled, = reader.read(Logical())
+        title, = reader.read(Character(length=80), format="(A)")
+assert (identifier, scale, enabled, title) == (7, 1.25, True, "Example model".ljust(80))
 ```
 
 The `format` argument selects interpretation:
@@ -494,15 +505,20 @@ The equivalent operation must retain one statement boundary. The library
 represents it as a read plan:
 
 ```python
+from typing import cast
+from fortranread import Field, FortranReader, Integer, ReadPlan, Real, Repeat
+
 plan = ReadPlan(
     Field("count", Integer()),
     Repeat(
         "samples",
         Real(kind=8),
-        count=lambda values: max(0, values["count"]),
+        count=lambda values: max(0, cast(int, values["count"])),
     ),
 )
-result = reader.execute(plan)
+with FortranReader.internal("2 1.25 2.5") as reader:
+    result = reader.execute(plan)
+assert result.values == (2, (1.25, 2.5))
 ```
 
 `execute(plan, format="*")` returns a `ReadResult`. Its successful `values` are
