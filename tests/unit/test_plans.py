@@ -178,6 +178,20 @@ def test_retained_count_is_a_valid_dependency(profile):
     assert zero.values == (-3, ())
 
 
+@pytest.mark.parametrize("count", [0, 2])
+def test_integer_subclasses_use_integer_dispatch_even_when_callable(profile, count):
+    class IntegerCount(int):
+        def __call__(self, context):
+            pytest.fail("an integer count must not be invoked as a callback")
+
+    values = tuple(range(count))
+    result, paths = transfer(
+        ReadPlan(Repeat("x", Integer(), IntegerCount(count))), profile, values
+    )
+    assert result.values == (values,)
+    assert paths == [("x", index) for index in range(count)]
+
+
 @pytest.mark.parametrize("prior", [UNCHANGED, UNDEFINED])
 def test_undefined_dependencies_abort_with_diagnostic_progress(profile, prior):
     execution = ReadPlan(

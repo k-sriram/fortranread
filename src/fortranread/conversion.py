@@ -8,10 +8,12 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from typing import Literal, cast
 
 from ._complex import ComplexInfo, ComplexValue, _validate_metadata
 from ._real import (
     RealInfo,
+    RealNaN,
     RoundingMode,
     info,
     int_to_digits,
@@ -25,12 +27,12 @@ from .errors import UnsupportedFeatureError
 from .profiles import ProcessorProfile
 from .results import DestinationPath, Diagnostic, IOCondition, validate_path
 from .types import DestinationType, ResolvedType, _component_type, require_descriptor
-from .typing import ScalarValue
+from .typing import ScalarValue, _DefinedValue
 
 _ASCII_UPPER = str.maketrans("abcdefghijklmnopqrstuvwxyz", "ABCDEFGHIJKLMNOPQRSTUVWXYZ")
 
 
-def _choice(value, name, choices):
+def _choice(value: str, name: str, choices: tuple[str, ...]) -> str:
     if not isinstance(value, str):
         raise TypeError(f"{name} must be a string")
     value = value.upper()
@@ -183,7 +185,7 @@ class ConversionResult:
                         "a real conversion needs representation information"
                     )
                 width = self.type.storage_bits
-                actual = representation_bits(self.value, width)
+                actual = representation_bits(cast(float | RealNaN, self.value), width)
                 if actual != self.real.bits:
                     raise ValueError("real value and representation disagree")
             elif self.real is not None:
@@ -192,7 +194,9 @@ class ConversionResult:
                 )
             if self.type.family == "complex":
                 _validate_metadata(
-                    self.value, self.complex, self.type.model["component_storage_bits"]
+                    cast(ComplexValue, self.value),
+                    cast(ComplexInfo, self.complex),
+                    self.type.model["component_storage_bits"],
                 )
             elif self.complex is not None:
                 raise ValueError(
@@ -200,7 +204,9 @@ class ConversionResult:
                 )
 
 
-def _resolve(destination, profile):
+def _resolve(
+    destination: DestinationType | ResolvedType, profile: ProcessorProfile | None
+) -> ResolvedType:
     if profile is not None and not isinstance(profile, ProcessorProfile):
         raise TypeError("profile must be a ProcessorProfile")
     if isinstance(destination, ResolvedType):
@@ -212,12 +218,12 @@ def _resolve(destination, profile):
 
 
 class _BadValue(ValueError):
-    def __init__(self, message, category="lexical"):
+    def __init__(self, message: str, category: str = "lexical") -> None:
         super().__init__(message)
         self.category = category
 
 
-def _exponent(text):
+def _exponent(text: str) -> int:
     negative = text.startswith("-")
     digits = text.lstrip("+-").lstrip("0") or "0"
     # Values beyond any supported range need no huge integer exponent.
@@ -225,7 +231,7 @@ def _exponent(text):
     return -magnitude if negative else magnitude
 
 
-def _integer(text, resolved, context):
+def _integer(text: str, resolved: ResolvedType, context: ConversionContext) -> int:
     if context.edit == "LIST":
         token = text.strip(" \t\r\n")
     else:
@@ -244,7 +250,7 @@ def _integer(text, resolved, context):
     return -int(digits) if negative else int(digits)
 
 
-def _logical(text, context):
+def _logical(text: str, context: ConversionContext) -> bool:
     if context.edit != "LIST":
         token = text.lstrip(" ")
         if token.startswith("."):
@@ -261,7 +267,7 @@ def _logical(text, context):
     return token.lstrip(".")[0] in "Tt"
 
 
-def _special(text, formatted, width):
+def _special(text: str, formatted: bool, width: int) -> int | None:
     token = text.lstrip(" ")
     if not formatted:
         token = token.strip(" \t\r\n")
@@ -284,7 +290,12 @@ def _special(text, formatted, width):
     return None
 
 
-def _real(text, resolved, context, effective):
+def _real(
+    text: str,
+    resolved: ResolvedType,
+    context: ConversionContext,
+    effective: RoundingMode,
+) -> tuple[float, RealInfo]:
     width = resolved.storage_bits
     formatted = context.edit != "LIST"
     special_text = text
@@ -457,7 +468,9 @@ class TextConverter:
             self,
             "effective_rounding",
             RoundingMode(
-                resolved.profile.conversion_policy["rounding"][context.rounding.value]
+                resolved.profile.conversion_policy["rounding"][
+                    cast(RoundingMode, context.rounding).value
+                ]
             ),
         )
 
@@ -497,8 +510,8 @@ class TextConverter:
         context, resolved = self.context, self.type
         if resolved.family == "complex":
             return _convert_complex(text, resolved, context, path)
+        width = context.width
         if context.edit != "LIST":
-            width = context.width
             if width is None:
                 width = resolved.length if resolved.family == "character" else len(text)
             if width == 0 and resolved.family != "character":
@@ -507,6 +520,7 @@ class TextConverter:
                 raise ValueError(
                     "supply one complete isolated field of the declared width"
                 )
+        value: _DefinedValue
         try:
             if any(ord(char) > 255 for char in text):
                 raise _BadValue(
@@ -522,10 +536,12 @@ class TextConverter:
                     text, resolved, context, self.effective_rounding
                 )
                 return ConversionResult(IOCondition.OK, resolved, value, representation)
-            elif context.edit in ("A", "G") and width > resolved.length:
+            elif context.edit in ("A", "G") and cast(int, width) > cast(
+                int, resolved.length
+            ):
                 value = text[-resolved.length :] if resolved.length else ""
             else:
-                value = text[: resolved.length].ljust(resolved.length)
+                value = text[: resolved.length].ljust(cast(int, resolved.length))
             return ConversionResult(IOCondition.OK, resolved, value)
         except _BadValue as error:
             return ConversionResult(
@@ -588,7 +604,12 @@ def convert_text(
     )
 
 
-def _convert_complex(text, resolved, context, path):
+def _convert_complex(
+    text: str,
+    resolved: ResolvedType,
+    context: ConversionContext,
+    path: DestinationPath | None,
+) -> ConversionResult:
     token = text.strip(" \t\r\n")
     separator = ";" if context.decimal == "COMMA" else ","
     boundaries = []
@@ -626,15 +647,22 @@ def _convert_complex(text, resolved, context, path):
                 IOCondition.ERROR,
                 resolved,
                 diagnostic=replace(
-                    result.diagnostic, expected=resolved, component=name
+                    cast(Diagnostic, result.diagnostic),
+                    expected=resolved,
+                    component=cast(Literal["real", "imag"], name),
                 ),
             )
         converted.append(result)
     return ConversionResult(
         IOCondition.OK,
         resolved,
-        ComplexValue(converted[0].value, converted[1].value),
-        complex=ComplexInfo(converted[0].real, converted[1].real),
+        ComplexValue(
+            cast(float | RealNaN, converted[0].value),
+            cast(float | RealNaN, converted[1].value),
+        ),
+        complex=ComplexInfo(
+            cast(RealInfo, converted[0].real), cast(RealInfo, converted[1].real)
+        ),
     )
 
 

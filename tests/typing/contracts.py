@@ -68,6 +68,19 @@ from fortranread import (
     convert_text,
     round_decimal,
 )
+from fortranread._execution import _Converter
+
+
+def _implementation_converter_protocols() -> None:
+    """Check both payload types and preserve each public keyword spelling."""
+    text = TextConverter(Integer())
+    binary = BinaryConverter(Integer())
+    text_protocol: _Converter[str] = text
+    binary_protocol: _Converter[bytes] = binary
+    assert_type(text_protocol.convert("1", path=("value",)), ConversionResult)
+    assert_type(binary_protocol.convert(b"\0" * 4, path=("value",)), ConversionResult)
+    assert_type(text.convert(text="1"), ConversionResult)
+    assert_type(binary.convert(data=b"\0" * 4), ConversionResult)
 
 
 class ForwardBytes:

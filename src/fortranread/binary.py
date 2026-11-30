@@ -1,15 +1,21 @@
 """Exact primitive decoding for the verified sequential binary representation."""
 
+from __future__ import annotations
+
 from dataclasses import dataclass
+from typing import cast
 
 from ._complex import ComplexInfo, ComplexValue
 from ._execution import _Statement, _Stop
-from ._real import RealClass, RealNaN, classification, info, value_from_bits
+from ._real import RealClass, RealInfo, RealNaN, classification, info, value_from_bits
 from .conversion import ConversionResult, _resolve
 from .errors import UnsupportedFeatureError
+from .plans import ReadPlan
 from .profiles import ProcessorProfile
-from .results import DestinationPath, Diagnostic, IOCondition, validate_path
+from .results import DestinationPath, Diagnostic, IOCondition, ReadResult, validate_path
 from .types import DestinationType, ResolvedType, _component_type
+from .typing import _DefinedValue
+from .unformatted import UnformattedSource
 
 
 @dataclass(frozen=True, init=False)
@@ -122,9 +128,14 @@ class BinaryConverter:
             return ConversionResult(
                 IOCondition.OK,
                 destination,
-                ComplexValue(real.value, imag.value),
-                complex=ComplexInfo(real.real, imag.real),
+                ComplexValue(
+                    cast(float | RealNaN, real.value), cast(float | RealNaN, imag.value)
+                ),
+                complex=ComplexInfo(
+                    cast(RealInfo, real.real), cast(RealInfo, imag.real)
+                ),
             )
+        value: _DefinedValue
         if destination.family == "integer":
             value = int.from_bytes(data, order, signed=True)
         elif destination.family == "character":
@@ -163,7 +174,7 @@ class BinaryConverter:
         return ConversionResult(IOCondition.OK, destination, value)
 
 
-def execute_unformatted(source, plan):
+def execute_unformatted(source: UnformattedSource, plan: ReadPlan) -> ReadResult:
     """Execute one unformatted READ for the reader facade.
 
     This internal engine transfers a plan through one logical record and finishes
@@ -189,7 +200,7 @@ def execute_unformatted(source, plan):
         for descriptor, resolved in statement.types.items()
     }
 
-    def transfer():
+    def transfer() -> bool:
         pending = statement.next_destination()
         statement.record()  # Even a zero-size effective list consumes one record.
         while pending is not None:
@@ -203,14 +214,16 @@ def execute_unformatted(source, plan):
                     event = source.take(component_size)
                     if event.condition is not IOCondition.OK:
                         raise _Stop(event.condition, event.diagnostic)
-                    payload.append(event.data)
+                    payload.append(cast(bytes, event.data))
                 statement.convert(converter, b"".join(payload), position)
                 statement.component = None
             else:
                 event = source.take(converter.byte_count)
                 if event.condition is not IOCondition.OK:
                     raise _Stop(event.condition, event.diagnostic)
-                statement.convert(converter, event.data, event.start or position)
+                statement.convert(
+                    converter, cast(bytes, event.data), event.start or position
+                )
             pending = statement.next_destination()
         event = source.finish_record()
         if event.condition is not IOCondition.OK:

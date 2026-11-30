@@ -14,7 +14,7 @@ from functools import lru_cache
 from importlib.resources import files
 from pathlib import Path
 from types import MappingProxyType
-from typing import Any
+from typing import Any, cast
 
 from .errors import UnsupportedFeatureError
 
@@ -106,7 +106,7 @@ def _integer(value: Any, path: str, *, minimum: int = 1) -> int:
     return value
 
 
-def _mapping(value: Any, path: str) -> Mapping:
+def _mapping(value: Any, path: str) -> Mapping[str, Any]:
     if not isinstance(value, Mapping) or any(type(key) is not str for key in value):
         raise ValueError(f"{path}: expected an object with string keys")
     return value
@@ -124,7 +124,7 @@ def _hash(value: Any, path: str) -> None:
         raise ValueError(f"{path}: expected a SHA-256 hex digest")
 
 
-def _metadata(data: Mapping) -> None:
+def _metadata(data: Mapping[str, Any]) -> None:
     if data["status"] != "measured-reference-not-runtime-support":
         raise ValueError("status: expected measured-reference-not-runtime-support")
     compiler = _mapping(data["compiler"], "compiler")
@@ -168,7 +168,7 @@ def _metadata(data: Mapping) -> None:
         )
 
 
-def _validate(data: Mapping) -> None:
+def _validate(data: Mapping[str, Any]) -> None:
     try:
         if type(data["schema_version"]) is not int or data["schema_version"] != 1:
             raise ValueError("schema_version: only version 1 is supported")
@@ -347,7 +347,7 @@ def _hex(value: Any, bits: int, path: str) -> None:
         raise ValueError(f"{path}: expected {bits // 4} hex digits")
 
 
-def real_layout(model: Mapping) -> str | None:
+def real_layout(model: Mapping[str, Any]) -> str | None:
     """Recognize exact carriers from measured models, never kind numbers."""
     signature = tuple(
         model[key]
@@ -504,12 +504,12 @@ class ProcessorProfile:
 
     def to_dict(self) -> dict[str, Any]:
         """Return a detached, mutable dictionary suitable for JSON serialization."""
-        return _thaw(self.data)
+        return cast(dict[str, Any], _thaw(self.data))
 
     @property
     def id(self) -> str:
         """The identifier declared by the profile document."""
-        return self.data["id"]
+        return cast(str, self.data["id"])
 
     @property
     def catalogue(self) -> Mapping[str, Any]:
@@ -519,7 +519,7 @@ class ProcessorProfile:
         """
         base = self.data["measured"]["catalogue"]
         if self.policy_id is None:
-            return base
+            return cast(Mapping[str, Any], base)
         return MappingProxyType(
             {**base, **_complex_supplement(self.policy_id)["catalogue"]}
         )
@@ -543,7 +543,7 @@ class ProcessorProfile:
             family is not a supported family name.
         """
         self._family(family)
-        return self.catalogue.get(f"{family}_kinds", ())
+        return cast(tuple[int, ...], self.catalogue.get(f"{family}_kinds", ()))
 
     def declaration_kinds(self, family: str) -> tuple[int, ...]:
         """List measured kinds with exact carriers supported by the library.
@@ -645,7 +645,7 @@ class ProcessorProfile:
             raise UnsupportedFeatureError(
                 "this processor build has no verified conversion policy"
             )
-        return _CONVERSION_POLICIES[self.policy_id]
+        return cast(Mapping[str, Any], _CONVERSION_POLICIES[self.policy_id])
 
     @property
     def supported_operations(self) -> frozenset[str]:
@@ -818,8 +818,13 @@ class ProcessorProfile:
                 f"{self.id}: unavailable {family} kind {kind!r}"
             )
         if family == "complex":
-            return _complex_supplement(self.policy_id)["models"][str(kind)]
-        return self.data["measured"]["models"][family][str(kind)]
+            return cast(
+                Mapping[str, Any],
+                _complex_supplement(self.policy_id)["models"][str(kind)],
+            )
+        return cast(
+            Mapping[str, Any], self.data["measured"]["models"][family][str(kind)]
+        )
 
     @staticmethod
     def _family(family: str) -> None:
@@ -880,4 +885,4 @@ def _complex_supplement(policy_id: str = "gnu-15.1.0-mingw32-v1") -> Mapping[str
             ["real", "imag"],
         ):
             raise ValueError("invalid measured complex component layout")
-    return _freeze(data)
+    return cast(Mapping[str, Any], _freeze(data))

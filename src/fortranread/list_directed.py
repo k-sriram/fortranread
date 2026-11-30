@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
+from typing import Literal, NoReturn, cast
 
 from ._execution import _Statement, _Stop
 from .conversion import ConversionContext, TextConverter
-from .results import Diagnostic, IOCondition
+from .plans import ReadPlan
+from .results import Diagnostic, IOCondition, ReadResult
+from .sources import ConnectionModes, FormattedSource, SourceRecord
 from .state import FilePosition
-from .types import _component_type
+from .types import ResolvedType, _component_type
 
 
 @dataclass(frozen=True)
@@ -18,31 +21,31 @@ class _Value:
 
 
 class _Scanner:
-    def __init__(self, source, decimal, rounding):
+    def __init__(self, source: FormattedSource, decimal: str, rounding: str) -> None:
         self.source = source
         self.separator = ";" if decimal == "COMMA" else ","
         self.after_value = False
         self.terminated = False
         self.repeat_left = 0
-        self.repeated = None
-        self.repeat_type = None
+        self.repeated: _Value | None = None
+        self.repeat_type: tuple[str, int] | None = None
         self.internal_ff = False
         self.policy = source.profile.list_directed_policy
         self.needs_finish = False
         self.context = ConversionContext(decimal=decimal, rounding=rounding)
-        self.complex_component = None
+        self.complex_component: Literal["real", "imag"] | None = None
 
-    def peek(self):
+    def peek(self) -> str | None:
         record = self.source.current_record
         if record is None:
             return None
-        offset = self.source.position.column - 1
+        offset = cast(int, self.source.position.column) - 1
         return record.text[offset : offset + 1] or None
 
-    def take(self):
+    def take(self) -> str:
         return self.source.take(1)
 
-    def record(self):
+    def record(self) -> None:
         event = self.source.next_record()
         if event.condition is not IOCondition.OK:
             diagnostic = (
@@ -56,7 +59,12 @@ class _Scanner:
             )
             raise _Stop(event.condition, diagnostic)
 
-    def fail(self, message, position=None, excerpt=None):
+    def fail(
+        self,
+        message: str,
+        position: FilePosition | None = None,
+        excerpt: str | None = None,
+    ) -> NoReturn:
         raise _Stop(
             IOCondition.ERROR,
             Diagnostic(
@@ -69,7 +77,7 @@ class _Scanner:
             ),
         )
 
-    def space(self, cross_records):
+    def space(self, cross_records: bool) -> None:
         while True:
             char = self.peek()
             if char is None:
@@ -81,7 +89,7 @@ class _Scanner:
             else:
                 return
 
-    def finish_value(self):
+    def finish_value(self) -> None:
         """Inspect only the current record, never the unused next record."""
         self.after_value = True
         self.space(False)
@@ -92,7 +100,7 @@ class _Scanner:
         elif char == "/":
             self.slash()
 
-    def unterminated_external_end(self):
+    def unterminated_external_end(self) -> bool:
         record = self.source.current_record
         return (
             not self.source.capabilities.internal
@@ -101,35 +109,37 @@ class _Scanner:
             and self.peek() is None
         )
 
-    def slash(self):
+    def slash(self) -> None:
         self.take()
         if self.unterminated_external_end():
             self.record()  # The measured scanner requests one unit beyond slash.
         self.terminated = True
 
-    def internal_ff_endfile(self):
+    def internal_ff_endfile(self) -> NoReturn:
         position = self.source.position
         event = self.source.internal_endfile()
         raise _Stop(
             event.condition,
             replace(
-                event.diagnostic, position=position, component=self.complex_component
+                cast(Diagnostic, event.diagnostic),
+                position=position,
+                component=self.complex_component,
             ),
         )
 
-    def next(self, destination):
+    def next(self, destination: ResolvedType) -> _Value | None:
         if self.repeat_left:
-            if self.repeated.text is not None and self.repeat_type != (
+            if cast(_Value, self.repeated).text is not None and self.repeat_type != (
                 destination.family,
                 destination.kind,
             ):
                 self.fail(
                     "a repeated value requires the same destination type and kind",
-                    self.repeated.position,
-                    self.repeated.text,
+                    cast(_Value, self.repeated).position,
+                    cast(_Value, self.repeated).text,
                 )
             self.repeat_left -= 1
-            value = self.repeated
+            value = cast(_Value, self.repeated)
             if not self.repeat_left:
                 self.needs_finish = True
             return value
@@ -157,7 +167,7 @@ class _Scanner:
 
         # An unsigned decimal prefix immediately followed by * is a repeat.
         prefix = []
-        while self.peek() is not None and self.peek() in "0123456789":
+        while self.peek() is not None and cast(str, self.peek()) in "0123456789":
             prefix.append(self.take())
         count = 1
         if prefix and self.peek() == "*":
@@ -187,8 +197,10 @@ class _Scanner:
                     self.record()
                 if char == "/" and not self.source.capabilities.internal:
                     record = self.source.current_record
-                    if not record.terminator and self.source.position.column == len(
-                        record.text
+                    if not cast(
+                        SourceRecord, record
+                    ).terminator and self.source.position.column == len(
+                        cast(SourceRecord, record).text
                     ):
                         self.record()
                 value = _Value(None, position)
@@ -204,25 +216,26 @@ class _Scanner:
             self.needs_finish = True
         return value
 
-    def accepted(self):
+    def accepted(self) -> None:
         # Conversion errors take precedence over separator/EOF lookahead.
         if self.needs_finish:
             self.needs_finish = False
             self.finish_value()
 
-    def literal(self, destination, prefix):
+    def literal(self, destination: ResolvedType, prefix: list[str]) -> str:
         char = self.peek()
         if not prefix and destination.family == "complex" and char == "(":
             return self.complex_literal(destination)
         if not prefix and destination.family == "character" and char in ("'", '"'):
             quote = self.take()
-            content = []
+            content: list[str] = []
             while True:
                 char = self.peek()
                 if char is None:
                     if (
                         self.source.capabilities.internal
-                        and self.source.current_record.index == self.source.record_count
+                        and cast(SourceRecord, self.source.current_record).index
+                        == self.source.record_count
                     ):
                         # GNU accepts the final internal record as the end of
                         # an unterminated character literal. Another requested
@@ -276,17 +289,17 @@ class _Scanner:
             content.append(self.take())
         return "".join(content)
 
-    def complex_literal(self, destination):
+    def complex_literal(self, destination: ResolvedType) -> str:
         content = [self.take()]
-        part = []
+        part: list[str] = []
         converter = TextConverter(_component_type(destination), context=self.context)
-        component = "real"
+        component: Literal["real", "imag"] = "real"
         self.complex_component = component
         depth = 1
         validated = False
         start = self.source.position
 
-        def validate():
+        def validate() -> None:
             # GNU diagnoses a completed bad component before requesting the
             # next record. Deferring all conversion until ')' would report a
             # later EOF in place of that error.
@@ -297,7 +310,7 @@ class _Scanner:
                     raise _Stop(
                         result.condition,
                         replace(
-                            result.diagnostic,
+                            cast(Diagnostic, result.diagnostic),
                             position=start,
                             source=self.source.identity,
                             component=component,
@@ -375,7 +388,9 @@ class _Scanner:
                 depth -= 1
 
 
-def execute_list(source, plan, modes):
+def execute_list(
+    source: FormattedSource, plan: ReadPlan, modes: ConnectionModes
+) -> ReadResult:
     """Execute list input through the shared statement protocol."""
     statement = _Statement(source, plan)
     context = ConversionContext(
@@ -387,7 +402,7 @@ def execute_list(source, plan, modes):
     }
     scanner = _Scanner(source, modes.decimal, modes.rounding)
 
-    def transfer():
+    def transfer() -> bool:
         while not scanner.terminated:
             pending = statement.next_destination()
             if pending is None:
@@ -407,7 +422,7 @@ def execute_list(source, plan, modes):
             scanner.accepted()
         if (
             not source.capabilities.internal
-            and source.current_record.terminator == "\r"
+            and cast(SourceRecord, source.current_record).terminator == "\r"
         ):
             event = source._discard_to_lf()
             if event is not None:

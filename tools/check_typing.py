@@ -1,4 +1,4 @@
-"""Check strict typed consumers and ensure invalid API calls are rejected."""
+"""Check the typed library, strict consumers and invalid-call rejection."""
 
 from __future__ import annotations
 
@@ -37,6 +37,7 @@ def main() -> None:
             "Install the development extra to run typing checks: pip install -e '.[dev]'"
         )
     positive = run(
+        "src/fortranread",
         "examples/typed_api.py",
         "examples/complex_reads.py",
         "tests/typing/contracts.py",
@@ -69,7 +70,8 @@ def main() -> None:
             + negative.stderr
         )
     print(
-        f"Strict consumer checks passed for three files; all {len(expected)} invalid calls were rejected."
+        "Strict library and consumer checks passed; "
+        f"all {len(expected)} invalid calls were rejected."
     )
 
 

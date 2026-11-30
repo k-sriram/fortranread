@@ -10,8 +10,10 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from types import TracebackType
+from typing import cast
 
-from ._streams import TextStreamPolicy, _Checkpoint, _StreamAdapter
+from ._streams import TextStreamPolicy as TextStreamPolicy
+from ._streams import _Checkpoint, _StreamAdapter
 from .errors import ReaderStateError, UnsupportedFeatureError
 from .profiles import ProcessorProfile
 from .results import Diagnostic, IOCondition
@@ -281,6 +283,26 @@ class FormattedSource:
         Always True.
     """
 
+    _profile: ProcessorProfile
+    _modes: ConnectionModes
+    _identity: str | None
+    _adapter: _StreamAdapter | None
+    _records: tuple[str, ...] | None
+    _internal_scalar: bool | None
+    _owned: bool
+    _capabilities: SourceCapabilities
+    _current: SourceRecord | None
+    _column: int
+    _next_index: int
+    _endfile: EndfileState
+    _condition: IOCondition
+    _aborted: bool
+    _scan_position: FilePosition | None
+    _scan_excerpt: str
+    _replay: tuple[SourceRecord, int, int] | None
+    _record_units: int
+    _state: ReaderState
+
     form = "formatted"
     access = "sequential"
     advancing = True
@@ -314,7 +336,15 @@ class FormattedSource:
         raise TypeError("use FormattedSource.open(), from_stream() or internal()")
 
     @classmethod
-    def _create(cls, profile, modes, identity, adapter, records, owned):
+    def _create(
+        cls,
+        profile: ProcessorProfile,
+        modes: ConnectionModes | None,
+        identity: str | None,
+        adapter: _StreamAdapter | None,
+        records: tuple[str, ...] | None,
+        owned: bool,
+    ) -> FormattedSource:
         obj = object.__new__(cls)
         obj._profile = profile
         obj._modes = ConnectionModes.from_profile(profile) if modes is None else modes
@@ -485,6 +515,7 @@ class FormattedSource:
         TypeError, ValueError
             Records or connection arguments are invalid.
         """
+        frozen: tuple[str, ...]
         selected = _profile(profile, external=False)
         if isinstance(records, str):
             frozen = (records,)
@@ -646,9 +677,9 @@ class FormattedSource:
         self._state = self._state.begin()
 
     def _external_record(self) -> SourceRecord | None:
-        adapter = self._adapter
+        adapter = cast(_StreamAdapter, self._adapter)
         start = adapter.boundary
-        units = []
+        units: list[str] = []
         terminator = ""
         while True:
             self._scan_position = self._position(
@@ -701,12 +732,14 @@ class FormattedSource:
         ReaderStateError
             No transfer is active, a condition is pending, or the stream was moved.
         """
+        adapter = cast(_StreamAdapter, self._adapter)
         self._require(ReaderLifecycle.EXECUTING)
         if self._condition is not IOCondition.OK:
             raise ReaderStateError(
                 "complete the current condition before requesting another record"
             )
         self._check_stream()
+        record: SourceRecord | None
         detection = self._boundary_position()
         self._scan_position = None
         self._scan_excerpt = ""
@@ -719,7 +752,7 @@ class FormattedSource:
                 self._replay = None
                 self._next_index = record.index
             elif self._records is None:
-                self._record_units = self._adapter.boundary.units
+                self._record_units = adapter.boundary.units
                 record = self._external_record()
             elif self._next_index > len(self._records):
                 record = None
@@ -792,12 +825,13 @@ class FormattedSource:
         condition to the next acquisition. Empty formatted input and PAD=NO
         instead detect it while finishing the statement.
         """
+        adapter = cast(_StreamAdapter, self._adapter)
         self._require(ReaderLifecycle.EXECUTING)
         self._check_stream()
         previous = ""
         try:
             while True:
-                unit = self._adapter.unit()[0]
+                unit = adapter.unit()[0]
                 if not unit:
                     if detect_endfile:
                         return self.next_record()
@@ -1123,9 +1157,10 @@ class FormattedSource:
         OSError, TypeError, ValueError
             Stream repositioning fails; the source is left requiring recovery.
         """
+        adapter = cast(_StreamAdapter, self._adapter)
         self._positionable(self.capabilities.rewind)
         try:
-            self._adapter.rewind()
+            adapter.rewind()
         except (OSError, TypeError, ValueError):
             self._state = ReaderState(
                 ReaderLifecycle.RECOVERY_REQUIRED, FilePosition.indeterminate()
@@ -1155,6 +1190,7 @@ class FormattedSource:
         OSError, TypeError, ValueError
             Repositioning fails; position becomes indeterminate and recovery is needed.
         """
+        adapter = cast(_StreamAdapter, self._adapter)
         self._positionable(self.capabilities.backspace)
         self._require(ReaderLifecycle.READY)
         self._check_stream()
@@ -1165,19 +1201,19 @@ class FormattedSource:
         boundary_units = (
             self._replay[2] + self._replay[1]
             if self._replay is not None
-            else self._adapter.boundary.units
+            else adapter.boundary.units
         )
         try:
-            self._adapter.rewind()
+            adapter.rewind()
             record_index = candidate_index = 1
-            candidate = self._adapter.origin
+            candidate = adapter.origin
             pending_lf = None
             previous = ""
             # The verified GNU representation searches LF boundaries before the
             # final unit. Rescan with constant history and exact checkpoints;
             # this also reproduces its lone-CR extension's BACKSPACE behavior.
-            while self._adapter.boundary.units != boundary_units:
-                unit, _, after = self._adapter.unit()
+            while adapter.boundary.units != boundary_units:
+                unit, _, after = adapter.unit()
                 if not unit:
                     raise OSError("source changed while locating the previous record")
                 unit.encode("latin-1", errors="strict")
@@ -1189,7 +1225,7 @@ class FormattedSource:
                 if unit == "\n":
                     pending_lf = (after, record_index)
                 previous = unit
-            self._adapter.restore(candidate)
+            adapter.restore(candidate)
             self._reset()
             self._next_index = candidate_index
             self._state = ReaderState(position=self._boundary_position())
@@ -1221,10 +1257,11 @@ class FormattedSource:
         Return None. Repeated close is harmless. Raise ReaderStateError during an
         active transfer; context-manager exit aborts such a transfer before closing.
         """
+        adapter = cast(_StreamAdapter, self._adapter)
         state = self._state.close()
         if self._state.lifecycle is not ReaderLifecycle.CLOSED and self._owned:
             try:
-                self._adapter.stream.close()
+                adapter.stream.close()
             finally:
                 self._state = state
                 self._current = None

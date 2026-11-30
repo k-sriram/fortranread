@@ -1,12 +1,20 @@
 """Explicit format execution on the shared statement, record and value services."""
 
+from __future__ import annotations
+
 from dataclasses import replace
+from typing import cast
 
 from ._complex import ComplexInfo, ComplexValue
 from ._execution import _Statement, _Stop
+from ._real import RealInfo, RealNaN
 from .binary import BinaryConverter
-from .conversion import ConversionContext, TextConverter
-from .types import Character, _component_type
+from .conversion import ConversionContext, ConversionResult, TextConverter
+from .formats import Format, _Edit
+from .plans import ReadPlan
+from .results import ReadResult
+from .sources import ConnectionModes, FormattedSource, SourceRecord
+from .types import Character, DestinationType, ResolvedType, _component_type
 
 _MODES = {
     "BN": ("blank", "NULL"),
@@ -23,18 +31,26 @@ _MODES = {
 
 
 class _Formatted:
-    def __init__(self, statement, format, modes):
+    def __init__(
+        self,
+        statement: _Statement[FormattedSource],
+        format: Format,
+        modes: ConnectionModes,
+    ) -> None:
         self.statement = statement
         self.source = statement.source
         self.format = format
         self.modes = modes
         self.virtual_padding = False
-        self.converters = {}
+        self.converters: dict[
+            DestinationType | tuple[DestinationType, ConversionContext],
+            TextConverter | BinaryConverter,
+        ] = {}
         self.scale = 0
-        self.complex_parts = []
+        self.complex_parts: list[ConversionResult] = []
         self.reset_cursor()
 
-    def reset_cursor(self):
+    def reset_cursor(self) -> None:
         # GNU distinguishes consumed field units, physical position (including
         # a consumed terminator), and pending virtual skips. Backward tabbing
         # can leave EOR active at an earlier physical column. Keep these apart
@@ -44,13 +60,13 @@ class _Formatted:
         ) = 0
         self.started = False
 
-    def start_cursor(self):
+    def start_cursor(self) -> None:
         if not self.started:
-            self.left_limit = self.source.position.column - 1
+            self.left_limit = cast(int, self.source.position.column) - 1
             self.physical = self.left_limit
             self.started = True
 
-    def record(self):
+    def record(self) -> None:
         if self.source.current_record is None:
             if (
                 self.source.capabilities.internal
@@ -66,7 +82,7 @@ class _Formatted:
                 return
             # Internal positioning can precede acquisition of the actual record.
             skipped = (
-                self.source.position.column - 1
+                cast(int, self.source.position.column) - 1
                 if self.source.capabilities.internal
                 else 0
             )
@@ -75,7 +91,7 @@ class _Formatted:
                 self.source.skip(skipped)
         self.start_cursor()
 
-    def retain_unread(self):
+    def retain_unread(self) -> None:
         record = self.source.current_record
         if (
             self.seen_eor
@@ -85,12 +101,12 @@ class _Formatted:
         ):
             self.source._replay_record(self.physical)
 
-    def move_right(self, count):
+    def move_right(self, count: int) -> None:
         source = self.source
         length = (
-            source.record_length
+            cast(int, source.record_length)
             if source.capabilities.internal
-            else len(source.current_record.text)
+            else len(cast(SourceRecord, source.current_record).text)
         )
         available = max(0, length - self.physical)
         if source.capabilities.internal:
@@ -98,7 +114,7 @@ class _Formatted:
         elif self.seen_eor:
             moved = 0
         else:
-            record = source.current_record
+            record = cast(SourceRecord, source.current_record)
             if self.modes.pad == "NO" and not record.terminator and count >= available:
                 self.statement.record()
             moved = min(count, available)
@@ -109,22 +125,24 @@ class _Formatted:
         self.physical += moved
         self.used += moved
 
-    def position(self, edit):
+    def position(self, edit: _Edit) -> None:
         source = self.source
         if not source.capabilities.internal:
             self.record()
         self.start_cursor()
         if edit.code in ("X", "TR"):
-            count = edit.repeat if edit.code == "X" else edit.width
+            count = edit.repeat if edit.code == "X" else cast(int, edit.width)
             self.pending = self.used + count - self.furthest
             self.move_right(count)
             source.skip(count)
         else:
             target = (
-                edit.width - 1 if edit.code == "T" else max(0, self.used - edit.width)
+                cast(int, edit.width) - 1
+                if edit.code == "T"
+                else max(0, self.used - cast(int, edit.width))
             )
             if edit.code == "TL" and self.used == 0:
-                self.pending = max(0, self.pending - edit.width)
+                self.pending = max(0, self.pending - cast(int, edit.width))
             delta = target - self.used
             self.pending = max(0, self.pending + target - self.furthest)
             if delta:
@@ -144,7 +162,7 @@ class _Formatted:
                     source.skip(delta)
         self.furthest = max(self.furthest, self.used)
 
-    def advance(self, count=1):
+    def advance(self, count: int = 1) -> None:
         self.retain_unread()
         if self.source.internal_scalar:
             self.source.finish_internal_record(count)
@@ -166,7 +184,7 @@ class _Formatted:
         self.virtual_padding = False
         self.reset_cursor()
 
-    def field(self, edit, destination):
+    def field(self, edit: _Edit, destination: ResolvedType) -> None:
         source = self.source
         if (
             destination.family == "logical"
@@ -187,10 +205,10 @@ class _Formatted:
         position = source.position
         storage_a = edit.code == "A" and destination.family == "real"
         length = destination.storage_bits // 8 if storage_a else destination.length
-        width = length if edit.width is None else edit.width
+        width = cast(int, length if edit.width is None else edit.width)
         record = source.current_record
         record_text = record.text if record is not None else ""
-        offset = position.column - 1
+        offset = cast(int, position.column) - 1
         window = "" if self.seen_eor else record_text[offset : offset + width]
         end = (
             window.find(",")
@@ -213,7 +231,7 @@ class _Formatted:
                 and self.modes.pad == "NO"
                 and not self.virtual_padding
             ):
-                if not record.terminator:
+                if not cast(SourceRecord, record).terminator:
                     # A physically unterminated short field detects EOF.
                     self.statement.record()
                 self.statement.fail(
@@ -259,20 +277,20 @@ class _Formatted:
             # GNU's legacy A input transfers character units into real storage.
             # Reuse character field sizing and exact primitive representation.
             character = TextConverter(
-                Character(length), profile=source.profile, context=context
+                Character(cast(int, length)), profile=source.profile, context=context
             ).convert(text)
             if destination.declaration not in self.converters:
                 self.converters[destination.declaration] = BinaryConverter(destination)
             self.statement.convert(
-                self.converters[destination.declaration],
-                character.value.encode("latin-1"),
+                cast(BinaryConverter, self.converters[destination.declaration]),
+                cast(str, character.value).encode("latin-1"),
                 position,
             )
             return
         if key not in self.converters:
             self.converters[key] = TextConverter(destination, context=context)
         converted = self.statement.convert(
-            self.converters[key],
+            cast(TextConverter, self.converters[key]),
             text,
             position,
             assign=self.statement.component is None,
@@ -282,8 +300,13 @@ class _Formatted:
             if len(self.complex_parts) == 2:
                 real, imag = self.complex_parts
                 self.statement.execution.assign(
-                    ComplexValue(real.value, imag.value),
-                    complex=ComplexInfo(real.real, imag.real),
+                    ComplexValue(
+                        cast(float | RealNaN, real.value),
+                        cast(float | RealNaN, imag.value),
+                    ),
+                    complex=ComplexInfo(
+                        cast(RealInfo, real.real), cast(RealInfo, imag.real)
+                    ),
                 )
                 self.statement.pending = None
                 self.statement.component = None
@@ -291,7 +314,7 @@ class _Formatted:
             else:
                 self.statement.component = "imag"
 
-    def transfer(self):
+    def transfer(self) -> bool:
         if not self.format.has_data and self.statement.next_destination() is not None:
             self.statement.fail(
                 "format has no data edit descriptor", category="format-reversion"
@@ -364,17 +387,20 @@ class _Formatted:
             self.advance()
             edits = self.format._edits(revert=True)
 
-    def complete(self):
+    def complete(self) -> bool:
         if self.source.capabilities.internal:
             if self.source.current_record is None:
                 self.source.finish_internal_record()
         else:
             self.record()  # An empty effective input list still skips a record.
-            if not self.source.current_record.terminator and (
+            if not cast(SourceRecord, self.source.current_record).terminator and (
                 self.modes.pad == "NO" or self.used == 0
             ):
                 self.statement.record()
-            if self.source.current_record.terminator == "\r" and not self.seen_eor:
+            if (
+                cast(SourceRecord, self.source.current_record).terminator == "\r"
+                and not self.seen_eor
+            ):
                 event = self.source._discard_to_lf(
                     detect_endfile=self.modes.pad == "NO" or self.used == 0
                 )
@@ -384,7 +410,9 @@ class _Formatted:
         return False
 
 
-def execute_formatted(source, plan, format, modes):
+def execute_formatted(
+    source: FormattedSource, plan: ReadPlan, format: Format, modes: ConnectionModes
+) -> ReadResult:
     """Execute one explicit-format READ for the reader facade.
 
     This internal engine interprets data edits, record controls and format

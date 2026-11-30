@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 from types import TracebackType
+from typing import cast
 
 from ._streams import _StreamAdapter
 from .errors import ReaderStateError, UnsupportedFeatureError
@@ -67,7 +68,7 @@ class UnformattedEvent:
             raise TypeError("transfer start must be a FilePosition")
 
 
-def _profile(profile):
+def _profile(profile: ProcessorProfile | None) -> ProcessorProfile:
     selected = ProcessorProfile.load() if profile is None else profile
     if not isinstance(selected, ProcessorProfile):
         raise TypeError("profile must be a ProcessorProfile")
@@ -101,6 +102,19 @@ class UnformattedSource:
         Formatted connection modes do not apply.
     """
 
+    _profile: ProcessorProfile
+    _adapter: _StreamAdapter
+    _owned: bool
+    _identity: str | None
+    _capabilities: SourceCapabilities
+    _index: int
+    _endfile: EndfileState
+    _condition: IOCondition
+    _active: bool
+    _remaining: int
+    _continued: bool
+    _state: ReaderState
+
     form = "unformatted"
     access = "sequential"
     advancing = True
@@ -128,7 +142,13 @@ class UnformattedSource:
         raise TypeError("use UnformattedSource.open() or from_stream()")
 
     @classmethod
-    def _create(cls, stream, profile, owned, identity):
+    def _create(
+        cls,
+        stream: BinaryStream,
+        profile: ProcessorProfile,
+        owned: bool,
+        identity: str | None,
+    ) -> UnformattedSource:
         if type(owned) is not bool:
             raise TypeError("owned must be bool")
         if identity is not None and not isinstance(identity, str):
@@ -251,7 +271,7 @@ class UnformattedSource:
         """Whether closing this source also closes its attached stream."""
         return self._owned
 
-    def _where(self):
+    def _where(self) -> FilePosition:
         return FilePosition(
             PositionKnowledge.KNOWN,
             record=self._index,
@@ -259,13 +279,13 @@ class UnformattedSource:
             endfile=self._endfile,
         )
 
-    def _require(self, lifecycle):
+    def _require(self, lifecycle: ReaderLifecycle) -> None:
         if self.state.lifecycle is not lifecycle:
             raise ReaderStateError(
                 f"source is {self.state.lifecycle.value}; expected {lifecycle.value}"
             )
 
-    def _check(self):
+    def _check(self) -> None:
         try:
             self._adapter.check_position()
         except (OSError, TypeError, ValueError, ReaderStateError):
@@ -276,12 +296,17 @@ class UnformattedSource:
                 "source changed outside the connection; explicitly resynchronize it"
             ) from None
 
-    def _update(self):
+    def _update(self) -> None:
         self._state = ReaderState(ReaderLifecycle.EXECUTING, self._where())
 
     def _event(
-        self, condition, message=None, *, excerpt=None, category="binary-record"
-    ):
+        self,
+        condition: IOCondition,
+        message: str | None = None,
+        *,
+        excerpt: str | None = None,
+        category: str = "binary-record",
+    ) -> UnformattedEvent:
         self._condition = condition
         if condition is IOCondition.ERROR:
             position = FilePosition.indeterminate()
@@ -303,7 +328,7 @@ class UnformattedSource:
         )
         return UnformattedEvent(condition, position, diagnostic=diagnostic)
 
-    def _exact(self, count):
+    def _exact(self, count: int) -> bytes:
         chunks = []
         while count:
             data = self._adapter.read_bytes(min(count, 65536))
@@ -313,7 +338,7 @@ class UnformattedSource:
             count -= len(data)
         return b"".join(chunks)
 
-    def _header(self):
+    def _header(self) -> UnformattedEvent:
         width = self.profile.binary_policy["record_marker_bytes"]
         data = self._exact(width)
         if not data:
@@ -344,7 +369,7 @@ class UnformattedSource:
         self._active = False
         self._state = self._state.begin()
 
-    def _executing(self):
+    def _executing(self) -> None:
         self._require(ReaderLifecycle.EXECUTING)
         if self._condition is not IOCondition.OK:
             raise ReaderStateError(
@@ -558,7 +583,7 @@ class UnformattedSource:
         self._active = False
         self._state = self._state.abort()
 
-    def _positionable(self, supported):
+    def _positionable(self, supported: bool) -> None:
         if self.state.lifecycle in (ReaderLifecycle.EXECUTING, ReaderLifecycle.CLOSED):
             raise ReaderStateError("cannot reposition an executing or closed source")
         if not supported:
@@ -628,8 +653,8 @@ class UnformattedSource:
             self._state = ReaderState(position=self._where())
             return self.position
         width = self.profile.binary_policy["record_marker_bytes"]
-        origin = self._adapter.origin.offset
-        cursor = self._adapter.boundary.offset
+        origin = cast(int, self._adapter.origin.offset)
+        cursor = cast(int, self._adapter.boundary.offset)
         try:
             while cursor > origin:
                 if cursor - width < origin:

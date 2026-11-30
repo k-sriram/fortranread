@@ -1,15 +1,12 @@
 """Typed Fortran sequential input, record sources, positioning and conversion."""
 
 from ._complex import ComplexInfo, ComplexValue
-from ._real import RealNaN
+from ._real import RealClass, RealInfo, RealNaN, RoundingMode
 from ._sentinels import UNCHANGED, UNDEFINED
 from .binary import BinaryConverter
 from .conversion import (
     ConversionContext,
     ConversionResult,
-    RealClass,
-    RealInfo,
-    RoundingMode,
     TextConverter,
     convert_text,
     round_decimal,

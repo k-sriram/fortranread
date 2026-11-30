@@ -230,19 +230,20 @@ Python blocks in an isolated install with no compiler or runtime dependencies.
 
 ## API and typed consumer contracts
 
-`tests/unit/test_api_annotations.py` checks annotations for public calls,
+`tests/unit/test_api_annotations.py` requires annotations for every library
+function, including private and nested helpers. It also checks public calls,
 properties and data fields, explicit reader controls and documentation of all
 root exports. `tests/unit/test_policy_binding.py` verifies that changed build,
 runtime, environment, flags, models/defaults or adapter evidence cannot inherit
 baseline conversion/engine support. Equivalent renamed captures keep their
 binding without loading a compiler or following provenance paths.
 
-`python tools/check_typing.py` runs strict mypy checks on the runnable
-`examples/typed_api.py`, `examples/complex_reads.py` and
+`python tools/check_typing.py` runs strict mypy checks on the library under
+`src/fortranread`, the runnable `examples/typed_api.py`, `examples/complex_reads.py` and
 `tests/typing/contracts.py`, then requires each of the 24 marked invalid calls
 to fail with its expected diagnostic code. CI pins mypy 2.4.1. The
-consumer gate uses imported source annotations, not Any substitutes. Internal
-implementation diagnostics are outside that gate. Mypy is a development extra;
+gate checks implementation bodies and uses source annotations for consumers.
+Mypy is a development extra;
 ordinary annotation and behavior tests need no static checker.
 
 M9 validation on CPython 3.11.0 Windows x86-64: 9,791 compiler-independent

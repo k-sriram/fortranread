@@ -11,6 +11,7 @@ from ._real import RealNaN
 from ._sentinels import _Marker
 
 StateMarker: TypeAlias = Literal[_Marker.UNCHANGED, _Marker.UNDEFINED]
+_DefinedValue: TypeAlias = int | float | bool | str | RealNaN | ComplexValue
 ScalarValue: TypeAlias = int | float | bool | str | RealNaN | ComplexValue | StateMarker
 ReadValue: TypeAlias = ScalarValue | tuple["ReadValue", ...]
 InitialValue: TypeAlias = (

@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass, field
+from typing import Literal, NoReturn, cast, overload
 
 from .errors import UnsupportedFeatureError
 
@@ -21,7 +22,7 @@ class _Edit:
 
 @dataclass(frozen=True)
 class _Group:
-    items: tuple
+    items: tuple[_Edit | _Group, ...]
     repeat: int = 1
 
 
@@ -31,21 +32,32 @@ _DATA = {"A", "I", "L"} | _REAL
 
 
 class _Parser:
-    def __init__(self, text):
+    def __init__(self, text: str) -> None:
         if not isinstance(text, str):
             raise TypeError("format specification must be a string")
         self.text = "".join(c for c in text.upper() if c not in " \t\r\n")
         self.index = 0
 
-    def peek(self):
+    def peek(self) -> str:
         return self.text[self.index : self.index + 1]
 
-    def invalid(self, message):
+    def invalid(self, message: str) -> NoReturn:
         raise ValueError(
             f"invalid input format at normalized column {self.index + 1}: {message}"
         )
 
-    def number(self, *, required=False, positive=True):
+    @overload
+    def number(self, *, required: Literal[True], positive: bool = True) -> int: ...
+
+    @overload
+    def number(
+        self, *, required: Literal[False] = False, positive: bool = True
+    ) -> int | None: ...
+
+    @overload
+    def number(self, *, required: bool, positive: bool = True) -> int | None: ...
+
+    def number(self, *, required: bool = False, positive: bool = True) -> int | None:
         start = self.index
         while self.peek() and self.peek() in "0123456789":
             self.index += 1
@@ -63,7 +75,7 @@ class _Parser:
             self.invalid("repeat counts, field widths and positions must be positive")
         return value
 
-    def group(self, depth=0):
+    def group(self, depth: int = 0) -> tuple[_Edit | _Group, ...]:
         if depth > 100:
             raise UnsupportedFeatureError(
                 "format nesting deeper than 100 groups is unsupported"
@@ -71,7 +83,8 @@ class _Parser:
         if self.peek() != "(":
             self.invalid("expected '('")
         self.index += 1
-        items = []
+        items: list[_Edit | _Group] = []
+        item: _Edit | _Group
         if self.peek() == ")" and depth == 0:
             self.index += 1
             return tuple(items)
@@ -119,7 +132,7 @@ class _Parser:
                             )
                         self.index += 1
                         digits = self.number(required=True, positive=False)
-                    if code == "I" and digits > width:
+                    if code == "I" and digits > cast(int, width):
                         self.invalid("minimum integer digits exceed the field width")
                     if code in ("E", "EN", "ES", "G") and self.peek() == "E":
                         self.index += 1
@@ -167,7 +180,7 @@ class _Parser:
                 self.invalid("expected ',' or ')'")
 
 
-def _edits(items) -> Iterator[_Edit]:
+def _edits(items: tuple[_Edit | _Group, ...]) -> Iterator[_Edit]:
     for item in items:
         if isinstance(item, _Group):
             for _ in range(item.repeat):
@@ -179,7 +192,7 @@ def _edits(items) -> Iterator[_Edit]:
                 yield item
 
 
-def _has_data(items):
+def _has_data(items: tuple[_Edit | _Group, ...]) -> bool:
     return any(
         _has_data(item.items) if isinstance(item, _Group) else item.code in _DATA
         for item in items
@@ -223,8 +236,8 @@ class Format:
     """
 
     text: str
-    _items: tuple = field(repr=False)
-    _reversion: tuple = field(repr=False)
+    _items: tuple[_Edit | _Group, ...] = field(repr=False)
+    _reversion: tuple[_Edit | _Group, ...] = field(repr=False)
 
     def __init__(self, specification: str) -> None:
         """Parse a complete explicit input format.
@@ -255,7 +268,7 @@ class Format:
         object.__setattr__(self, "_items", items)
         object.__setattr__(self, "_reversion", items[last_group:])
 
-    def _edits(self, *, revert=False):
+    def _edits(self, *, revert: bool = False) -> Iterator[_Edit]:
         return _edits(self._reversion if revert else self._items)
 
     @property

@@ -5,9 +5,10 @@ from __future__ import annotations
 import codecs
 import io
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, cast
 
 from .errors import ReaderStateError, UnsupportedFeatureError
+from .typing import StreamCookie
 
 
 @dataclass(frozen=True)
@@ -61,7 +62,7 @@ class _Checkpoint:
 
 
 class _StreamAdapter:
-    def __init__(self, stream: Any, policy: TextStreamPolicy | None):
+    def __init__(self, stream: Any, policy: TextStreamPolicy | None) -> None:
         if not callable(getattr(stream, "read", None)):
             raise TypeError("stream must provide read(size)")
         if getattr(stream, "closed", False):
@@ -84,7 +85,7 @@ class _StreamAdapter:
             raise UnsupportedFeatureError(
                 "text stream encoding disagrees with its Latin-1 policy"
             )
-        self.stream = stream
+        self.stream: Any = stream
         self.text = policy is not None
         seekable = getattr(stream, "seekable", None)
         self.seekable = seekable() if seekable is not None else False
@@ -102,19 +103,19 @@ class _StreamAdapter:
         self.boundary = self.origin
         self._pending: tuple[str, _Checkpoint, _Checkpoint] | None = None
 
-    def _tell(self):
+    def _tell(self) -> StreamCookie:
         cookie = self.stream.tell()
         if type(cookie) not in (int, str, bytes):
             raise TypeError("stream positions must be integer, string or bytes cookies")
         if not self.text and (type(cookie) is not int or cookie < 0):
             raise TypeError("binary stream positions must be nonnegative byte offsets")
-        return cookie
+        return cast(StreamCookie, cookie)
 
     def _checkpoint(self) -> _Checkpoint:
         return (
             _Checkpoint(cookie=self._expected, units=self._units)
             if self.text
-            else _Checkpoint(offset=self._expected, units=self._units)
+            else _Checkpoint(offset=cast(int | None, self._expected), units=self._units)
         )
 
     def check_position(self) -> None:
@@ -185,9 +186,11 @@ class _StreamAdapter:
             raise UnsupportedFeatureError(
                 "byte positioning requires a seekable binary adapter"
             )
-        if type(offset) is not int or offset < self.origin.offset:
+        if type(offset) is not int or offset < cast(int, self.origin.offset):
             raise ValueError("byte position precedes the connected view")
-        self.restore(_Checkpoint(offset=offset, units=offset - self.origin.offset))
+        self.restore(
+            _Checkpoint(offset=offset, units=offset - cast(int, self.origin.offset))
+        )
 
     def skip_bytes(self, count: int) -> None:
         if self.text or self._pending is not None:
@@ -198,7 +201,7 @@ class _StreamAdapter:
             raise ValueError("byte count must be a nonnegative integer")
         self.check_position()
         if self.seekable:
-            self.seek_bytes(self._expected + count)
+            self.seek_bytes(cast(int, self._expected) + count)
             return
         while count:
             data = self.read_bytes(min(count, 65536))

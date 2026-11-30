@@ -1,11 +1,13 @@
 """Explicit destination declarations and validation of existing target values."""
 
+from __future__ import annotations
+
 import math
 import struct
 import sys
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, TypeAlias, cast
 
 from ._complex import ComplexValue
 from ._real import RealNaN
@@ -48,19 +50,22 @@ class ResolvedType:
     def __post_init__(self) -> None:
         """Validate declaration/profile agreement and exact value-carrier support."""
         require_descriptor(self.declaration)
+        declaration = cast(_Descriptor, self.declaration)
         if not isinstance(self.profile, ProcessorProfile):
             raise TypeError("profile must be a ProcessorProfile")
         family = _FAMILIES[type(self.declaration)]
         expected_kind = (
             self.profile.catalogue["double_precision"]
-            if type(self.declaration) is DoublePrecision
+            if isinstance(declaration, DoublePrecision)
             else (
-                self.declaration.kind
-                if self.declaration.kind is not None
+                declaration.kind
+                if declaration.kind is not None
                 else self.profile.catalogue.get(f"default_{family}")
             )
         )
-        expected_length = self.declaration.length if family == "character" else None
+        expected_length = (
+            cast(Character, declaration).length if family == "character" else None
+        )
         if (self.family, self.kind, self.length) != (
             family,
             expected_kind,
@@ -83,8 +88,8 @@ class ResolvedType:
     def storage_bits(self) -> int:
         """Total storage in bits, including character units and complex components."""
         if self.family == "character":
-            return self.model["unit_bits"] * self.length
-        return self.model["storage_bits"]
+            return cast(int, self.model["unit_bits"]) * cast(int, self.length)
+        return cast(int, self.model["storage_bits"])
 
     def validate_initial(self, value: ScalarValue) -> ScalarValue:
         """Validate an already stored value without parsing or rounding it.
@@ -160,8 +165,8 @@ class ResolvedType:
                     "real carriers require an IEEE binary64 Python float"
                 )
             try:
-                converted = float(value)
-                if type(value) is int and (
+                converted = float(cast(int | float, value))
+                if isinstance(value, int) and (
                     not math.isfinite(converted) or int(converted) != value
                 ):
                     raise ValueError(
@@ -218,12 +223,13 @@ class DestinationType:
         if not isinstance(profile, ProcessorProfile):
             raise TypeError("profile must be a ProcessorProfile")
         family = _FAMILIES[type(self)]
-        if type(self) is DoublePrecision:
+        declaration = cast(_Descriptor, self)
+        if isinstance(declaration, DoublePrecision):
             kind = profile.catalogue["double_precision"]
         else:
             kind = (
-                self.kind
-                if self.kind is not None
+                declaration.kind
+                if declaration.kind is not None
                 else profile.catalogue.get(f"default_{family}")
             )
         if kind not in profile.declaration_kinds(family):
@@ -235,7 +241,7 @@ class DestinationType:
             profile,
             family,
             kind,
-            self.length if type(self) is Character else None,
+            declaration.length if isinstance(declaration, Character) else None,
         )
 
 
@@ -431,8 +437,13 @@ def require_descriptor(value: Any) -> DestinationType:
             "destination must be a library Integer, Real, DoublePrecision, Logical, "
             "Character or Complex instance"
         )
-    return value
+    return cast(DestinationType, value)
 
 
 def _component_type(resolved: ResolvedType) -> ResolvedType:
     return Real(resolved.model["component_kind"]).resolve(resolved.profile)
+
+
+_Descriptor: TypeAlias = (
+    Integer | Real | DoublePrecision | Logical | Character | Complex
+)

@@ -6,6 +6,7 @@ from collections.abc import Sequence
 from dataclasses import replace
 from pathlib import Path
 from types import TracebackType
+from typing import cast
 
 from .binary import execute_unformatted
 from .errors import ReaderStateError, UnsupportedFeatureError
@@ -27,7 +28,7 @@ from .typing import BinaryStream, ReadValue, ScalarValue, TextStream
 from .unformatted import UnformattedSource
 
 
-def _connection(form, access, advancing):
+def _connection(form: str, access: str, advancing: bool) -> str:
     if not isinstance(form, str) or not isinstance(access, str):
         raise TypeError("form and access must be strings")
     if type(advancing) is not bool:
@@ -94,6 +95,8 @@ class FortranReader:
     >>> values
     (2, 1.0)
     """
+
+    _source: FormattedSource | UnformattedSource
 
     def __init__(
         self,
@@ -215,7 +218,10 @@ class FortranReader:
                     "input"
                 )
             obj._source = UnformattedSource.from_stream(
-                stream, profile=profile, owned=owned, identity=identity
+                cast(BinaryStream, stream),
+                profile=profile,
+                owned=owned,
+                identity=identity,
             )
         else:
             obj._source = FormattedSource.from_stream(
@@ -313,7 +319,7 @@ class FortranReader:
         """Descriptive source label, or None for an anonymous connection."""
         return self._source.identity
 
-    def _idle(self):
+    def _idle(self) -> None:
         if self._busy:
             raise ReaderStateError("a dependency cannot re-enter its reader")
 
@@ -510,14 +516,17 @@ class FortranReader:
         require_descriptor(descriptor)
         if count == 0:
             descriptor.resolve(self.profile)
-        return self.read(
-            *((descriptor,) * count),
-            initial=initial,
-            format=format,
-            decimal=decimal,
-            blank=blank,
-            pad=pad,
-            rounding=rounding,
+        return cast(
+            tuple[ScalarValue, ...],
+            self.read(
+                *((descriptor,) * count),
+                initial=initial,
+                format=format,
+                decimal=decimal,
+                blank=blank,
+                pad=pad,
+                rounding=rounding,
+            ),
         )
 
     def execute(
@@ -590,7 +599,7 @@ class FortranReader:
                 )
             self._busy = True
             try:
-                return execute_unformatted(self._source, plan)
+                return execute_unformatted(cast(UnformattedSource, self._source), plan)
             finally:
                 self._busy = False
         if not isinstance(format, (str, Format)):
@@ -609,7 +618,10 @@ class FortranReader:
             raise UnsupportedFeatureError(
                 f"this processor build has no verified {operation} engine"
             )
-        if self.modes.encoding.upper() not in ("UNKNOWN", "DEFAULT"):
+        if cast(ConnectionModes, self.modes).encoding.upper() not in (
+            "UNKNOWN",
+            "DEFAULT",
+        ):
             raise UnsupportedFeatureError(
                 "only default-character encoding is implemented"
             )
@@ -623,12 +635,14 @@ class FortranReader:
             )
             if value is not None
         }
-        modes = replace(self.modes, **overrides)
+        modes = replace(cast(ConnectionModes, self.modes), **overrides)
         self._busy = True
         try:
             if parsed is None:
-                return execute_list(self._source, plan, modes)
-            return execute_formatted(self._source, plan, parsed, modes)
+                return execute_list(cast(FormattedSource, self._source), plan, modes)
+            return execute_formatted(
+                cast(FormattedSource, self._source), plan, parsed, modes
+            )
         finally:
             self._busy = False
 

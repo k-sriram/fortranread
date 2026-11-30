@@ -302,14 +302,13 @@ the type checker does not infer a heterogeneous tuple shape from a runtime
 descriptor list. Semantic checks still enforce exact kinds, field syntax,
 storage lengths, range, bool exclusion and capability combinations.
 
-`python tools/check_typing.py` checks the runnable typed and complex examples and
+`python tools/check_typing.py` checks every library module, the runnable typed
+and complex examples, and the
 [extension consumer examples](../tests/typing/contracts.py) in strict mypy
 mode, then requires all 24 intentionally invalid calls to produce their
-expected diagnostic codes. Imported implementation modules retain their
-annotations with `follow_imports="silent"`; their internal bodies are not an
-all-package strict-typing claim. The distinction from replacing imports with
-Any is described in the [mypy import documentation](https://mypy.readthedocs.io/en/stable/running_mypy.html).
-Annotation audits guard the exported boundary. The checker is a development
+expected diagnostic codes. Implementation bodies are checked in strict mode,
+including private helpers and nested functions. Annotation audits guard both
+complete library coverage and the exported boundary. The checker is a development
 dependency; installation and execution of the library need neither mypy nor a
 Fortran compiler.
 

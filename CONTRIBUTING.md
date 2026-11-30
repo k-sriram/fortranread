@@ -26,6 +26,12 @@ environment's interpreter:
 .\.venv\Scripts\python.exe -m pre_commit run --all-files
 ```
 
+Annotate every library function, including private helpers and nested functions.
+The typing command checks the implementation and strict consumers with mypy,
+then verifies that the invalid-call fixtures produce their expected errors.
+CI runs this command before building distributions. Runtime validation tests
+and development scripts are outside the library annotation requirement.
+
 Black formats Python code with an 88-column target and Python 3.11 syntax.
 isort sorts imports using its Black-compatible profile. The pre-commit hooks
 run isort before Black on staged Python files, fixing formatting automatically.
@@ -160,18 +166,18 @@ and workload reports and `--require-qualified` to require the matching tag too.
 Twine is a development/release dependency, not a reader runtime requirement.
 
 CI pins mypy 2.4.1 for reproducible qualification. The development extra accepts
-`mypy>=2.4.1,<3`. Qualify checker upgrades against both the strict consumers and
-the exact invalid-call diagnostics before updating the CI pin and development
+`mypy>=2.4.1,<3`. Qualify checker upgrades against the library, strict consumers
+and exact invalid-call diagnostics before updating the CI pin and development
 requirement together.
 
 After installing `.[dev]`, run `python tools/check_typing.py`. It checks
-`examples/typed_api.py`, `examples/complex_reads.py` and
-`tests/typing/contracts.py` in strict consumer mode,
+`src/fortranread`, `examples/typed_api.py`, `examples/complex_reads.py` and
+`tests/typing/contracts.py` in strict mode,
 then verifies the exact diagnostic codes for all marked negative examples in
 `tests/typing/invalid.py`. Do not suppress consumer errors or replace imported
-interfaces with Any. Internal imported implementation diagnostics are outside
-this consumer gate; normal runtime tests remain required. Public annotation
-audits also run under pytest without mypy. The checker is a development-only
+interfaces with Any. The gate checks implementation bodies as well as consumer
+calls; normal runtime tests remain required. Annotation coverage for every
+library function also runs under pytest without mypy. The checker is a development-only
 dependency and must not enter the runtime wheel requirements.
 
 Run `python tools/check_api.py` to compare the current public API with

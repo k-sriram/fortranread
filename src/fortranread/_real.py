@@ -1,8 +1,11 @@
 """Exact decimal-to-IEEE conversion, independent of host floating arithmetic."""
 
+from __future__ import annotations
+
 import struct
 from dataclasses import dataclass
 from enum import Enum
+from typing import cast
 
 
 class RoundingMode(str, Enum):
@@ -104,7 +107,7 @@ class RealNaN:
         return value_from_bits(int(self.bits, 16), self.storage_bits)
 
 
-def representation_bits(value, width):
+def representation_bits(value: float | RealNaN, width: int) -> str:
     """Return uppercase IEEE storage bits for an internal real carrier.
 
     Internal callers supply a validated binary width of 32 or 64. RealNaN
@@ -212,7 +215,7 @@ class _Rounded:
     subnormal_tie_carry: bool = False
 
 
-def mode(value) -> RoundingMode:
+def mode(value: RoundingMode | str) -> RoundingMode:
     """Normalize an internal rounding choice to a RoundingMode.
 
     Accept a RoundingMode or case-insensitive string. Raise TypeError for a
@@ -249,9 +252,12 @@ def value_from_bits(bits: int, width: int) -> float:
     Host conversion may quiet a signaling NaN; exact binary input retains a
     RealNaN carrier instead.
     """
-    return struct.unpack(
-        ">f" if width == 32 else ">d", bits.to_bytes(width // 8, "big")
-    )[0]
+    return cast(
+        float,
+        struct.unpack(">f" if width == 32 else ">d", bits.to_bytes(width // 8, "big"))[
+            0
+        ],
+    )
 
 
 def info(
@@ -259,10 +265,10 @@ def info(
     width: int,
     rounding: RoundingMode | None,
     *,
-    inexact=False,
-    overflow=False,
-    underflow=False,
-    deviation=None,
+    inexact: bool = False,
+    overflow: bool = False,
+    underflow: bool = False,
+    deviation: str | None = None,
 ) -> RealInfo:
     """Build internal RealInfo metadata from an IEEE bit pattern.
 

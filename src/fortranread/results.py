@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 from enum import Enum
-from typing import Literal
+from typing import Literal, cast
 
-from ._complex import ComplexInfo, _validate_metadata
-from ._real import RealInfo, representation_bits
+from ._complex import ComplexInfo, ComplexValue, _validate_metadata
+from ._real import RealInfo, RealNaN, representation_bits
 from ._sentinels import UNCHANGED, UNDEFINED, is_marker
 from .state import FilePosition, PositionKnowledge
 from .types import ResolvedType
@@ -144,7 +145,9 @@ class DestinationResult:
                 or self.assignment is not AssignmentState.ASSIGNED
             ):
                 raise ValueError("real metadata requires an assigned real destination")
-            bits = representation_bits(self.value, self.type.storage_bits)
+            bits = representation_bits(
+                cast(float | RealNaN, self.value), self.type.storage_bits
+            )
             if self.real.bits != bits:
                 raise ValueError(
                     "real metadata disagrees with the destination representation"
@@ -159,7 +162,9 @@ class DestinationResult:
                     "complex metadata requires an assigned complex destination"
                 )
             _validate_metadata(
-                self.value, self.complex, self.type.model["component_storage_bits"]
+                cast(ComplexValue, self.value),
+                self.complex,
+                self.type.model["component_storage_bits"],
             )
 
     @property
@@ -212,10 +217,13 @@ class GroupResult:
         """Nested child-value tuple or the marker for an unexpanded group."""
         if self.items is None:
             return self.marker
-        return tuple(item.value for item in self.items)
+        values: tuple[ReadValue, ...] = tuple(item.value for item in self.items)
+        return values
 
 
-def _validate_items(items: tuple, parent: DestinationPath = ()) -> None:
+def _validate_items(
+    items: tuple[DestinationResult | GroupResult, ...], parent: DestinationPath = ()
+) -> None:
     if type(items) is not tuple or any(
         not isinstance(item, (DestinationResult, GroupResult)) for item in items
     ):
@@ -351,7 +359,9 @@ class ReadResult:
     def destinations(self) -> tuple[DestinationResult, ...]:
         """Established scalar destinations in depth-first order."""
 
-        def walk(items):
+        def walk(
+            items: tuple[DestinationResult | GroupResult, ...],
+        ) -> Iterator[DestinationResult]:
             for item in items:
                 if isinstance(item, DestinationResult):
                     yield item
@@ -364,7 +374,9 @@ class ReadResult:
     def unexpanded_groups(self) -> tuple[GroupResult, ...]:
         """Depth-first tuple of groups whose expansion was never reached."""
 
-        def walk(items):
+        def walk(
+            items: tuple[DestinationResult | GroupResult, ...],
+        ) -> Iterator[GroupResult]:
             for item in items:
                 if isinstance(item, GroupResult):
                     if item.items is None:

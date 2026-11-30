@@ -73,10 +73,15 @@ addopts = ["--import-mode=importlib"]
 
 [tool.mypy]
 python_version = "3.11"
-files = ["examples/typed_api.py", "examples/complex_reads.py", "tests/typing/contracts.py"]
+files = [
+    "src/fortranread",
+    "examples/typed_api.py",
+    "examples/complex_reads.py",
+    "tests/typing/contracts.py",
+]
 mypy_path = "src"
 strict = true
-follow_imports = "silent"
+follow_imports = "normal"
 cache_dir = "build/mypy"
 
 [tool.black]

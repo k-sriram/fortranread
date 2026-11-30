@@ -1,5 +1,6 @@
 """Guard the annotations promised by the packaged py.typed public boundary."""
 
+import ast
 import inspect
 import typing
 from pathlib import Path
@@ -16,6 +17,30 @@ PROTOCOL_METHODS = {
     "__contains__",
 }
 SOURCE = Path(fr.__file__).resolve().parent
+
+
+def test_all_library_functions_have_complete_annotations():
+    """Include private helpers, nested functions and explicit magic methods."""
+    missing = []
+    for path in sorted(SOURCE.rglob("*.py")):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            args = node.args
+            parameters = args.posonlyargs + args.args + args.kwonlyargs
+            parameters += [p for p in (args.vararg, args.kwarg) if p is not None]
+            absent = [
+                p.arg
+                for p in parameters
+                if p.arg not in ("self", "cls") and p.annotation is None
+            ]
+            if node.returns is None:
+                absent.append("return")
+            if absent:
+                missing.append(
+                    (str(path.relative_to(SOURCE)), node.lineno, node.name, absent)
+                )
+    assert not missing, f"Library functions without complete annotations: {missing}"
 
 
 def public_functions():
