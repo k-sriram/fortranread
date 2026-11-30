@@ -1,0 +1,384 @@
+{
+  "check": "M14 functional correctness",
+  "command": {
+    "argv": [
+      "D:\\Projects\\fortranread\\.venv\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "tests",
+      "-c",
+      "D:\\Projects\\fortranread\\pyproject.toml",
+      "-q",
+      "-p",
+      "no:cacheprovider",
+      "--run-reference",
+      "--fortran-compiler",
+      "C:\\Users\\ksri9\\gcc\\bin\\gfortran.exe",
+      "--basetemp",
+      "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-functional-9lzwgqwp\\pytest-tmp",
+      "--junitxml",
+      "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-functional-9lzwgqwp\\pytest.xml"
+    ],
+    "completed_utc": "2026-11-30T10:14:11.290112+00:00",
+    "returncode": 0,
+    "started_utc": "2026-11-30T10:08:17.404319+00:00"
+  },
+  "compatibility_boundaries": {
+    "frozen_files_unchanged": 76,
+    "policy": "No runtime, frozen observations, policy bindings, boundary waivers or expected results were changed.",
+    "reviewed_logical_boundaries": [
+      {
+        "case_id": "s8675309-00249-formatted",
+        "case_sha256": "a51d1e25daf73947ada3d5c836c583930c965f7c4949b3263e151b6f3116705a",
+        "classification": "nonconforming-input-boundary",
+        "native": {
+          "array_preparation_sha256": "dd6d3a7412655e1dd12b9bc46e431fdff13277086ed265ff31172784147c0262",
+          "first_condition": "OK",
+          "first_iostat": "0",
+          "next_condition": "OK",
+          "next_hex": "hex:202E46414C53",
+          "value_1": "0",
+          "value_2": "0",
+          "value_3": "0"
+        },
+        "native_sha256": "2bc806a13033bddd1bc748a99dddef6b3de07d8bfedbd5e49144746d41149d46",
+        "profile_id": "gfortran-15.1.0-x86_64-w64-mingw32",
+        "python": {
+          "first_condition": "ERROR"
+        },
+        "verified": true
+      },
+      {
+        "case_id": "s8675309-00249-formatted",
+        "case_sha256": "a51d1e25daf73947ada3d5c836c583930c965f7c4949b3263e151b6f3116705a",
+        "classification": "nonconforming-input-boundary",
+        "native": {
+          "array_preparation_sha256": "dd6d3a7412655e1dd12b9bc46e431fdff13277086ed265ff31172784147c0262",
+          "first_condition": "OK",
+          "first_iostat": "0",
+          "next_condition": "OK",
+          "next_hex": "hex:202E46414C53",
+          "value_1": "0",
+          "value_2": "0",
+          "value_3": "0"
+        },
+        "native_sha256": "2bc806a13033bddd1bc748a99dddef6b3de07d8bfedbd5e49144746d41149d46",
+        "profile_id": "gfortran-15.1.0-x86_64-linux-gnu",
+        "python": {
+          "first_condition": "ERROR"
+        },
+        "verified": true
+      }
+    ],
+    "status": "preserved",
+    "unexpected_native_differences": 0
+  },
+  "fresh_linux": {
+    "artifacts": [
+      {
+        "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15368331733/zip",
+        "created_at": "2026-11-30T10:11:56Z",
+        "digest": "sha256:e42e575f722a1f2f3f0cdc3651f3e0fb76917901014edc857f9cd389031d8d3f",
+        "expired": false,
+        "expires_at": "2027-02-28T10:10:45Z",
+        "id": 15368331733,
+        "name": "gnu-linux-candidate",
+        "node_id": "MDg6QXJ0aWZhY3QxNTM2ODMzMTczMw==",
+        "size_in_bytes": 468216,
+        "updated_at": "2026-11-30T10:11:56Z",
+        "url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15368331733",
+        "workflow_run": {
+          "head_branch": "main",
+          "head_repository_id": 1474667630,
+          "head_sha": "d1cec457eaee129edb7805c2d7b173e8a3205c42",
+          "id": 46397526354,
+          "repository_id": 1474667630
+        }
+      }
+    ],
+    "conclusion": "success",
+    "head_sha": "d1cec457eaee129edb7805c2d7b173e8a3205c42",
+    "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46397526354",
+    "metadata_path": "linux-ci.json",
+    "required_steps": [
+      "Capture independently identified GNU Linux evidence",
+      "Verify the reviewed native Linux profile",
+      "Capture M13 generated reads independently for review",
+      "Capture M13 public input reads independently for review",
+      "Capture M13 expanded kinds and dependencies independently",
+      "Verify reviewed M13 Linux observations",
+      "Preserve captures and differences, including partial failures"
+    ],
+    "run_id": 46397526354
+  },
+  "fresh_windows": {
+    "compiler": {
+      "banner": "GNU Fortran (GCC) 15.1.0\r\nCopyright (C) 2025 Free Software Foundation, Inc.\r\nThis is free software; see the source for copying conditions.  There is NO\r\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+      "environment": {
+        "GFORTRAN_CONVERT_UNIT": null,
+        "GFORTRAN_DEFAULT_RECL": null,
+        "GFORTRAN_FORMATTED_BUFFER_SIZE": null,
+        "GFORTRAN_LIST_SEPARATOR": null,
+        "GFORTRAN_OPTIONAL_PLUS": null,
+        "GFORTRAN_STDERR_UNIT": null,
+        "GFORTRAN_STDIN_UNIT": null,
+        "GFORTRAN_STDOUT_UNIT": null,
+        "GFORTRAN_UNBUFFERED_ALL": null,
+        "GFORTRAN_UNBUFFERED_PRECONNECTED": null,
+        "GFORTRAN_UNFORMATTED_BUFFER_SIZE": null,
+        "LANG": "C.UTF-8",
+        "LC_ALL": "C.UTF-8",
+        "LC_NUMERIC": null
+      },
+      "executable": "C:\\Users\\ksri9\\gcc\\bin\\gfortran.exe",
+      "runtime": null,
+      "sha256": "f1acdb438d3ba6109391e697879e39c5358cfa31dd0b6256b089e1e0f6c99948",
+      "target": "x86_64-w64-mingw32",
+      "version": "15.1.0"
+    },
+    "completed_utc": "2026-11-30T10:16:50.530708+00:00",
+    "components": {
+      "binary": {
+        "cases": 79,
+        "diagnostic_differences": 0,
+        "path": "binary.json",
+        "provenance_changes": [],
+        "semantic_differences": 0,
+        "sha256": "8e682d4b2b9b64961068d1cfd36c8f10ba295d4d62846380d4835a4394e3bdc5",
+        "status": "passed"
+      },
+      "complex": {
+        "cases": 1698,
+        "diagnostic_differences": 0,
+        "path": "complex.json",
+        "provenance_changes": [],
+        "semantic_differences": 0,
+        "sha256": "c4e45afee9f27a4206ce27cf2a519d0670a852f4bc41a438543a27c290519cb3",
+        "status": "passed"
+      },
+      "conversion": {
+        "cases": 1287,
+        "diagnostic_differences": 0,
+        "path": "conversion.json",
+        "provenance_changes": [],
+        "semantic_differences": 0,
+        "sha256": "a999d5806b4b598b0f141fbf376ac47f03eae2819b34c9fa7ad5e148325dd15b",
+        "status": "passed"
+      },
+      "corpus": {
+        "cases": 3,
+        "diagnostic_differences": 0,
+        "path": "m13-corpus.json",
+        "provenance_changes": [],
+        "semantic_differences": 0,
+        "sha256": "7250b7ad8dfeb0f304f5393b4e534dc89453868f74254dcfbee13088847ef7cc",
+        "status": "passed"
+      },
+      "extended-formats": {
+        "cases": 2095,
+        "diagnostic_differences": 0,
+        "path": "extended-formats.json",
+        "provenance_changes": [],
+        "semantic_differences": 0,
+        "sha256": "7c67ca561118735ba20f501a8ded565f301958ceaf057705b464a91d3d516da0",
+        "status": "passed"
+      },
+      "formatted": {
+        "cases": 684,
+        "diagnostic_differences": 0,
+        "path": "formatted.json",
+        "provenance_changes": [],
+        "semantic_differences": 0,
+        "sha256": "29d7712e18f5655f31e4d263e947a6de55320e52c75dcce2113379d3d425a99d",
+        "status": "passed"
+      },
+      "generated": {
+        "cases": 512,
+        "diagnostic_differences": 0,
+        "path": "m13-generated.json",
+        "provenance_changes": [],
+        "semantic_differences": 0,
+        "sha256": "a491f54755fc3a07ec5f5e75d65cd60000e0c46935f115e6ecff11dfdf84a52c",
+        "status": "passed"
+      },
+      "generated-expanded": {
+        "cases": 564,
+        "diagnostic_differences": 0,
+        "path": "m13-generated-expanded.json",
+        "provenance_changes": [],
+        "semantic_differences": 0,
+        "sha256": "52599f6e442f1cdb35b94374b06f22182339862b24cc0d038629ad8625370235",
+        "status": "passed"
+      },
+      "list-directed": {
+        "cases": 346,
+        "diagnostic_differences": 0,
+        "path": "list-directed.json",
+        "provenance_changes": [],
+        "semantic_differences": 0,
+        "sha256": "8a9948c6e01625e8bbcce09820c68813eb0dbfd995750433fdc661c5019860b7",
+        "status": "passed"
+      },
+      "phase1": {
+        "cases": 448,
+        "diagnostic_differences": 0,
+        "path": "phase1.json",
+        "provenance_changes": [],
+        "semantic_differences": 0,
+        "sha256": "12fa23f329ebab1d8569cb9d953edd77e25cc351961c141dfb7cdfbf3adc4df4",
+        "status": "passed"
+      },
+      "processor": {
+        "cases": 22,
+        "diagnostic_differences": 0,
+        "path": "observations.json",
+        "provenance_changes": [],
+        "semantic_differences": 0,
+        "sha256": "b2de609c16156719aa652c3a825ecd67b79e455365ed85bee053a6a4604c1fd6",
+        "status": "passed"
+      },
+      "sources": {
+        "cases": 7,
+        "diagnostic_differences": 0,
+        "path": "source-sequences.json",
+        "provenance_changes": [],
+        "semantic_differences": 0,
+        "sha256": "111efc5f6cbae4154fdff551ea3b8ce57f1485eef50ab07d44277fefed1ee7a8",
+        "status": "passed"
+      }
+    },
+    "producer_imported_reader": false,
+    "profile_id": "gfortran-15.1.0-x86_64-w64-mingw32",
+    "schema_version": 1,
+    "started_utc": "2026-11-30T10:13:09.141493+00:00",
+    "status": "passed"
+  },
+  "local_bundle": {
+    "contents": "Full pytest log/JUnit and temporary native fixtures; independent Windows captures, command logs and differences; compiler/environment and input hashes; exact logical-boundary audit; fresh Linux run/job/step/artifact metadata; initial invocation diagnostic.",
+    "path": "build/verification/m14-functional-d1cec45.zip",
+    "sha256": "d4d2921d4cabb1048125137c2bf2a7942c72c186cdb01814efd5304d718a093c",
+    "size_bytes": 8341064
+  },
+  "profiles": [
+    {
+      "boundaries": [
+        {
+          "case_id": "s8675309-00249-formatted",
+          "case_sha256": "a51d1e25daf73947ada3d5c836c583930c965f7c4949b3263e151b6f3116705a",
+          "classification": "nonconforming-input-boundary",
+          "decision": "Do not reproduce a successful logical assignment from a wholly padded internal field. The typed contract requires a logical prefix within the field. Keep the native observation separate; no claim about its runtime mechanism or memory safety is made.",
+          "evidence": "The third G40.0 field begins beyond the first 80-character record, with no format reversion. Native returns three false values; the library rejects the empty logical field. Native GNU/Linux was subsequently characterized independently in the M13 review.",
+          "id": "gnu-internal-logical-exhaustion",
+          "native_sha256": "2bc806a13033bddd1bc748a99dddef6b3de07d8bfedbd5e49144746d41149d46",
+          "profile_id": "gfortran-15.1.0-x86_64-w64-mingw32",
+          "python": {
+            "first_condition": "ERROR"
+          }
+        }
+      ],
+      "id": "gfortran-15.1.0-x86_64-w64-mingw32",
+      "policy_id": "gnu-15.1.0-mingw32-v1",
+      "rounding": {
+        "COMPATIBLE": "NEAREST",
+        "DOWN": "NEAREST",
+        "NEAREST": "NEAREST",
+        "PROCESSOR_DEFINED": "NEAREST",
+        "UP": "NEAREST",
+        "ZERO": "NEAREST"
+      },
+      "suites": {
+        "corpus": {
+          "cases": 3,
+          "sha256": "b31340e8302fc0ebf76b117e9aa71f2d54c2dfc7c3dbc34690da196892b37848"
+        },
+        "generated": {
+          "cases": 512,
+          "sha256": "19ce6e60ede0d7c5419939297a9880c7dc840c3a9ef06638cc8349e354b1b9d4"
+        },
+        "generated-expanded": {
+          "cases": 564,
+          "sha256": "8d3a888152180aaf4ad953c20276c787ba91092195bb713b1baa4333b7bcb6e8"
+        }
+      }
+    },
+    {
+      "boundaries": [
+        {
+          "case_id": "s8675309-00249-formatted",
+          "case_sha256": "a51d1e25daf73947ada3d5c836c583930c965f7c4949b3263e151b6f3116705a",
+          "classification": "nonconforming-input-boundary",
+          "decision": "Do not reproduce a successful logical assignment from a wholly padded internal field. The typed contract requires a logical prefix within the field. Keep the native observation separate; no claim about its runtime mechanism or memory safety is made.",
+          "evidence": "Independently captured on the reviewed GNU/Linux build in native run 46302224151. The exact same exhausted internal logical field is accepted as three false values; the typed reader reports ERROR. No runtime mechanism or memory-safety claim is inferred.",
+          "id": "gnu-internal-logical-exhaustion",
+          "native_sha256": "2bc806a13033bddd1bc748a99dddef6b3de07d8bfedbd5e49144746d41149d46",
+          "profile_id": "gfortran-15.1.0-x86_64-linux-gnu",
+          "python": {
+            "first_condition": "ERROR"
+          }
+        }
+      ],
+      "id": "gfortran-15.1.0-x86_64-linux-gnu",
+      "policy_id": "gnu-15.1.0-linux-gnu-v1",
+      "rounding": {
+        "COMPATIBLE": "NEAREST",
+        "DOWN": "DOWN",
+        "NEAREST": "NEAREST",
+        "PROCESSOR_DEFINED": "NEAREST",
+        "UP": "UP",
+        "ZERO": "ZERO"
+      },
+      "suites": {
+        "corpus": {
+          "cases": 3,
+          "sha256": "d21eb03e6050d7becc0f77f826d267940844f3887669c444d8232cf830361e60"
+        },
+        "generated": {
+          "cases": 512,
+          "sha256": "2beb0d1472d7f7a00fd824df325277d7251dd98b1022928030f2c1b39464ab4b"
+        },
+        "generated-expanded": {
+          "cases": 564,
+          "sha256": "688fd17698d58f5f445f2cc6b13fd981d3491ef761d7028f12401cb41bbffeb3"
+        }
+      }
+    }
+  ],
+  "qualified_commit": "d1cec457eaee129edb7805c2d7b173e8a3205c42",
+  "regression": {
+    "failed": 0,
+    "frozen_files_unchanged": 76,
+    "native_windows_tests": [
+      "tests.generated.test_evidence::test_fresh_generated_native_capture",
+      "tests.generated.test_evidence::test_fresh_corpus_native_capture",
+      "tests.generated.test_expanded::test_fresh_expanded_native_capture",
+      "tests.generated.test_reduction::test_reduced_dependent_cases_remain_valid_native_probes",
+      "tests.reference.test_binary_reference::test_live_binary_fixtures_and_sequences_match_reviewed_evidence",
+      "tests.reference.test_complex_reference::test_live_complex_models_storage_and_sequences_match_reviewed_evidence",
+      "tests.reference.test_conversion_reference::test_live_conversion_capture_matches_reviewed_evidence",
+      "tests.reference.test_extended_format_reference::test_live_extended_formats_match_reviewed_evidence",
+      "tests.reference.test_formatted_reference::test_live_formatted_statements_match_reviewed_evidence",
+      "tests.reference.test_list_reference::test_live_list_statements_match_reviewed_evidence",
+      "tests.reference.test_live_reference::test_live_capture_matches_frozen_baseline",
+      "tests.reference.test_live_reference::test_compilation_failure_is_reported",
+      "tests.reference.test_live_reference::test_execution_failure_is_reported",
+      "tests.reference.test_live_reference::test_initial_state_metadata_drives_the_program",
+      "tests.reference.test_phase1_reference::test_live_phase1_witnesses_and_integration_match_reviewed_evidence",
+      "tests.reference.test_source_reference::test_source_sequences_match_compiler"
+    ],
+    "passed": 26423,
+    "profile_replay_groups": {
+      "tests.generated.test_evidence": 719,
+      "tests.generated.test_expanded": 1111,
+      "tests.generated.test_linux": 1830,
+      "tests.generated.test_reduction": 7,
+      "tests.generated.test_reviewed_workloads": 6,
+      "tests.generated.test_workloads": 8,
+      "tests.sequence.test_linux_evidence": 9935
+    },
+    "skipped": 0
+  },
+  "schema_version": 1,
+  "scope": "Functional correctness passed for the two named processor builds. This record does not complete the remaining 1.0 release checks or claim additional compiler support.",
+  "status": "passed",
+  "verified_utc": "2026-11-30T10:18:02.640133+00:00"
+}

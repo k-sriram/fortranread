@@ -1127,6 +1127,15 @@ artifacts agree and pass reproducible release gates.
 - [ ] Produce and inspect the 1.0 release candidate's wheel and source archive;
   document version/tagging and package-publication procedures.
 
+#### Functional correctness qualification
+
+The [functional correctness receipt](docs/verification/m14-functional-d1cec45.md)
+qualifies implementation commit `d1cec45`: 26,423 tests passed without skips,
+including all 16 live Windows checks, both profiles' generated/corpus replays,
+retained fresh Windows observations and fresh Linux native verification. All
+documented compatibility boundaries remain unchanged. This check is complete;
+the remaining M14 release acceptance items above remain pending.
+
 #### Acceptance
 
 M9-M13 pass, and every capability in the 1.0 scope has documented behavior and
