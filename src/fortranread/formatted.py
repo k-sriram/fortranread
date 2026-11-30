@@ -6,7 +6,6 @@ from ._complex import ComplexInfo, ComplexValue
 from ._execution import _Statement, _Stop
 from .binary import BinaryConverter
 from .conversion import ConversionContext, TextConverter
-from .results import IOCondition
 from .types import Character, _component_type
 
 _MODES = {

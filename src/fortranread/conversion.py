@@ -11,7 +11,6 @@ from dataclasses import dataclass
 
 from ._complex import ComplexInfo, ComplexValue, _validate_metadata
 from ._real import (
-    RealClass,
     RealInfo,
     RoundingMode,
     info,
