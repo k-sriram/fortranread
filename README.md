@@ -183,8 +183,9 @@ Running the Windows profile on another host does not establish native compiler
 agreement there.
 
 M13 is in progress. The [reliability evidence](docs/reliability.md) describes
-seeded generated reads, public LAPACK input decks and initial workload
-measurements, including reviewed boundaries and remaining qualification work.
+seeded reads and public input decks verified against both native profiles,
+reviewed cross-host workload measurements and exact compatibility boundaries.
+The final CI run of the newly added Linux regression gates remains pending.
 
 ## License
 

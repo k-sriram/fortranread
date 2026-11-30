@@ -67,7 +67,13 @@ def check(directory):
             "tests/generated/expanded_oracle.py", "tests/generated/expanded_replay.py",
             "tests/generated/test_expanded.py", "tests/generated/test_reduction.py",
             "tools/probe_generated_expanded.py", "tests/fixtures/reference/m13/windows/generated-expanded.json",
-            "docs/verification/m13-workload-sweep-windows.json"]
+            "docs/verification/m13-workload-sweep-windows.json", "tools/check_m13_capture.py",
+            "tests/generated/test_linux.py", "tests/generated/test_reviewed_workloads.py",
+            "docs/verification/m13-ci-0a5046a.json", "tests/fixtures/reference/m13/linux/manifest.json"]
+        required.extend(str(path.relative_to(ROOT)).replace("\\", "/") for path in
+                        (ROOT / "tests/fixtures/reference/m13/linux").glob("*.json"))
+        required.extend(str(path.relative_to(ROOT)).replace("\\", "/") for path in
+                        (ROOT / "docs/verification/m13-ci-0a5046a").glob("*.json"))
         required.extend(str(path.relative_to(ROOT)).replace("\\", "/") for path in
                         (ROOT / "tests/fixtures/reference/gnu-linux-15.1.0").glob("*.json"))
         for name in required:

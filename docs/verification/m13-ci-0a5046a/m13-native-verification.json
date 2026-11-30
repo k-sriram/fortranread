@@ -1,0 +1,29 @@
+{
+  "base_native_status": "passed",
+  "profile_id": "gfortran-15.1.0-x86_64-linux-gnu",
+  "schema_version": 1,
+  "status": "passed",
+  "suites": {
+    "corpus": {
+      "capture_sha256": "d21eb03e6050d7becc0f77f826d267940844f3887669c444d8232cf830361e60",
+      "cases": 3,
+      "differences": [],
+      "reviewed_sha256": "d21eb03e6050d7becc0f77f826d267940844f3887669c444d8232cf830361e60",
+      "status": "passed"
+    },
+    "generated": {
+      "capture_sha256": "2beb0d1472d7f7a00fd824df325277d7251dd98b1022928030f2c1b39464ab4b",
+      "cases": 512,
+      "differences": [],
+      "reviewed_sha256": "2beb0d1472d7f7a00fd824df325277d7251dd98b1022928030f2c1b39464ab4b",
+      "status": "passed"
+    },
+    "generated-expanded": {
+      "capture_sha256": "688fd17698d58f5f445f2cc6b13fd981d3491ef761d7028f12401cb41bbffeb3",
+      "cases": 564,
+      "differences": [],
+      "reviewed_sha256": "688fd17698d58f5f445f2cc6b13fd981d3491ef761d7028f12401cb41bbffeb3",
+      "status": "passed"
+    }
+  }
+}

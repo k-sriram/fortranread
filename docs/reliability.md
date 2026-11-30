@@ -1,10 +1,10 @@
 # Generated, corpus and workload evidence
 
 M13 extends the fixed semantic catalogues with reproducible generated recipes,
-public application inputs and measured reader workloads. This first increment
-has native Windows evidence. Generated coverage, dependency-aware reduction and
-local workload sweeps are implemented. Native GNU/Linux review and fresh
-cross-platform CI evidence remain prerequisites for completing M13.
+public application inputs and measured reader workloads. Native Windows and
+GNU/Linux evidence, dependency-aware reduction and cross-host workload sweeps
+are reviewed. The final CI run exercising the newly added Linux replay and
+native regression gates remains a prerequisite for completing M13.
 
 ## Generated comparisons
 
@@ -92,14 +92,39 @@ input, observation, response or processor does not inherit that review. The
 runtime mechanism and memory safety have not been established; the library
 does not search outside a logical field to reproduce this behavior.
 
-The original Windows campaign has 511 matching recipes and this one explicit
-boundary; all 564 expanded recipes match. There are no unexplained differences
-in either campaign. The GNU/Linux workflow collects both catalogues and the
-corpus recipes after verifying the existing native
-profile. Its M13 captures are independent, with `python_compared: false`; they
-need review and compiler-free replay before establishing Linux agreement.
-Collection success alone does not qualify these new cases. The existing Python
-runtime matrix replays the Windows M13 evidence on each selected host/version.
+Each named processor build has 511 matching original recipes and this one exact
+boundary; all 564 expanded recipes and all three corpus decks match on each
+build. There are no unexplained differences. Linux observations were captured
+independently, with `python_compared: false`, and then replayed using the explicit
+Linux profile. Its separately hashed boundary review confirms the same
+exhausted internal logical-field behavior. The raw captures remain unchanged in
+the [Linux bundle](../tests/fixtures/reference/m13/linux/manifest.json).
+
+[Native run 46302224151](https://github.com/k-sriram/fortranread/actions/runs/46302224151)
+passed on commit `0a5046a`, including the original compiler/runtime dependency
+closure gate. The [review receipt](verification/m13-ci-0a5046a.json) records the
+ZIP and component digests, verified workflow/job metadata and review outcome.
+Compiler, flags, Fortran sources, generator/harness hashes, recipes and complete
+execution logs match the selected capture. This establishes the additional
+Linux evidence, rather than inferring it from Windows-profile replay.
+
+The native workflow now runs `tools/check_m13_capture.py` after collecting M13
+inputs. It checks the original nine-component native baseline, independent
+capture status, compiler identity, inputs, compile/execute logs and observations
+against the reviewed Linux bundle. It retains every changed observation in
+`m13-native-verification.json`, including diagnostic drift under this exact
+build. Portable Python replay continues to compare conditions and defined
+values, omitting raw IOSTAT/IOMSG equality. Neither check invokes the reader to
+produce native expectations.
+
+```powershell
+python tools/check_m13_capture.py --capture-dir build/native-candidate
+```
+
+The runtime matrix now replays both Windows and Linux M13 evidence, including
+byte/text/forward-only paths, recovery, exact components and result-state audits.
+The new tests and gate pass locally against the supplied Linux artifact. Their
+first complete CI run is still pending, so M13 remains open.
 
 ## Public input corpus
 
@@ -206,4 +231,24 @@ built wheel and collect the same three-size, three-repeat sweep. These jobs
 measure the Python implementation using the explicitly selected Windows
 profile; they do not establish native compiler behavior on their hosts.
 Their reports are uploaded as `workloads-<host>-py3.11`. No timing threshold is
-used, and results on those hosts remain pending until CI runs and is reviewed.
+used. All four reports from
+[runtime run 46302224139](https://github.com/k-sriram/fortranread/actions/runs/46302224139)
+were reviewed: 216 samples across 18 cases per host completed successfully.
+Each report identifies an installed wheel, the same implementation/harness
+hashes, identical input hashes and commit `0a5046a`. Counts, repeat indices and
+summary calculations were independently checked; raw reports accompany the
+[receipt](verification/m13-ci-0a5046a.json).
+
+| Host | Python | 1 MiB record median seconds | 32,768-integer array median seconds | Largest process peak MiB |
+| --- | --- | ---: | ---: | ---: |
+| Linux x86-64 | 3.11.18 | 11.853 | 7.536 | 47.39 |
+| Windows x86-64 | 3.11.9 | 20.030 | 12.506 | 48.73 |
+| Intel macOS | 3.11.9 | 27.801 | 20.512 | 42.12 |
+| ARM macOS | 3.11.9 | 12.621 | 8.613 | 48.25 |
+
+Runner hardware and Python patch versions differ. These results establish
+working sizes on the selected hosts; they are not a controlled platform speed
+comparison or an uninstrumented throughput guarantee. All 20 CPython/host
+runtime jobs, all four workload jobs and the distribution job passed for that
+commit. A subsequent run must exercise the newly added Linux replay and native
+gate before the milestone can close.

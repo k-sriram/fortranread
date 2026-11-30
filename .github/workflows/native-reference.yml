@@ -12,6 +12,7 @@ on:
       - 'src/fortranread/**'
       - 'tests/fixtures/reference/gnu-linux-15.1.0/**'
       - 'tools/check_native_profile.py'
+      - 'tools/check_m13_capture.py'
   workflow_dispatch:
 
 permissions:
@@ -55,6 +56,10 @@ jobs:
           python3 tools/probe_generated_expanded.py
           --profile src/fortranread/data/profiles/gfortran-15.1.0-x86_64-linux-gnu.json
           --output-dir build/native-candidate/m13
+      # Raw M13 captures remain independent of the reader. This gate compares
+      # them with reviewed native evidence; runtime jobs replay that evidence.
+      - name: Verify reviewed M13 Linux observations
+        run: python3 tools/check_m13_capture.py --capture-dir build/native-candidate
       - name: Preserve captures and differences, including partial failures
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

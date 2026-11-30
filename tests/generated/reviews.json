@@ -12,7 +12,20 @@
       },
       "classification": "nonconforming-input-boundary",
       "decision": "Do not reproduce a successful logical assignment from a wholly padded internal field. The typed contract requires a logical prefix within the field. Keep the native observation separate; no claim about its runtime mechanism or memory safety is made.",
-      "evidence": "The third G40.0 field begins beyond the first 80-character record, with no format reversion. Native returns three false values; the library rejects the empty logical field. Follow-up native GNU/Linux characterization is still required."
+      "evidence": "The third G40.0 field begins beyond the first 80-character record, with no format reversion. Native returns three false values; the library rejects the empty logical field. Native GNU/Linux was subsequently characterized independently in the M13 review."
+    },
+    {
+      "id": "gnu-internal-logical-exhaustion",
+      "case_id": "s8675309-00249-formatted",
+      "profile_id": "gfortran-15.1.0-x86_64-linux-gnu",
+      "case_sha256": "a51d1e25daf73947ada3d5c836c583930c965f7c4949b3263e151b6f3116705a",
+      "native_sha256": "2bc806a13033bddd1bc748a99dddef6b3de07d8bfedbd5e49144746d41149d46",
+      "python": {
+        "first_condition": "ERROR"
+      },
+      "classification": "nonconforming-input-boundary",
+      "decision": "Do not reproduce a successful logical assignment from a wholly padded internal field. The typed contract requires a logical prefix within the field. Keep the native observation separate; no claim about its runtime mechanism or memory safety is made.",
+      "evidence": "Independently captured on the reviewed GNU/Linux build in native run 46302224151. The exact same exhausted internal logical field is accepted as three false values; the typed reader reports ERROR. No runtime mechanism or memory-safety claim is inferred."
     }
   ]
 }

@@ -145,7 +145,7 @@ def test_reducer_preserves_the_failure_and_obeys_its_budget():
 
 
 def test_native_capture_modules_do_not_import_the_implementation():
-    code = ("import sys; import tools.probe_generated; import tools.probe_generated_expanded; import tools.probe_corpus; "
+    code = ("import sys; import tools.probe_generated; import tools.probe_generated_expanded; import tools.probe_corpus; import tools.check_m13_capture; "
             "assert not any(k=='fortranread' or k.startswith('fortranread.') for k in sys.modules)")
     result = subprocess.run([sys.executable,"-c",code],cwd=ROOT,capture_output=True,text=True,timeout=10)
     assert result.returncode == 0, result.stderr

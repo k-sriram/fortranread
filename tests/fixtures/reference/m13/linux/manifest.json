@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "profile_id": "gfortran-15.1.0-x86_64-linux-gnu",
+  "source_commit": "0a5046a9fa75a571f1f1e25a4627e33ea7bf1530",
+  "native_run_id": 46302224151,
+  "archive_sha256": "33440dd6f0faafea73088123a970dac5f8f8822087175962c6c5762ee8e8b1e1",
+  "base_manifest_sha256": "c2500b997ea14f74684f62e3f6daba48a8faba42bdf822066c9b2dddf7a490cd",
+  "review": "Independent compiler/runtime and dependency closure match M12. Both generated catalogues and corpus replayed using the Linux profile; one exact logical-field boundary reviewed separately.",
+  "files": {
+    "generated": {
+      "path": "generated.json",
+      "sha256": "2beb0d1472d7f7a00fd824df325277d7251dd98b1022928030f2c1b39464ab4b"
+    },
+    "generated-expanded": {
+      "path": "generated-expanded.json",
+      "sha256": "688fd17698d58f5f445f2cc6b13fd981d3491ef761d7028f12401cb41bbffeb3"
+    },
+    "corpus": {
+      "path": "corpus.json",
+      "sha256": "d21eb03e6050d7becc0f77f826d267940844f3887669c444d8232cf830361e60"
+    }
+  }
+}

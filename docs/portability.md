@@ -165,6 +165,14 @@ artifact identities. M12 is complete for these selected runtime targets and
 recorded native builds. GNU/macOS and other compiler vendors require separate
 measurements.
 
+M13 commit `0a5046a` passed all 20 runtime combinations and four installed-wheel
+workload jobs. Its independent Linux captures have now been reviewed against
+1,076 generated reads and three public decks. The [review receipt](verification/m13-ci-0a5046a.json)
+records the source/run identities and raw reports. New compiler-free Linux
+replays and `tools/check_m13_capture.py` extend regression coverage; a fresh CI
+run exercising those additions is required before M13 closes. See the
+[reliability evidence](reliability.md) for the exact boundary and measurements.
+
 Runner availability and action behavior follow the official
 [GitHub runner documentation](https://docs.github.com/en/actions/reference/runners/github-hosted-runners),
 [Python setup action](https://github.com/actions/setup-python) and
