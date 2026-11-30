@@ -169,8 +169,11 @@ M13 commit `0a5046a` passed all 20 runtime combinations and four installed-wheel
 workload jobs. Its independent Linux captures have now been reviewed against
 1,076 generated reads and three public decks. The [review receipt](verification/m13-ci-0a5046a.json)
 records the source/run identities and raw reports. New compiler-free Linux
-replays and `tools/check_m13_capture.py` extend regression coverage; a fresh CI
-run exercising those additions is required before M13 closes. See the
+replays and `tools/check_m13_capture.py` extend regression coverage. Their fresh
+CI run passed at `0b8f9ee`: all twenty runtime jobs, four workload jobs and the
+distribution job, together with the separate native capture and M12/M13 gates.
+The [M13 completion record](verification/m13-ci-0b8f9ee.json) retains the verified
+required steps and artifacts. See the
 [reliability evidence](reliability.md) for the exact boundary and measurements.
 
 Runner availability and action behavior follow the official

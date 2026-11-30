@@ -1,0 +1,2590 @@
+{
+  "schema_version": 1,
+  "verified_utc": "2026-11-30T03:16:23.755381+00:00",
+  "qualified_commit": "0b8f9eecf036eb7594883ebb9c63e26c5c1bdb11",
+  "milestone": "M13",
+  "milestone_status": "complete",
+  "verification_basis": "Public GitHub run, job, required-step and artifact metadata. Fresh native M12 and M13 gates passed; all installed-wheel runtime and workload jobs passed. Raw native/workload evidence was independently reviewed before these regression gates were run.",
+  "reviewed_evidence": {
+    "path": "m13-ci-0a5046a.json",
+    "sha256": "f61be0407c09e78d299f523e9583a32fef7e0415d4ab0d8864f5a742c585d344"
+  },
+  "runtime_run": {
+    "id": 46341377740,
+    "name": "Runtime portability",
+    "status": "completed",
+    "conclusion": "success",
+    "head_sha": "0b8f9eecf036eb7594883ebb9c63e26c5c1bdb11",
+    "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46341377740",
+    "created_at": "2026-11-30T02:31:10Z",
+    "updated_at": "2026-11-30T02:43:55Z",
+    "jobs": [
+      {
+        "id": 141593596699,
+        "name": "distributions",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46341377740/job/141593596699",
+        "runner_name": "GitHub Actions 1000000172",
+        "started_at": "2026-11-30T02:31:14Z",
+        "completed_at": "2026-11-30T02:31:42Z",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-11-30T02:31:14Z",
+            "completed_at": "2026-11-30T02:31:17Z"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-11-30T02:31:17Z",
+            "completed_at": "2026-11-30T02:31:22Z"
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-11-30T02:31:22Z",
+            "completed_at": "2026-11-30T02:31:22Z"
+          },
+          {
+            "name": "Run python -m pip install build 'mypy==1.20.2'",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-11-30T02:31:22Z",
+            "completed_at": "2026-11-30T02:31:30Z"
+          },
+          {
+            "name": "Run python tools/check_typing.py",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-11-30T02:31:30Z",
+            "completed_at": "2026-11-30T02:31:32Z"
+          },
+          {
+            "name": "Run python -m build",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-11-30T02:31:32Z",
+            "completed_at": "2026-11-30T02:31:37Z"
+          },
+          {
+            "name": "Rebuild a wheel from the source archive",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-11-30T02:31:37Z",
+            "completed_at": "2026-11-30T02:31:39Z"
+          },
+          {
+            "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-11-30T02:31:39Z",
+            "completed_at": "2026-11-30T02:31:40Z"
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15,
+            "started_at": "2026-11-30T02:31:40Z",
+            "completed_at": "2026-11-30T02:31:40Z"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16,
+            "started_at": "2026-11-30T02:31:40Z",
+            "completed_at": "2026-11-30T02:31:40Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17,
+            "started_at": "2026-11-30T02:31:40Z",
+            "completed_at": "2026-11-30T02:31:40Z"
+          }
+        ]
+      },
+      {
+        "id": 141593773749,
+        "name": "Workloads / linux-x86_64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46341377740/job/141593773749",
+        "runner_name": "GitHub Actions 1000000181",
+        "started_at": "2026-11-30T02:31:45Z",
+        "completed_at": "2026-11-30T02:35:33Z",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-11-30T02:31:45Z",
+            "completed_at": "2026-11-30T02:31:46Z"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-11-30T02:31:46Z",
+            "completed_at": "2026-11-30T02:31:48Z"
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-11-30T02:31:48Z",
+            "completed_at": "2026-11-30T02:31:48Z"
+          },
+          {
+            "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-11-30T02:31:48Z",
+            "completed_at": "2026-11-30T02:31:49Z"
+          },
+          {
+            "name": "Install the built wheel without runtime dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-11-30T02:31:49Z",
+            "completed_at": "2026-11-30T02:31:51Z"
+          },
+          {
+            "name": "Measure repeated workload size sweeps",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-11-30T02:31:51Z",
+            "completed_at": "2026-11-30T02:35:30Z"
+          },
+          {
+            "name": "Preserve completed samples and failures",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-11-30T02:35:30Z",
+            "completed_at": "2026-11-30T02:35:31Z"
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-11-30T02:35:31Z",
+            "completed_at": "2026-11-30T02:35:31Z"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14,
+            "started_at": "2026-11-30T02:35:31Z",
+            "completed_at": "2026-11-30T02:35:32Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15,
+            "started_at": "2026-11-30T02:35:32Z",
+            "completed_at": "2026-11-30T02:35:32Z"
+          }
+        ]
+      },
+      {
+        "id": 141593773760,
+        "name": "Workloads / macos-x86_64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46341377740/job/141593773760",
+        "runner_name": "GitHub Actions 1000000192",
+        "started_at": "2026-11-30T02:33:56Z",
+        "completed_at": "2026-11-30T02:39:28Z",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-11-30T02:33:57Z",
+            "completed_at": "2026-11-30T02:33:59Z"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-11-30T02:33:59Z",
+            "completed_at": "2026-11-30T02:34:05Z"
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-11-30T02:34:05Z",
+            "completed_at": "2026-11-30T02:34:05Z"
+          },
+          {
+            "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-11-30T02:34:05Z",
+            "completed_at": "2026-11-30T02:34:06Z"
+          },
+          {
+            "name": "Install the built wheel without runtime dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-11-30T02:34:06Z",
+            "completed_at": "2026-11-30T02:34:08Z"
+          },
+          {
+            "name": "Measure repeated workload size sweeps",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-11-30T02:34:08Z",
+            "completed_at": "2026-11-30T02:39:24Z"
+          },
+          {
+            "name": "Preserve completed samples and failures",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-11-30T02:39:24Z",
+            "completed_at": "2026-11-30T02:39:25Z"
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-11-30T02:39:25Z",
+            "completed_at": "2026-11-30T02:39:25Z"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14,
+            "started_at": "2026-11-30T02:39:25Z",
+            "completed_at": "2026-11-30T02:39:26Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15,
+            "started_at": "2026-11-30T02:39:26Z",
+            "completed_at": "2026-11-30T02:39:26Z"
+          }
+        ]
+      },
+      {
+        "id": 141593773765,
+        "name": "Workloads / windows-x86_64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46341377740/job/141593773765",
+        "runner_name": "GitHub Actions 1000000174",
+        "started_at": "2026-11-30T02:31:45Z",
+        "completed_at": "2026-11-30T02:34:47Z",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-11-30T02:31:45Z",
+            "completed_at": "2026-11-30T02:31:47Z"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-11-30T02:31:47Z",
+            "completed_at": "2026-11-30T02:31:52Z"
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-11-30T02:31:52Z",
+            "completed_at": "2026-11-30T02:31:52Z"
+          },
+          {
+            "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-11-30T02:31:52Z",
+            "completed_at": "2026-11-30T02:31:53Z"
+          },
+          {
+            "name": "Install the built wheel without runtime dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-11-30T02:31:53Z",
+            "completed_at": "2026-11-30T02:31:58Z"
+          },
+          {
+            "name": "Measure repeated workload size sweeps",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-11-30T02:31:58Z",
+            "completed_at": "2026-11-30T02:34:42Z"
+          },
+          {
+            "name": "Preserve completed samples and failures",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-11-30T02:34:42Z",
+            "completed_at": "2026-11-30T02:34:43Z"
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-11-30T02:34:43Z",
+            "completed_at": "2026-11-30T02:34:43Z"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14,
+            "started_at": "2026-11-30T02:34:43Z",
+            "completed_at": "2026-11-30T02:34:45Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15,
+            "started_at": "2026-11-30T02:34:45Z",
+            "completed_at": "2026-11-30T02:34:45Z"
+          }
+        ]
+      },
+      {
+        "id": 141593773836,
+        "name": "Workloads / macos-arm64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46341377740/job/141593773836",
+        "runner_name": "GitHub Actions 1000000186",
+        "started_at": "2026-11-30T02:31:46Z",
+        "completed_at": "2026-11-30T02:34:02Z",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-11-30T02:31:46Z",
+            "completed_at": "2026-11-30T02:31:48Z"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-11-30T02:31:48Z",
+            "completed_at": "2026-11-30T02:31:51Z"
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-11-30T02:31:51Z",
+            "completed_at": "2026-11-30T02:31:51Z"
+          },
+          {
+            "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-11-30T02:31:51Z",
+            "completed_at": "2026-11-30T02:31:52Z"
+          },
+          {
+            "name": "Install the built wheel without runtime dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-11-30T02:31:52Z",
+            "completed_at": "2026-11-30T02:31:53Z"
+          },
+          {
+            "name": "Measure repeated workload size sweeps",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-11-30T02:31:53Z",
+            "completed_at": "2026-11-30T02:33:58Z"
+          },
+          {
+            "name": "Preserve completed samples and failures",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-11-30T02:33:58Z",
+            "completed_at": "2026-11-30T02:33:59Z"
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-11-30T02:33:59Z",
+            "completed_at": "2026-11-30T02:34:00Z"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14,
+            "started_at": "2026-11-30T02:34:00Z",
+            "completed_at": "2026-11-30T02:34:00Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15,
+            "started_at": "2026-11-30T02:34:00Z",
+            "completed_at": "2026-11-30T02:34:00Z"
+          }
+        ]
+      },
+      {
+        "id": 141593773890,
+        "name": "CPython 3.11 / linux-x86_64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46341377740/job/141593773890",
+        "runner_name": "GitHub Actions 1000000180",
+        "started_at": "2026-11-30T02:31:45Z",
+        "completed_at": "2026-11-30T02:33:43Z",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-11-30T02:31:46Z",
+            "completed_at": "2026-11-30T02:31:48Z"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-11-30T02:31:48Z",
+            "completed_at": "2026-11-30T02:31:53Z"
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-11-30T02:31:53Z",
+            "completed_at": "2026-11-30T02:31:54Z"
+          },
+          {
+            "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-11-30T02:31:54Z",
+            "completed_at": "2026-11-30T02:31:55Z"
+          },
+          {
+            "name": "Qualify the installed distributions",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-11-30T02:31:55Z",
+            "completed_at": "2026-11-30T02:33:41Z"
+          },
+          {
+            "name": "Preserve environment, install and test evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-11-30T02:33:41Z",
+            "completed_at": "2026-11-30T02:33:42Z"
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-11-30T02:33:42Z",
+            "completed_at": "2026-11-30T02:33:42Z"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-11-30T02:33:42Z",
+            "completed_at": "2026-11-30T02:33:42Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-11-30T02:33:42Z",
+            "completed_at": "2026-11-30T02:33:42Z"
+          }
+        ]
+      },
+      {
+        "id": 141593773913,
+        "name": "CPython 3.11 / macos-x86_64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46341377740/job/141593773913",
+        "runner_name": "GitHub Actions 1000000193",
+        "started_at": "2026-11-30T02:34:06Z",
+        "completed_at": "2026-11-30T02:37:57Z",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-11-30T02:34:08Z",
+            "completed_at": "2026-11-30T02:34:11Z"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-11-30T02:34:11Z",
+            "completed_at": "2026-11-30T02:34:14Z"
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-11-30T02:34:14Z",
+            "completed_at": "2026-11-30T02:34:15Z"
+          },
+          {
+            "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-11-30T02:34:15Z",
+            "completed_at": "2026-11-30T02:34:17Z"
+          },
+          {
+            "name": "Qualify the installed distributions",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-11-30T02:34:17Z",
+            "completed_at": "2026-11-30T02:37:52Z"
+          },
+          {
+            "name": "Preserve environment, install and test evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-11-30T02:37:52Z",
+            "completed_at": "2026-11-30T02:37:54Z"
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-11-30T02:37:54Z",
+            "completed_at": "2026-11-30T02:37:54Z"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-11-30T02:37:54Z",
+            "completed_at": "2026-11-30T02:37:54Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-11-30T02:37:54Z",
+            "completed_at": "2026-11-30T02:37:55Z"
+          }
+        ]
+      },
+      {
+        "id": 141593773916,
+        "name": "CPython 3.13 / linux-x86_64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46341377740/job/141593773916",
+        "runner_name": "GitHub Actions 1000000182",
+        "started_at": "2026-11-30T02:31:46Z",
+        "completed_at": "2026-11-30T02:33:54Z",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-11-30T02:31:47Z",
+            "completed_at": "2026-11-30T02:31:49Z"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-11-30T02:31:49Z",
+            "completed_at": "2026-11-30T02:31:53Z"
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-11-30T02:31:53Z",
+            "completed_at": "2026-11-30T02:31:54Z"
+          },
+          {
+            "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-11-30T02:31:54Z",
+            "completed_at": "2026-11-30T02:31:56Z"
+          },
+          {
+            "name": "Qualify the installed distributions",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-11-30T02:31:56Z",
+            "completed_at": "2026-11-30T02:33:48Z"
+          },
+          {
+            "name": "Preserve environment, install and test evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-11-30T02:33:48Z",
+            "completed_at": "2026-11-30T02:33:51Z"
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-11-30T02:33:51Z",
+            "completed_at": "2026-11-30T02:33:51Z"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-11-30T02:33:51Z",
+            "completed_at": "2026-11-30T02:33:51Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-11-30T02:33:51Z",
+            "completed_at": "2026-11-30T02:33:51Z"
+          }
+        ]
+      },
+      {
+        "id": 141593773938,
+        "name": "CPython 3.11 / macos-arm64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46341377740/job/141593773938",
+        "runner_name": "GitHub Actions 1000000188",
+        "started_at": "2026-11-30T02:31:45Z",
+        "completed_at": "2026-11-30T02:34:17Z",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-11-30T02:31:45Z",
+            "completed_at": "2026-11-30T02:31:47Z"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-11-30T02:31:47Z",
+            "completed_at": "2026-11-30T02:31:49Z"
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-11-30T02:31:49Z",
+            "completed_at": "2026-11-30T02:31:49Z"
+          },
+          {
+            "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-11-30T02:31:49Z",
+            "completed_at": "2026-11-30T02:31:49Z"
+          },
+          {
+            "name": "Qualify the installed distributions",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-11-30T02:31:49Z",
+            "completed_at": "2026-11-30T02:34:12Z"
+          },
+          {
+            "name": "Preserve environment, install and test evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-11-30T02:34:12Z",
+            "completed_at": "2026-11-30T02:34:13Z"
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-11-30T02:34:13Z",
+            "completed_at": "2026-11-30T02:34:13Z"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-11-30T02:34:13Z",
+            "completed_at": "2026-11-30T02:34:14Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-11-30T02:34:14Z",
+            "completed_at": "2026-11-30T02:34:15Z"
+          }
+        ]
+      },
+      {
+        "id": 141593773944,
+        "name": "CPython 3.13 / macos-x86_64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46341377740/job/141593773944",
+        "runner_name": "GitHub Actions 1000000194",
+        "started_at": "2026-11-30T02:34:06Z",
+        "completed_at": "2026-11-30T02:40:03Z",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-11-30T02:34:07Z",
+            "completed_at": "2026-11-30T02:34:10Z"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-11-30T02:34:10Z",
+            "completed_at": "2026-11-30T02:34:12Z"
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-11-30T02:34:12Z",
+            "completed_at": "2026-11-30T02:34:12Z"
+          },
+          {
+            "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-11-30T02:34:12Z",
+            "completed_at": "2026-11-30T02:34:14Z"
+          },
+          {
+            "name": "Qualify the installed distributions",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-11-30T02:34:14Z",
+            "completed_at": "2026-11-30T02:39:58Z"
+          },
+          {
+            "name": "Preserve environment, install and test evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-11-30T02:39:58Z",
+            "completed_at": "2026-11-30T02:39:59Z"
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-11-30T02:39:59Z",
+            "completed_at": "2026-11-30T02:40:00Z"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-11-30T02:40:00Z",
+            "completed_at": "2026-11-30T02:40:01Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-11-30T02:40:01Z",
+            "completed_at": "2026-11-30T02:40:01Z"
+          }
+        ]
+      },
+      {
+        "id": 141593773945,
+        "name": "CPython 3.13 / windows-x86_64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46341377740/job/141593773945",
+        "runner_name": "GitHub Actions 1000000179",
+        "started_at": "2026-11-30T02:31:47Z",
+        "completed_at": "2026-11-30T02:35:21Z",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-11-30T02:31:48Z",
+            "completed_at": "2026-11-30T02:31:50Z"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-11-30T02:31:50Z",
+            "completed_at": "2026-11-30T02:31:57Z"
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-11-30T02:31:57Z",
+            "completed_at": "2026-11-30T02:31:57Z"
+          },
+          {
+            "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-11-30T02:31:57Z",
+            "completed_at": "2026-11-30T02:31:59Z"
+          },
+          {
+            "name": "Qualify the installed distributions",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-11-30T02:31:59Z",
+            "completed_at": "2026-11-30T02:35:14Z"
+          },
+          {
+            "name": "Preserve environment, install and test evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-11-30T02:35:14Z",
+            "completed_at": "2026-11-30T02:35:16Z"
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-11-30T02:35:16Z",
+            "completed_at": "2026-11-30T02:35:16Z"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-11-30T02:35:16Z",
+            "completed_at": "2026-11-30T02:35:19Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-11-30T02:35:19Z",
+            "completed_at": "2026-11-30T02:35:19Z"
+          }
+        ]
+      },
+      {
+        "id": 141593773948,
+        "name": "CPython 3.12 / linux-x86_64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46341377740/job/141593773948",
+        "runner_name": "GitHub Actions 1000000184",
+        "started_at": "2026-11-30T02:31:45Z",
+        "completed_at": "2026-11-30T02:34:31Z",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-11-30T02:31:45Z",
+            "completed_at": "2026-11-30T02:31:46Z"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-11-30T02:31:46Z",
+            "completed_at": "2026-11-30T02:31:48Z"
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-11-30T02:31:48Z",
+            "completed_at": "2026-11-30T02:31:48Z"
+          },
+          {
+            "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-11-30T02:31:48Z",
+            "completed_at": "2026-11-30T02:31:48Z"
+          },
+          {
+            "name": "Qualify the installed distributions",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-11-30T02:31:48Z",
+            "completed_at": "2026-11-30T02:34:28Z"
+          },
+          {
+            "name": "Preserve environment, install and test evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-11-30T02:34:28Z",
+            "completed_at": "2026-11-30T02:34:29Z"
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-11-30T02:34:29Z",
+            "completed_at": "2026-11-30T02:34:30Z"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-11-30T02:34:30Z",
+            "completed_at": "2026-11-30T02:34:30Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-11-30T02:34:30Z",
+            "completed_at": "2026-11-30T02:34:30Z"
+          }
+        ]
+      },
+      {
+        "id": 141593773953,
+        "name": "CPython 3.12 / macos-x86_64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46341377740/job/141593773953",
+        "runner_name": "GitHub Actions 1000000195",
+        "started_at": "2026-11-30T02:34:23Z",
+        "completed_at": "2026-11-30T02:40:03Z",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-11-30T02:34:24Z",
+            "completed_at": "2026-11-30T02:34:31Z"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-11-30T02:34:31Z",
+            "completed_at": "2026-11-30T02:34:35Z"
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-11-30T02:34:35Z",
+            "completed_at": "2026-11-30T02:34:36Z"
+          },
+          {
+            "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-11-30T02:34:36Z",
+            "completed_at": "2026-11-30T02:34:37Z"
+          },
+          {
+            "name": "Qualify the installed distributions",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-11-30T02:34:37Z",
+            "completed_at": "2026-11-30T02:39:59Z"
+          },
+          {
+            "name": "Preserve environment, install and test evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-11-30T02:39:59Z",
+            "completed_at": "2026-11-30T02:40:00Z"
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-11-30T02:40:00Z",
+            "completed_at": "2026-11-30T02:40:00Z"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-11-30T02:40:00Z",
+            "completed_at": "2026-11-30T02:40:01Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-11-30T02:40:01Z",
+            "completed_at": "2026-11-30T02:40:01Z"
+          }
+        ]
+      },
+      {
+        "id": 141593773954,
+        "name": "CPython 3.12 / macos-arm64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46341377740/job/141593773954",
+        "runner_name": "GitHub Actions 1000000187",
+        "started_at": "2026-11-30T02:31:46Z",
+        "completed_at": "2026-11-30T02:33:53Z",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-11-30T02:31:46Z",
+            "completed_at": "2026-11-30T02:31:48Z"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-11-30T02:31:48Z",
+            "completed_at": "2026-11-30T02:31:51Z"
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-11-30T02:31:51Z",
+            "completed_at": "2026-11-30T02:31:51Z"
+          },
+          {
+            "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-11-30T02:31:51Z",
+            "completed_at": "2026-11-30T02:31:52Z"
+          },
+          {
+            "name": "Qualify the installed distributions",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-11-30T02:31:52Z",
+            "completed_at": "2026-11-30T02:33:48Z"
+          },
+          {
+            "name": "Preserve environment, install and test evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-11-30T02:33:48Z",
+            "completed_at": "2026-11-30T02:33:50Z"
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-11-30T02:33:50Z",
+            "completed_at": "2026-11-30T02:33:50Z"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-11-30T02:33:50Z",
+            "completed_at": "2026-11-30T02:33:50Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-11-30T02:33:50Z",
+            "completed_at": "2026-11-30T02:33:52Z"
+          }
+        ]
+      },
+      {
+        "id": 141593773967,
+        "name": "CPython 3.12 / windows-x86_64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46341377740/job/141593773967",
+        "runner_name": "GitHub Actions 1000000178",
+        "started_at": "2026-11-30T02:31:45Z",
+        "completed_at": "2026-11-30T02:34:51Z",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-11-30T02:31:46Z",
+            "completed_at": "2026-11-30T02:31:47Z"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-11-30T02:31:47Z",
+            "completed_at": "2026-11-30T02:31:53Z"
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-11-30T02:31:53Z",
+            "completed_at": "2026-11-30T02:31:53Z"
+          },
+          {
+            "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-11-30T02:31:54Z",
+            "completed_at": "2026-11-30T02:31:55Z"
+          },
+          {
+            "name": "Qualify the installed distributions",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-11-30T02:31:55Z",
+            "completed_at": "2026-11-30T02:34:46Z"
+          },
+          {
+            "name": "Preserve environment, install and test evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-11-30T02:34:46Z",
+            "completed_at": "2026-11-30T02:34:47Z"
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-11-30T02:34:47Z",
+            "completed_at": "2026-11-30T02:34:47Z"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-11-30T02:34:47Z",
+            "completed_at": "2026-11-30T02:34:50Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-11-30T02:34:50Z",
+            "completed_at": "2026-11-30T02:34:50Z"
+          }
+        ]
+      },
+      {
+        "id": 141593773974,
+        "name": "CPython 3.13 / macos-arm64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46341377740/job/141593773974",
+        "runner_name": "GitHub Actions 1000000191",
+        "started_at": "2026-11-30T02:33:45Z",
+        "completed_at": "2026-11-30T02:35:44Z",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-11-30T02:33:45Z",
+            "completed_at": "2026-11-30T02:33:47Z"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-11-30T02:33:47Z",
+            "completed_at": "2026-11-30T02:33:49Z"
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-11-30T02:33:49Z",
+            "completed_at": "2026-11-30T02:33:49Z"
+          },
+          {
+            "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-11-30T02:33:49Z",
+            "completed_at": "2026-11-30T02:33:50Z"
+          },
+          {
+            "name": "Qualify the installed distributions",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-11-30T02:33:50Z",
+            "completed_at": "2026-11-30T02:35:39Z"
+          },
+          {
+            "name": "Preserve environment, install and test evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-11-30T02:35:39Z",
+            "completed_at": "2026-11-30T02:35:40Z"
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-11-30T02:35:40Z",
+            "completed_at": "2026-11-30T02:35:40Z"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-11-30T02:35:40Z",
+            "completed_at": "2026-11-30T02:35:41Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-11-30T02:35:41Z",
+            "completed_at": "2026-11-30T02:35:42Z"
+          }
+        ]
+      },
+      {
+        "id": 141593774002,
+        "name": "CPython 3.14 / linux-x86_64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46341377740/job/141593774002",
+        "runner_name": "GitHub Actions 1000000183",
+        "started_at": "2026-11-30T02:31:45Z",
+        "completed_at": "2026-11-30T02:33:49Z",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-11-30T02:31:45Z",
+            "completed_at": "2026-11-30T02:31:48Z"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-11-30T02:31:48Z",
+            "completed_at": "2026-11-30T02:31:52Z"
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-11-30T02:31:52Z",
+            "completed_at": "2026-11-30T02:31:53Z"
+          },
+          {
+            "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-11-30T02:31:53Z",
+            "completed_at": "2026-11-30T02:31:53Z"
+          },
+          {
+            "name": "Qualify the installed distributions",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-11-30T02:31:53Z",
+            "completed_at": "2026-11-30T02:33:47Z"
+          },
+          {
+            "name": "Preserve environment, install and test evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-11-30T02:33:47Z",
+            "completed_at": "2026-11-30T02:33:48Z"
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-11-30T02:33:48Z",
+            "completed_at": "2026-11-30T02:33:48Z"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-11-30T02:33:48Z",
+            "completed_at": "2026-11-30T02:33:48Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-11-30T02:33:48Z",
+            "completed_at": "2026-11-30T02:33:48Z"
+          }
+        ]
+      },
+      {
+        "id": 141593774012,
+        "name": "CPython 3.15 / windows-x86_64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46341377740/job/141593774012",
+        "runner_name": "GitHub Actions 1000000175",
+        "started_at": "2026-11-30T02:31:44Z",
+        "completed_at": "2026-11-30T02:34:17Z",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-11-30T02:31:45Z",
+            "completed_at": "2026-11-30T02:31:46Z"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-11-30T02:31:46Z",
+            "completed_at": "2026-11-30T02:31:52Z"
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-11-30T02:31:52Z",
+            "completed_at": "2026-11-30T02:31:52Z"
+          },
+          {
+            "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-11-30T02:31:52Z",
+            "completed_at": "2026-11-30T02:31:53Z"
+          },
+          {
+            "name": "Qualify the installed distributions",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-11-30T02:31:53Z",
+            "completed_at": "2026-11-30T02:34:12Z"
+          },
+          {
+            "name": "Preserve environment, install and test evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-11-30T02:34:12Z",
+            "completed_at": "2026-11-30T02:34:13Z"
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-11-30T02:34:13Z",
+            "completed_at": "2026-11-30T02:34:13Z"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-11-30T02:34:13Z",
+            "completed_at": "2026-11-30T02:34:15Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-11-30T02:34:15Z",
+            "completed_at": "2026-11-30T02:34:15Z"
+          }
+        ]
+      },
+      {
+        "id": 141593774014,
+        "name": "CPython 3.14 / windows-x86_64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46341377740/job/141593774014",
+        "runner_name": "GitHub Actions 1000000177",
+        "started_at": "2026-11-30T02:31:44Z",
+        "completed_at": "2026-11-30T02:34:22Z",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-11-30T02:31:45Z",
+            "completed_at": "2026-11-30T02:31:46Z"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-11-30T02:31:46Z",
+            "completed_at": "2026-11-30T02:31:51Z"
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-11-30T02:31:51Z",
+            "completed_at": "2026-11-30T02:31:51Z"
+          },
+          {
+            "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-11-30T02:31:51Z",
+            "completed_at": "2026-11-30T02:31:52Z"
+          },
+          {
+            "name": "Qualify the installed distributions",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-11-30T02:31:52Z",
+            "completed_at": "2026-11-30T02:34:17Z"
+          },
+          {
+            "name": "Preserve environment, install and test evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-11-30T02:34:17Z",
+            "completed_at": "2026-11-30T02:34:19Z"
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-11-30T02:34:19Z",
+            "completed_at": "2026-11-30T02:34:19Z"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-11-30T02:34:19Z",
+            "completed_at": "2026-11-30T02:34:21Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-11-30T02:34:21Z",
+            "completed_at": "2026-11-30T02:34:21Z"
+          }
+        ]
+      },
+      {
+        "id": 141593774023,
+        "name": "CPython 3.11 / windows-x86_64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46341377740/job/141593774023",
+        "runner_name": "GitHub Actions 1000000176",
+        "started_at": "2026-11-30T02:31:45Z",
+        "completed_at": "2026-11-30T02:35:02Z",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-11-30T02:31:46Z",
+            "completed_at": "2026-11-30T02:31:47Z"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-11-30T02:31:47Z",
+            "completed_at": "2026-11-30T02:31:53Z"
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-11-30T02:31:53Z",
+            "completed_at": "2026-11-30T02:31:54Z"
+          },
+          {
+            "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-11-30T02:31:54Z",
+            "completed_at": "2026-11-30T02:31:55Z"
+          },
+          {
+            "name": "Qualify the installed distributions",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-11-30T02:31:55Z",
+            "completed_at": "2026-11-30T02:34:56Z"
+          },
+          {
+            "name": "Preserve environment, install and test evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-11-30T02:34:56Z",
+            "completed_at": "2026-11-30T02:34:57Z"
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-11-30T02:34:57Z",
+            "completed_at": "2026-11-30T02:34:57Z"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-11-30T02:34:57Z",
+            "completed_at": "2026-11-30T02:35:00Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-11-30T02:35:00Z",
+            "completed_at": "2026-11-30T02:35:00Z"
+          }
+        ]
+      },
+      {
+        "id": 141593774059,
+        "name": "CPython 3.15 / macos-arm64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46341377740/job/141593774059",
+        "runner_name": "GitHub Actions 1000000189",
+        "started_at": "2026-11-30T02:31:46Z",
+        "completed_at": "2026-11-30T02:33:43Z",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-11-30T02:31:47Z",
+            "completed_at": "2026-11-30T02:31:48Z"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-11-30T02:31:48Z",
+            "completed_at": "2026-11-30T02:31:50Z"
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-11-30T02:31:50Z",
+            "completed_at": "2026-11-30T02:31:51Z"
+          },
+          {
+            "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-11-30T02:31:51Z",
+            "completed_at": "2026-11-30T02:31:52Z"
+          },
+          {
+            "name": "Qualify the installed distributions",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-11-30T02:31:52Z",
+            "completed_at": "2026-11-30T02:33:39Z"
+          },
+          {
+            "name": "Preserve environment, install and test evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-11-30T02:33:39Z",
+            "completed_at": "2026-11-30T02:33:40Z"
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-11-30T02:33:40Z",
+            "completed_at": "2026-11-30T02:33:40Z"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-11-30T02:33:40Z",
+            "completed_at": "2026-11-30T02:33:41Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-11-30T02:33:41Z",
+            "completed_at": "2026-11-30T02:33:42Z"
+          }
+        ]
+      },
+      {
+        "id": 141593774071,
+        "name": "CPython 3.14 / macos-x86_64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46341377740/job/141593774071",
+        "runner_name": "GitHub Actions 1000000196",
+        "started_at": "2026-11-30T02:35:47Z",
+        "completed_at": "2026-11-30T02:40:55Z",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-11-30T02:35:48Z",
+            "completed_at": "2026-11-30T02:35:51Z"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-11-30T02:35:51Z",
+            "completed_at": "2026-11-30T02:35:53Z"
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-11-30T02:35:53Z",
+            "completed_at": "2026-11-30T02:35:53Z"
+          },
+          {
+            "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-11-30T02:35:53Z",
+            "completed_at": "2026-11-30T02:35:56Z"
+          },
+          {
+            "name": "Qualify the installed distributions",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-11-30T02:35:56Z",
+            "completed_at": "2026-11-30T02:40:50Z"
+          },
+          {
+            "name": "Preserve environment, install and test evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-11-30T02:40:50Z",
+            "completed_at": "2026-11-30T02:40:52Z"
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-11-30T02:40:52Z",
+            "completed_at": "2026-11-30T02:40:52Z"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-11-30T02:40:52Z",
+            "completed_at": "2026-11-30T02:40:53Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-11-30T02:40:53Z",
+            "completed_at": "2026-11-30T02:40:53Z"
+          }
+        ]
+      },
+      {
+        "id": 141593774072,
+        "name": "CPython 3.15 / linux-x86_64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46341377740/job/141593774072",
+        "runner_name": "GitHub Actions 1000000185",
+        "started_at": "2026-11-30T02:31:45Z",
+        "completed_at": "2026-11-30T02:33:46Z",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-11-30T02:31:45Z",
+            "completed_at": "2026-11-30T02:31:47Z"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-11-30T02:31:47Z",
+            "completed_at": "2026-11-30T02:31:52Z"
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-11-30T02:31:52Z",
+            "completed_at": "2026-11-30T02:31:53Z"
+          },
+          {
+            "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-11-30T02:31:53Z",
+            "completed_at": "2026-11-30T02:31:53Z"
+          },
+          {
+            "name": "Qualify the installed distributions",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-11-30T02:31:53Z",
+            "completed_at": "2026-11-30T02:33:44Z"
+          },
+          {
+            "name": "Preserve environment, install and test evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-11-30T02:33:44Z",
+            "completed_at": "2026-11-30T02:33:45Z"
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-11-30T02:33:45Z",
+            "completed_at": "2026-11-30T02:33:45Z"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-11-30T02:33:45Z",
+            "completed_at": "2026-11-30T02:33:45Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-11-30T02:33:45Z",
+            "completed_at": "2026-11-30T02:33:45Z"
+          }
+        ]
+      },
+      {
+        "id": 141593774090,
+        "name": "CPython 3.14 / macos-arm64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46341377740/job/141593774090",
+        "runner_name": "GitHub Actions 1000000190",
+        "started_at": "2026-11-30T02:31:46Z",
+        "completed_at": "2026-11-30T02:34:04Z",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-11-30T02:31:47Z",
+            "completed_at": "2026-11-30T02:31:48Z"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-11-30T02:31:48Z",
+            "completed_at": "2026-11-30T02:31:51Z"
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-11-30T02:31:51Z",
+            "completed_at": "2026-11-30T02:31:51Z"
+          },
+          {
+            "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-11-30T02:31:51Z",
+            "completed_at": "2026-11-30T02:31:53Z"
+          },
+          {
+            "name": "Qualify the installed distributions",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-11-30T02:31:53Z",
+            "completed_at": "2026-11-30T02:33:58Z"
+          },
+          {
+            "name": "Preserve environment, install and test evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-11-30T02:33:58Z",
+            "completed_at": "2026-11-30T02:34:00Z"
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-11-30T02:34:00Z",
+            "completed_at": "2026-11-30T02:34:00Z"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-11-30T02:34:00Z",
+            "completed_at": "2026-11-30T02:34:01Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-11-30T02:34:01Z",
+            "completed_at": "2026-11-30T02:34:01Z"
+          }
+        ]
+      },
+      {
+        "id": 141593774094,
+        "name": "CPython 3.15 / macos-x86_64",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46341377740/job/141593774094",
+        "runner_name": "GitHub Actions 1000000197",
+        "started_at": "2026-11-30T02:38:02Z",
+        "completed_at": "2026-11-30T02:43:55Z",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-11-30T02:38:03Z",
+            "completed_at": "2026-11-30T02:38:07Z"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-11-30T02:38:07Z",
+            "completed_at": "2026-11-30T02:38:09Z"
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-11-30T02:38:09Z",
+            "completed_at": "2026-11-30T02:39:41Z"
+          },
+          {
+            "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-11-30T02:39:41Z",
+            "completed_at": "2026-11-30T02:39:43Z"
+          },
+          {
+            "name": "Qualify the installed distributions",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-11-30T02:39:43Z",
+            "completed_at": "2026-11-30T02:43:49Z"
+          },
+          {
+            "name": "Preserve environment, install and test evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-11-30T02:43:49Z",
+            "completed_at": "2026-11-30T02:43:51Z"
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-11-30T02:43:51Z",
+            "completed_at": "2026-11-30T02:43:51Z"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-11-30T02:43:51Z",
+            "completed_at": "2026-11-30T02:43:52Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-11-30T02:43:52Z",
+            "completed_at": "2026-11-30T02:43:52Z"
+          }
+        ]
+      }
+    ],
+    "artifacts": [
+      {
+        "id": 15342935970,
+        "name": "runtime-macos-x86_64-py3.15",
+        "size_in_bytes": 137638,
+        "digest": "sha256:c9d6b7df06f4c8dbc3c81977d38523e80ac933dd9b0c9c6bf2c769c9e22940ff",
+        "expired": false,
+        "created_at": "2026-11-30T02:43:51Z",
+        "updated_at": "2026-11-30T02:43:51Z",
+        "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15342935970/zip"
+      },
+      {
+        "id": 15342740449,
+        "name": "runtime-windows-x86_64-py3.13",
+        "size_in_bytes": 133827,
+        "digest": "sha256:d88fb2f94509b57f15e340de9344ff4aecc8b17d3c0fb882c73d46f7335454e5",
+        "expired": false,
+        "created_at": "2026-11-30T02:35:16Z",
+        "updated_at": "2026-11-30T02:35:16Z",
+        "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15342740449/zip"
+      },
+      {
+        "id": 15342720788,
+        "name": "runtime-macos-x86_64-py3.13",
+        "size_in_bytes": 147040,
+        "digest": "sha256:ebcdb0db6b77c729a993c83d5215c8d09e0ddd75f5a267553ae9651ab1b969a5",
+        "expired": false,
+        "created_at": "2026-11-30T02:39:59Z",
+        "updated_at": "2026-11-30T02:39:59Z",
+        "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15342720788/zip"
+      },
+      {
+        "id": 15342676625,
+        "name": "runtime-macos-x86_64-py3.12",
+        "size_in_bytes": 139702,
+        "digest": "sha256:b67736d8f54f2e6c19846a0f4453d015669755f4c21d941e6fc2fc550e27dbfc",
+        "expired": false,
+        "created_at": "2026-11-30T02:40:00Z",
+        "updated_at": "2026-11-30T02:40:00Z",
+        "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15342676625/zip"
+      },
+      {
+        "id": 15342660667,
+        "name": "runtime-macos-arm64-py3.11",
+        "size_in_bytes": 140559,
+        "digest": "sha256:63dab481a1e9d4bb2997acdfc8c1441ccec1538c48d6631553f3947bd7d46136",
+        "expired": false,
+        "created_at": "2026-11-30T02:34:13Z",
+        "updated_at": "2026-11-30T02:34:13Z",
+        "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15342660667/zip"
+      },
+      {
+        "id": 15342492442,
+        "name": "runtime-macos-arm64-py3.15",
+        "size_in_bytes": 133816,
+        "digest": "sha256:77b39aff55543bbc2189d188ce50e9c97748e8d96e6bc807f916bd873e6a319c",
+        "expired": false,
+        "created_at": "2026-11-30T02:33:40Z",
+        "updated_at": "2026-11-30T02:33:40Z",
+        "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15342492442/zip"
+      },
+      {
+        "id": 15342471989,
+        "name": "runtime-windows-x86_64-py3.15",
+        "size_in_bytes": 131502,
+        "digest": "sha256:d0b68f0990cbd349074bb2575e3bc820069c6b84bbf5c77f3e1f1e13b427f738",
+        "expired": false,
+        "created_at": "2026-11-30T02:34:12Z",
+        "updated_at": "2026-11-30T02:34:12Z",
+        "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15342471989/zip"
+      },
+      {
+        "id": 15342437265,
+        "name": "distributions",
+        "size_in_bytes": 1373784,
+        "digest": "sha256:2229b0fb079ab3a09f733c406495071d1044ec0b15bd4607a8983bd4d4b1cf21",
+        "expired": false,
+        "created_at": "2026-11-30T02:31:40Z",
+        "updated_at": "2026-11-30T02:31:40Z",
+        "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15342437265/zip"
+      },
+      {
+        "id": 15342427621,
+        "name": "runtime-linux-x86_64-py3.13",
+        "size_in_bytes": 129551,
+        "digest": "sha256:bdf0477f1262bdd631b54c6653d764369fe797b8e6e63bc30bb7b2d1be4f327d",
+        "expired": false,
+        "created_at": "2026-11-30T02:33:50Z",
+        "updated_at": "2026-11-30T02:33:50Z",
+        "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15342427621/zip"
+      },
+      {
+        "id": 15342377965,
+        "name": "runtime-macos-arm64-py3.12",
+        "size_in_bytes": 135191,
+        "digest": "sha256:cc2ee617cf47af2dae2da8f79dbf7d5fdc04b3ab78fc34d2cd16e81431f4067c",
+        "expired": false,
+        "created_at": "2026-11-30T02:33:50Z",
+        "updated_at": "2026-11-30T02:33:50Z",
+        "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15342377965/zip"
+      },
+      {
+        "id": 15342268908,
+        "name": "runtime-windows-x86_64-py3.11",
+        "size_in_bytes": 133139,
+        "digest": "sha256:a5a1105677301cc4b31bdaa8c952159580203f9134025c3d21a59dd6daf7ee5e",
+        "expired": false,
+        "created_at": "2026-11-30T02:34:57Z",
+        "updated_at": "2026-11-30T02:34:57Z",
+        "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15342268908/zip"
+      },
+      {
+        "id": 15342214128,
+        "name": "workloads-macos-x86_64-py3.11",
+        "size_in_bytes": 5566,
+        "digest": "sha256:e0c81cc6431a563bb0bf9a6d1712c02ad7234ae8432d8b8aafde29bc66b5d902",
+        "expired": false,
+        "created_at": "2026-11-30T02:39:25Z",
+        "updated_at": "2026-11-30T02:39:25Z",
+        "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15342214128/zip"
+      },
+      {
+        "id": 15342213426,
+        "name": "workloads-linux-x86_64-py3.11",
+        "size_in_bytes": 5447,
+        "digest": "sha256:0f6c0650e0d7ff436eff76746b4054e6c3e741f8b454b60a1241f3a7837eace6",
+        "expired": false,
+        "created_at": "2026-11-30T02:35:31Z",
+        "updated_at": "2026-11-30T02:35:31Z",
+        "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15342213426/zip"
+      },
+      {
+        "id": 15342093866,
+        "name": "runtime-macos-arm64-py3.13",
+        "size_in_bytes": 133446,
+        "digest": "sha256:17ad93e355ce0618fb5ad45d588f5e50359871fe2870853d5d75bcc241b68128",
+        "expired": false,
+        "created_at": "2026-11-30T02:35:40Z",
+        "updated_at": "2026-11-30T02:35:40Z",
+        "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15342093866/zip"
+      },
+      {
+        "id": 15342038825,
+        "name": "runtime-windows-x86_64-py3.12",
+        "size_in_bytes": 135472,
+        "digest": "sha256:48595075eeeae8326c8d934a2c7817d3a5bf39b2438a8e343d8ce8ecfbb5278e",
+        "expired": false,
+        "created_at": "2026-11-30T02:34:47Z",
+        "updated_at": "2026-11-30T02:34:47Z",
+        "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15342038825/zip"
+      },
+      {
+        "id": 15341974975,
+        "name": "runtime-macos-x86_64-py3.14",
+        "size_in_bytes": 138621,
+        "digest": "sha256:5562f00f5a9279457f2eab872b05fd4872d75db441fc1b76c4b8a1e6fce2519d",
+        "expired": false,
+        "created_at": "2026-11-30T02:40:52Z",
+        "updated_at": "2026-11-30T02:40:52Z",
+        "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15341974975/zip"
+      },
+      {
+        "id": 15341903833,
+        "name": "runtime-linux-x86_64-py3.15",
+        "size_in_bytes": 129218,
+        "digest": "sha256:f2f74473272d777ab73d7a149dc571415087df88c209a9edf1bf9f02389f6d2d",
+        "expired": false,
+        "created_at": "2026-11-30T02:33:44Z",
+        "updated_at": "2026-11-30T02:33:44Z",
+        "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15341903833/zip"
+      },
+      {
+        "id": 15341874045,
+        "name": "runtime-linux-x86_64-py3.14",
+        "size_in_bytes": 129521,
+        "digest": "sha256:edc84c5a646071cd73aa984702805f233eb37888ab9a53b4fc4f768585476b16",
+        "expired": false,
+        "created_at": "2026-11-30T02:33:48Z",
+        "updated_at": "2026-11-30T02:33:48Z",
+        "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15341874045/zip"
+      },
+      {
+        "id": 15341779258,
+        "name": "runtime-macos-arm64-py3.14",
+        "size_in_bytes": 137802,
+        "digest": "sha256:1b596e992b61587b88cb42428a02c20f5edd2d14ea0cb6a6fbad94f0452adee7",
+        "expired": false,
+        "created_at": "2026-11-30T02:34:00Z",
+        "updated_at": "2026-11-30T02:34:00Z",
+        "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15341779258/zip"
+      },
+      {
+        "id": 15341779255,
+        "name": "workloads-macos-arm64-py3.11",
+        "size_in_bytes": 5552,
+        "digest": "sha256:0f59289054eab4bd384d82ab6b220999dd0150ecdeecca5cb081892a981aad81",
+        "expired": false,
+        "created_at": "2026-11-30T02:34:00Z",
+        "updated_at": "2026-11-30T02:34:00Z",
+        "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15341779255/zip"
+      },
+      {
+        "id": 15341748433,
+        "name": "runtime-windows-x86_64-py3.14",
+        "size_in_bytes": 131216,
+        "digest": "sha256:f6887644847483db412641b48892ae8b6010387ea062b9d863b9d98e9205689c",
+        "expired": false,
+        "created_at": "2026-11-30T02:34:18Z",
+        "updated_at": "2026-11-30T02:34:18Z",
+        "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15341748433/zip"
+      },
+      {
+        "id": 15341723977,
+        "name": "runtime-macos-x86_64-py3.11",
+        "size_in_bytes": 134985,
+        "digest": "sha256:c0a1c1427fa42a26a17ba8421d5a304eb5157b6d7c492aa70d0c68b353ce8cc9",
+        "expired": false,
+        "created_at": "2026-11-30T02:37:54Z",
+        "updated_at": "2026-11-30T02:37:54Z",
+        "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15341723977/zip"
+      },
+      {
+        "id": 15341663652,
+        "name": "workloads-windows-x86_64-py3.11",
+        "size_in_bytes": 5520,
+        "digest": "sha256:75615327e366d39cfccf56e3ce60624ad558ceae06c396dea4af6ceb27414c59",
+        "expired": false,
+        "created_at": "2026-11-30T02:34:43Z",
+        "updated_at": "2026-11-30T02:34:43Z",
+        "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15341663652/zip"
+      },
+      {
+        "id": 15341628502,
+        "name": "runtime-linux-x86_64-py3.11",
+        "size_in_bytes": 129117,
+        "digest": "sha256:0b601a29fe18a3057bc50696ba45ad91a32eebd69e96a44ee22e43b974c2a04a",
+        "expired": false,
+        "created_at": "2026-11-30T02:33:42Z",
+        "updated_at": "2026-11-30T02:33:42Z",
+        "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15341628502/zip"
+      },
+      {
+        "id": 15341553652,
+        "name": "runtime-linux-x86_64-py3.12",
+        "size_in_bytes": 131928,
+        "digest": "sha256:a1bd717eff208cff0cbdfaa995e947f712767dd0251c47501b8dfdc71fbced82",
+        "expired": false,
+        "created_at": "2026-11-30T02:34:29Z",
+        "updated_at": "2026-11-30T02:34:29Z",
+        "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15341553652/zip"
+      }
+    ]
+  },
+  "native_run": {
+    "id": 46341377855,
+    "name": "GNU Linux candidate evidence",
+    "status": "completed",
+    "conclusion": "success",
+    "head_sha": "0b8f9eecf036eb7594883ebb9c63e26c5c1bdb11",
+    "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46341377855",
+    "created_at": "2026-11-30T02:31:10Z",
+    "updated_at": "2026-11-30T02:32:33Z",
+    "jobs": [
+      {
+        "id": 141593597287,
+        "name": "capture",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46341377855/job/141593597287",
+        "runner_name": "GitHub Actions 1000000173",
+        "started_at": "2026-11-30T02:31:15Z",
+        "completed_at": "2026-11-30T02:32:33Z",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-11-30T02:31:16Z",
+            "completed_at": "2026-11-30T02:31:17Z"
+          },
+          {
+            "name": "Initialize containers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-11-30T02:31:17Z",
+            "completed_at": "2026-11-30T02:31:39Z"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-11-30T02:31:39Z",
+            "completed_at": "2026-11-30T02:31:40Z"
+          },
+          {
+            "name": "Install capture-only Python tooling",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-11-30T02:31:40Z",
+            "completed_at": "2026-11-30T02:31:42Z"
+          },
+          {
+            "name": "Capture independently identified GNU Linux evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-11-30T02:31:42Z",
+            "completed_at": "2026-11-30T02:32:23Z"
+          },
+          {
+            "name": "Verify the reviewed native Linux profile",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-11-30T02:32:23Z",
+            "completed_at": "2026-11-30T02:32:23Z"
+          },
+          {
+            "name": "Capture M13 generated reads independently for review",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-11-30T02:32:23Z",
+            "completed_at": "2026-11-30T02:32:26Z"
+          },
+          {
+            "name": "Capture M13 public input reads independently for review",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-11-30T02:32:26Z",
+            "completed_at": "2026-11-30T02:32:27Z"
+          },
+          {
+            "name": "Capture M13 expanded kinds and dependencies independently",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-11-30T02:32:27Z",
+            "completed_at": "2026-11-30T02:32:30Z"
+          },
+          {
+            "name": "Verify reviewed M13 Linux observations",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-11-30T02:32:30Z",
+            "completed_at": "2026-11-30T02:32:30Z"
+          },
+          {
+            "name": "Preserve captures and differences, including partial failures",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-11-30T02:32:30Z",
+            "completed_at": "2026-11-30T02:32:31Z"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 21,
+            "started_at": "2026-11-30T02:32:31Z",
+            "completed_at": "2026-11-30T02:32:31Z"
+          },
+          {
+            "name": "Stop containers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 22,
+            "started_at": "2026-11-30T02:32:31Z",
+            "completed_at": "2026-11-30T02:32:32Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 23,
+            "started_at": "2026-11-30T02:32:32Z",
+            "completed_at": "2026-11-30T02:32:32Z"
+          }
+        ]
+      }
+    ],
+    "artifacts": [
+      {
+        "id": 15342292201,
+        "name": "gnu-linux-candidate",
+        "size_in_bytes": 468213,
+        "digest": "sha256:23e05593aff91ccb0057be64fcd9a11fa88f0d06cd21fd00b69f2500027cc71f",
+        "expired": false,
+        "created_at": "2026-11-30T02:32:31Z",
+        "updated_at": "2026-11-30T02:32:31Z",
+        "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15342292201/zip"
+      }
+    ]
+  },
+  "required_native_steps": [
+    "Verify the reviewed native Linux profile",
+    "Capture M13 generated reads independently for review",
+    "Capture M13 public input reads independently for review",
+    "Capture M13 expanded kinds and dependencies independently",
+    "Verify reviewed M13 Linux observations"
+  ],
+  "summary": {
+    "runtime_combinations": 20,
+    "workload_jobs": 4,
+    "distribution_jobs": 1,
+    "native_jobs": 1,
+    "native_generated_cases_per_build": 1076,
+    "public_corpus_decks_per_build": 3,
+    "reviewed_workload_samples": 216,
+    "unexplained_native_differences": 0,
+    "reviewed_boundary": "One exact exhausted internal logical-field boundary per named build; preserved in the reviewed evidence."
+  }
+}

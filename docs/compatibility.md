@@ -523,7 +523,8 @@ consumer files and all 24 invalid-call checks pass with mypy 1.20.2. Wheel/sourc
 gates execute ten examples and 24 public Python blocks in a compiler-free clean
 install with no runtime/development dependencies. M1-M10 native programs,
 fixtures, original profile and source audit remain unchanged. The package is
-still a development release; M12 results are recorded below, with M13-M14 pending.
+still a development release; M12 and M13 qualification results are recorded
+below, with M14 release preparation pending.
 
 ## M12 portability qualification complete
 
@@ -579,3 +580,22 @@ separately. Eleven examples and 25 public Python blocks run without compiler
 or development dependencies; three strict consumer files and 24 invalid calls
 pass typing checks. Both workflows pass actionlint, and the source archive
 reproduces every wheel member. The expanded remote runtime and native gates passed at `6e4a74b`.
+
+## M13 reliability and workload qualification complete
+
+The [reliability evidence](reliability.md) records 1,076 generated reads and three
+public LAPACK decks verified against each named processor build, count-aware
+failure reduction and 216 reviewed workload samples across four runtime hosts.
+There are no unexplained native differences within the contract; one exact
+exhausted internal logical-field boundary is reviewed separately for each build.
+The selected workload sizes are measured working sizes, without a maximum-size
+or throughput promise.
+
+Implementation commit `0b8f9ee` passed all twenty CPython/host combinations,
+four workload jobs and the build/distribution job in
+[runtime run 46341377740](https://github.com/k-sriram/fortranread/actions/runs/46341377740).
+The independent [native run 46341377855](https://github.com/k-sriram/fortranread/actions/runs/46341377855)
+also passed the original nine-component gate and the new M13 gate against the
+reviewed Linux observations. The [completion record](verification/m13-ci-0b8f9ee.json)
+retains required-step results and artifact identities. M13 is complete; M14
+remains before a 1.0 release.

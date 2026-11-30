@@ -182,10 +182,12 @@ identifies the verified jobs and artifacts.
 Running the Windows profile on another host does not establish native compiler
 agreement there.
 
-M13 is in progress. The [reliability evidence](docs/reliability.md) describes
+M13 is complete at `0b8f9ee`. The [reliability evidence](docs/reliability.md) describes
 seeded reads and public input decks verified against both native profiles,
 reviewed cross-host workload measurements and exact compatibility boundaries.
-The final CI run of the newly added Linux regression gates remains pending.
+The [completion record](docs/verification/m13-ci-0b8f9ee.json) confirms all twenty
+runtime combinations, four workload jobs and the fresh Linux native gate.
+M14 release preparation remains.
 
 ## License
 

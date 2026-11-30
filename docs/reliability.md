@@ -3,8 +3,10 @@
 M13 extends the fixed semantic catalogues with reproducible generated recipes,
 public application inputs and measured reader workloads. Native Windows and
 GNU/Linux evidence, dependency-aware reduction and cross-host workload sweeps
-are reviewed. The final CI run exercising the newly added Linux replay and
-native regression gates remains a prerequisite for completing M13.
+are reviewed. All runtime, workload and fresh-native regression gates passed
+for implementation commit `0b8f9ee`, completing M13 for the recorded scope.
+The [completion record](verification/m13-ci-0b8f9ee.json) retains the verified
+run/job/required-step results and artifact identities.
 
 ## Generated comparisons
 
@@ -123,8 +125,13 @@ python tools/check_m13_capture.py --capture-dir build/native-candidate
 
 The runtime matrix now replays both Windows and Linux M13 evidence, including
 byte/text/forward-only paths, recovery, exact components and result-state audits.
-The new tests and gate pass locally against the supplied Linux artifact. Their
-first complete CI run is still pending, so M13 remains open.
+The tests and gate pass locally against the supplied Linux artifact and in CI.
+[Native run 46341377855](https://github.com/k-sriram/fortranread/actions/runs/46341377855)
+completed all three M13 captures and the required M12/M13 verification steps
+successfully at `0b8f9ee`. All twenty runtime jobs replayed both named profiles
+in [runtime run 46341377740](https://github.com/k-sriram/fortranread/actions/runs/46341377740),
+which also passed its four workload jobs and distribution gate. M13 is complete;
+the recorded compatibility boundary and measured-size limits remain in force.
 
 ## Public input corpus
 
@@ -250,5 +257,8 @@ Runner hardware and Python patch versions differ. These results establish
 working sizes on the selected hosts; they are not a controlled platform speed
 comparison or an uninstrumented throughput guarantee. All 20 CPython/host
 runtime jobs, all four workload jobs and the distribution job passed for that
-commit. A subsequent run must exercise the newly added Linux replay and native
-gate before the milestone can close.
+commit. The subsequent `0b8f9ee` run also passed all 25 runtime/workload/build
+jobs and the separate fresh-native gate, closing M13. Its
+[completion record](verification/m13-ci-0b8f9ee.json) links the required steps
+and artifact identities. The original reviewed timing reports above remain
+unchanged; no broader performance guarantee is inferred from the passing gates.

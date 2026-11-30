@@ -3,8 +3,9 @@
 Phase 1 (M1-M8) is complete on the recorded configuration. The next work is
 the [version 1.0 roadmap](#version-10-roadmap), delivered through M9-M14.
 The Phase 1 sections below preserve its scope, acceptance criteria and evidence.
-M9 public API review, M10 common formats/controls, M11 complex input and M12
-portability are complete. M13-M14 remain pending their acceptance gates.
+M9 public API review, M10 common formats/controls, M11 complex input, M12
+portability and M13 reliability/workload qualification are complete. M14 remains
+pending its release acceptance gates.
 
 ## Phase 1 goal and starting point
 
@@ -885,7 +886,7 @@ editing families. Phase 1 regressions continue to pass unchanged.
 The [format guide](docs/formats.md), [conversion contract](docs/conversion.md),
 [source protocol](docs/sources.md), [compatibility matrix](docs/compatibility.md)
 and [runnable family example](examples/format_families.py) describe the delivered
-behavior. M9, M11 and M12 completion are recorded separately; M13-M14 remain pending.
+behavior. M9, M11, M12 and M13 completion are recorded separately; M14 remains pending.
 
 ### M11 — Add complex destinations
 
@@ -1060,9 +1061,10 @@ and any limits. Release claims follow measurements; no unmeasured throughput
 target or broad performance guarantee is implied. Regression and corpus checks
 remain usable without a compiler by replaying reviewed evidence.
 
-#### Initial implementation evidence
+#### Implementation and qualification evidence
 
-M13 is in progress. The first increment delivers 512 seeded native Windows
+M13 is complete at qualified implementation commit `0b8f9ee`. The first
+increment delivers 512 seeded native Windows
 recipes with compiler-free replay, bounded mismatch reduction and result-state
 audits; three complete public LAPACK sample decks with pinned provenance and
 redistribution notices; and six measured Windows workloads. Seventeen generated
@@ -1087,10 +1089,13 @@ samples completed, with matching code/input hashes and checked summaries.
 
 Commit `0a5046a` passed all 20 runtime combinations, all four workload jobs and
 the distribution job. The [review receipt](docs/verification/m13-ci-0a5046a.json)
-links the verified runs and raw reports. Linux replay tests and a fresh-native
-M13 regression gate are implemented and pass locally. Before closing M13,
-rerun CI with those additions and verify the new native gate and runtime matrix.
-Measured working sizes do not establish maxima or a throughput promise.
+links the verified runs and raw reports. The subsequent implementation commit
+`0b8f9ee` passed all 20 runtime combinations with both Windows and Linux M13
+replays, all four workload jobs, the distribution job, and fresh native M12/M13
+verification. The [completion record](docs/verification/m13-ci-0b8f9ee.json)
+retains the required-step results and all 26 artifact identities. No required
+M13 gate remains pending. Measured working sizes do not establish maxima or a
+throughput promise; the exact logical-field boundary remains documented.
 
 #### Ordered closeout steps
 
@@ -1098,7 +1103,7 @@ Measured working sizes do not establish maxima or a throughput promise.
 - [x] Implement bounded reduction that preserves dependent counts and defects.
 - [x] Measure repeated local size sweeps and prepare cross-host collection.
 - [x] Review native Linux and cross-host workload artifacts from the new CI run.
-- [ ] Add reviewed Linux regression gates and pass the final runtime matrix.
+- [x] Add reviewed Linux regression gates and pass the final runtime matrix.
 
 ### M14 — Finalize the 1.0 release
 
@@ -1141,7 +1146,7 @@ pre-release version or checked-off Phase 1 baseline alone does not establish
 - [x] M10: Common formats and controls implemented and verified.
 - [x] M11: Complex destinations verified across all input engines.
 - [x] M12: Runtime matrix and GNU/Linux profile verified.
-- [ ] M13: Generated, real-input and large-workload evidence complete.
+- [x] M13: Generated, real-input and large-workload evidence complete.
 - [ ] M14: Stable API and 1.0 release gates passed.
 
 Scope additions should be reviewed against this release boundary and assigned
