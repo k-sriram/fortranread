@@ -171,9 +171,9 @@ The source construction determines how input is interpreted:
 
 | Constructor | Meaning |
 | --- | --- |
-| `FortranReader(path, profile=..., form="formatted")` | Open an external file owned by the reader. |
-| `FortranReader.from_stream(stream, profile=..., form=...)` | Attach to an existing external stream. |
-| `FortranReader.internal(records, profile=...)` | Use fixed-length character data as an internal file. |
+| `FortranReader(path, *, profile=..., form="formatted")` | Open an external file owned by the reader. |
+| `FortranReader.from_stream(stream, *, profile=..., form=...)` | Attach to an existing external stream. |
+| `FortranReader.internal(records, *, profile=...)` | Use fixed-length character data as an internal file. |
 
 An external stream in memory retains external-file semantics. It is distinct
 from an internal character file.
@@ -560,7 +560,8 @@ after expansion is exhausted. The engine calls `assign(value)` with an already
 converted target value, or `retain()` for a null, before requesting another
 destination. A count callback cannot re-enter its execution.
 
-`finish(condition, position=..., diagnostic=...)` constructs the result
+`finish(condition=IOCondition.OK, *, position=None, diagnostic=None,
+terminated=False)` constructs the result
 without further expansion. Ordinary success requires exhaustion.
 `finish(terminated=True)` represents early successful termination, retaining
 initial state for the remaining known destinations. EOF and input errors
@@ -728,7 +729,7 @@ or strip their delimiters' contents.
 
 ### 8.1 Scalar conversion context and outcomes
 
-`TextConverter(destination, profile=..., context=...)` prepares a resolved
+`TextConverter(destination, *, profile=None, context=None)` prepares a resolved
 destination and validates static conversion controls. Its `convert(text)`
 method converts one isolated input value. `convert_text()` is the equivalent
 prepare-and-convert convenience function. Destinations are library descriptor
@@ -758,7 +759,8 @@ describe the stored representation.
 
 ### 8.2 Mathematical rounding and measured input policy
 
-`round_decimal(significand, exponent, destination, rounding=...)` is a pure
+`round_decimal(significand, exponent, destination, *,
+rounding=RoundingMode.NEAREST, negative_zero=False, profile=None)` is a pure
 mathematical service for the exact value `significand * 10**exponent`.
 It implements nearest-even, compatible ties away from zero, upward, downward
 and toward-zero rounding for the supported real representations. It does not

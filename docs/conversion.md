@@ -25,10 +25,11 @@ converter = TextConverter(Real(kind=8), profile=profile,
 assert converter.convert("1234").value == 12.34
 ```
 
-`TextConverter(destination, profile=None, context=None)` performs static type,
+`TextConverter(destination, *, profile=None, context=None)` performs static type,
 profile and context validation before an input engine consumes anything.
-Its `convert(text, path=None)` method performs one conversion. The convenience
-`convert_text(text, destination, ...)` prepares and converts in one call.
+Its `convert(text, *, path=None)` method performs one conversion. The convenience
+`convert_text(text, destination, *, profile=None, context=None, path=None)`
+prepares and converts in one call.
 Both accept library descriptor instances or a `ResolvedType`. Python type
 objects are rejected. Omitted profiles select the packaged reference.
 
@@ -135,9 +136,9 @@ assert result.real.bits == "3F800001"
 Rounding this token through a Python binary64 intermediate would produce the
 other binary32 value. That intermediate is not used here.
 
-The mathematical service `round_decimal(significand, exponent, destination,
-rounding=..., negative_zero=False)` rounds the exact value
-`significand * 10**exponent`. It implements NEAREST with ties to even,
+The mathematical service `round_decimal(significand, exponent, destination, *,
+rounding=RoundingMode.NEAREST, negative_zero=False, profile=None)` rounds the
+exact value `significand * 10**exponent`. It implements NEAREST with ties to even,
 COMPATIBLE with ties away from zero, UP, DOWN and ZERO for both supported real
 models. PROCESSOR_DEFINED must be resolved before calling this backend.
 The [Fortran rounding rules](https://j3-fortran.org/doc/year/23/23-007.pdf),

@@ -3,8 +3,9 @@
 This document records the extension contracts settled in M9 and implemented
 for complex input in M11. Complex destinations, component metadata and the
 approved measurement supplement are delivered; the [complex guide](complex.md)
-records their behavior and evidence. Another native processor profile remains
-scheduled for M12.
+records their behavior and evidence. M12 also delivered the reviewed
+[GNU/Linux profile](linux-profile.md). The Windows profile remains the default;
+Linux selection is explicit on every Python host.
 
 ## Complex declaration and value contract
 
@@ -50,7 +51,7 @@ The following additive M11 interfaces are implemented:
 | `DestinationResult.complex` | Optional `ComplexInfo`, appended with default None; `real` remains None for complex destinations. |
 | `ConversionResult.complex` | The same optional metadata, appended without changing existing positional fields. |
 | `Diagnostic.component` | Optional `"real"` or `"imag"`, appended with default None; `path` still identifies the complex destination. |
-| `PlanExecution.assign(value, real=None, complex=None)` | Accept a complete `ComplexValue` and matching metadata once both components have converted. |
+| `PlanExecution.assign(value, *, real=None, complex=None)` | Accept a complete `ComplexValue` and matching metadata once both components have converted. |
 
 The value aliases include `ComplexValue`. Text input records the
 effective rounding and conversion flags separately for each component;

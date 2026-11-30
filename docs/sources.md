@@ -18,13 +18,15 @@ Both are `None` externally.
 
 ## Construction and lifetime
 
-`FormattedSource.open(path, profile=None, modes=None)` opens a binary file
+`FormattedSource.open(path, *, profile=None, modes=None)` opens a binary file
 owned by the connection. Its context manager closes that file.
-`FormattedSource.from_stream(stream, ..., owned=False)` attaches an existing
-external stream and leaves it open by default. Supplying `owned=True`
-transfers close responsibility after successful construction.
-`FormattedSource.internal(records, ...)` snapshots a scalar string or a
-sequence of equal-length strings as an internal file.
+`FormattedSource.from_stream(stream, *, profile=None, text_policy=None,
+owned=False, modes=None, identity=None)` attaches an existing external stream
+and leaves it open by default. Supplying `owned=True` transfers close
+responsibility after successful construction.
+`FormattedSource.internal(records, *, profile=None, modes=None, identity=None)`
+snapshots a scalar string or a sequence of equal-length strings as an internal
+file.
 
 Omitting the profile selects the packaged reference. An explicitly selected
 profile must provide the implemented byte-preserving character model and

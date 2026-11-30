@@ -49,6 +49,7 @@ def check(directory):
             "tests/fixtures/reference/extended-formats.json", "tests/reference/extended_formats_cases.py",
             "tests/reference/programs/extended_formats.f90", "tools/probe_extended_formats.py",
             "examples/format_families.py", "examples/typed_api.py", "tools/check_typing.py",
+            "tools/check_api.py", "tests/unit/test_api_compatibility.py", "tests/fixtures/api/public-api.json",
             "tests/typing/contracts.py", "tests/typing/invalid.py", "examples/complex_reads.py",
             "tests/fixtures/reference/complex.json", "tests/reference/complex_cases.py",
             "tests/reference/programs/complex.f90", "tools/probe_complex.py",

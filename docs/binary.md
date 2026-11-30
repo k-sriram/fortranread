@@ -59,7 +59,7 @@ rounding, character padding or truncation. A character destination requesting
 more bytes than its logical record supplies gets an error. A shorter request
 is a partial read, after which the rest of that record is discarded.
 
-`BinaryConverter(destination, profile=None)` performs standalone conversion of
+`BinaryConverter(destination, *, profile=None)` performs standalone conversion of
 one complete primitive. It accepts immutable `bytes` of exactly
 `converter.byte_count`; wrong API types or lengths raise before conversion.
 Its `ConversionResult` is the same scalar outcome used by the text converter.

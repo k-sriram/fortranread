@@ -82,6 +82,29 @@ this consumer gate; normal runtime tests remain required. Public annotation
 audits also run under pytest without mypy. The checker is a development-only
 dependency and must not enter the runtime wheel requirements.
 
+Run `python tools/check_api.py` to compare the current public API with
+`tests/fixtures/api/public-api.json`. The normal pytest suite runs the same
+comparison, including during installed-wheel runtime qualification. The
+snapshot records exports, signatures and defaults, annotations/type aliases,
+properties, enum names and values, public dataclass field order/defaults and
+exception inheritance. Private storage, unsupported constructors, interpreter
+machinery, export ordering and version-number changes are excluded as described
+in the API contract.
+
+For an intentional API change, generate a separate candidate:
+
+```console
+python tools/check_api.py --candidate build/api-candidate.json
+git diff --no-index -- tests/fixtures/api/public-api.json build/api-candidate.json
+```
+
+Review the diff against the compatibility policy, update the API documentation
+and any migration notes, and add behavior/typing checks appropriate to the
+change. Then copy the reviewed candidate to `tests/fixtures/api/public-api.json`
+and rerun the check and affected tests. Additive changes also require review;
+an exact baseline match is not a substitute for deciding whether a change is
+compatible. Candidate generation never writes the reviewed baseline directly.
+
 Profile changes must preserve the distinction between measured availability,
 exact declarations, mathematical conversion and processor-verified execution.
 A new recorded build needs its own reviewed policy binding and evidence;

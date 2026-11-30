@@ -6,10 +6,12 @@ version `__version__`. Importing the same object from its defining public
 module is also supported. These contracts cover callers and authors composing
 their own input engines. The reader remains the entry point for ordinary use.
 
-The package is a development release. This review establishes the interface to
-carry into the 1.0 qualification; it does not declare 1.0 released or advertise
-additional native profiles as implemented. The [complex extension](complex.md)
-is delivered; [further profile bindings](extensions.md) remain planned.
+The package is a development release preparing for 1.0 qualification.
+The [complex extension](complex.md) and reviewed GNU Fortran 15.1.0 profiles
+for Windows/x86-64 and [Linux/x86-64](linux-profile.md) are delivered. The
+Windows profile remains the default; selecting the Linux profile is explicit
+on every Python host. Other native processor builds require independent
+evidence and a reviewed [policy binding](extensions.md#processor-policy-selection).
 The [compatibility matrix](compatibility.md) states the verified operations,
 kinds and environments independently of the API's availability.
 
@@ -123,8 +125,9 @@ Omitting its initial state inherits the enclosing initial capacity; the
 internal default marker is not a caller API. A count is an integer or a
 `Callable[[ReadContext], int]`. `ReadContext` is a read-only mapping containing
 defined earlier values in scope; indexing an unavailable name raises
-`ReadPlanError`. Dynamic field names and dependent result shapes require
-explicit narrowing in statically typed code, as in the
+`ReadPlanError`. The library creates these snapshots for callbacks; direct
+construction is outside the supported API. Dynamic field names and dependent
+result shapes require explicit narrowing in statically typed code, as in the
 [typed example](../examples/typed_api.py). Python's bool/int subtype relation
 does not replace runtime rejection of bool counts and kind identifiers.
 
@@ -132,11 +135,11 @@ does not replace runtime rejection of bool counts and kind identifiers.
 a flat plan with `_0`, `_1`, ... names. `validate(profile)` checks static
 structure without input or callback execution; `start(profile)` creates a
 single-use `PlanExecution`. Request a `PendingDestination(path, type, initial)`
-with `next_destination()`, then `assign(value, real=None, complex=None)` or `retain()` it
-before requesting another. Assignment requires a defined, already converted
+with `next_destination()`, then `assign(value, *, real=None, complex=None)` or
+`retain()` it before requesting another. Assignment requires a defined, already converted
 carrier and matching optional real or complex metadata. `progress` is a `PlanProgress`
 snapshot of `destinations`, pending path, established `extents` and `aborted`.
-`finish(condition=OK, position=None, diagnostic=None, terminated=False)`
+`finish(condition=IOCondition.OK, *, position=None, diagnostic=None, terminated=False)`
 publishes the result; ordinary success requires exhaustion, while
 `terminated=True` retains unconsumed initial state without evaluating unentered
 callbacks. EOR finalization awaits nonadvancing support.
@@ -188,8 +191,8 @@ and `complete(condition=None)` acknowledges the condition and ends execution.
 `finish_internal_record(count=1)` and `internal_endfile()` are internal-file
 engine controls. `abort()` requires recovery and rolls nothing back.
 
-`UnformattedSource.open(path, profile=None)` and
-`from_stream(stream, profile=None, owned=False, identity=None)` provide the
+`UnformattedSource.open(path, *, profile=None)` and
+`from_stream(stream, *, profile=None, owned=False, identity=None)` provide the
 binary counterpart, with connection properties, `owned`, the same lifecycle,
 positioning and close operations, and no direct public constructor.
 `next_record()`, `take(count)` and `finish_record()` return an
@@ -211,15 +214,17 @@ describes connection operations, not generic Python stream attributes.
 rounding="PROCESSOR_DEFINED", encoding="UNKNOWN")` stores defaults;
 `from_profile(profile)` derives them from recorded processor choices.
 
-`TextConverter(destination, profile=None, context=None)` and
-`BinaryConverter(destination, profile=None)` prepare static conversion checks
+`TextConverter(destination, *, profile=None, context=None)` and
+`BinaryConverter(destination, *, profile=None)` prepare static conversion checks
 and expose resolved `type`. Text also exposes `context`/`effective_rounding`;
-binary exposes `byte_count`. Their `convert(text_or_bytes, path=None)` methods
-return `ConversionResult(condition, type, value=UNDEFINED, real=None,
+binary exposes `byte_count`. `TextConverter.convert(text, *, path=None)` and
+`BinaryConverter.convert(data, *, path=None)` return
+`ConversionResult(condition, type, value=UNDEFINED, real=None,
 diagnostic=None, complex=None)`. Text contexts select edit, width, digits, decimal, blank,
 rounding and signed scale; defaults and applicability are in [conversion](conversion.md).
-`convert_text()` is prepare-and-convert convenience.
-`round_decimal(significand, exponent, destination, rounding=NEAREST,
+`convert_text(text, destination, *, profile=None, context=None, path=None)`
+is prepare-and-convert convenience.
+`round_decimal(significand, exponent, destination, *, rounding=RoundingMode.NEAREST,
 negative_zero=False, profile=None)` provides exact mathematical real rounding.
 These services traverse no records and create no statements.
 
@@ -273,7 +278,7 @@ an untyped destination/value interface.
 | Invalid static argument, descriptor or initial state | `TypeError` or `ValueError`, before consumption. |
 | Unavailable operation, kind, format or policy | `UnsupportedFeatureError`, a `ValueError` subclass, before consumption when statically decidable. |
 | Invalid lifecycle or re-entry | `ReaderStateError`, a `RuntimeError` subclass. |
-| Dependent count failure | `ReadPlanError(message, progress=None)`, a `ValueError` subclass; diagnostic `progress`, recovery required, no rollback. |
+| Dependent count failure | `ReadPlanError(message, *, progress=None)`, a `ValueError` subclass; diagnostic `progress`, recovery required, no rollback. |
 | Ordinary Fortran EOF/EOR/ERROR | Detailed result, or `EndOfFileError`/`EndOfRecordError`/`InputError` from `read()`/`read_array()`/`raise_for_condition()`. |
 | Failed Python positioning operation | Underlying I/O exception, indeterminate state and recovery required. |
 
@@ -302,6 +307,25 @@ Any is described in the [mypy import documentation](https://mypy.readthedocs.io/
 Annotation audits guard the exported boundary. The checker is a development
 dependency; installation and execution of the library need neither mypy nor a
 Fortran compiler.
+
+The reviewed [API baseline](../tests/fixtures/api/public-api.json) records
+top-level exports, constructor and method signatures, parameter defaults,
+annotations and type aliases, properties, enum members and values, public
+dataclass field order/defaults and exception inheritance. Run
+`python tools/check_api.py` or the normal pytest suite to compare the current
+implementation with this snapshot. Changes produce a focused diff and fail
+the check; tests never rewrite the baseline. The existing installed-wheel
+runtime matrix also runs this test against the installed package.
+
+The snapshot excludes private fields, generated implementation methods,
+unsupported constructors (including `ReadContext` construction), and
+interpreter-provided Enum/Protocol/built-in exception constructors. Export
+ordering and the version number can change; the version attribute's presence
+and string type remain checked. This baseline records the development API
+being reviewed for 1.0; it does not declare the release complete. Intentional
+updates follow the review procedure in [the contributing guide](../CONTRIBUTING.md#public-api-and-typing)
+and the compatibility policy below. Behavioral contracts still require the
+existing semantic tests and typing checks.
 
 Before 1.0, reviewed API changes can occur with explicit migration notes;
 undocumented internals have no compatibility guarantee. The final public
