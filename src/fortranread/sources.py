@@ -148,7 +148,7 @@ class SourceCapabilities:
 
 @dataclass(frozen=True)
 class SourceRecord:
-    """Immutable physical or internal formatted input record.
+    r"""Immutable physical or internal formatted input record.
 
     Parameters
     ----------
@@ -157,7 +157,7 @@ class SourceRecord:
     text : str
         Latin-1 input units, excluding the external record terminator.
     terminator : str
-        "\\n", "\\r", "\\r\\n", or an empty string. Internal records and an
+        "\n", "\r", "\r\n", or an empty string. Internal records and an
         unterminated final external record use an empty string.
     start : FilePosition
         Position at the beginning of the record's contents.
@@ -508,7 +508,7 @@ class FormattedSource:
 
     @property
     def profile(self) -> ProcessorProfile:
-        """ProcessorProfile selected for this connection."""
+        """Processor profile selected for this connection."""
         return self._profile
 
     @property
@@ -528,9 +528,7 @@ class FormattedSource:
 
     @property
     def record_length(self) -> int | None:
-        """Internal record length in units, zero for an empty array, or None
-        externally.
-        """
+        """Internal length in units, zero for empty arrays, or None externally."""
         return (
             len(self._records[0])
             if self._records
@@ -1248,8 +1246,7 @@ class FormattedSource:
         exc_value: BaseException | None,
         traceback: TracebackType | None,
     ) -> None:
-        """Abort any active transfer and close the source without suppressing
-        exceptions.
+        """Abort active input and close without suppressing exceptions.
 
         The context-manager arguments carry the exiting exception, if any. Borrowed
         streams remain open. Return None.

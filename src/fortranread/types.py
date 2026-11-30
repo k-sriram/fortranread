@@ -76,16 +76,12 @@ class ResolvedType:
 
     @property
     def model(self) -> Mapping[str, Any]:
-        """Immutable measured model for this family and kind, including complex
-        component layout.
-        """
+        """Immutable model for this type, including any complex component layout."""
         return self.profile.model(self.family, self.kind)
 
     @property
     def storage_bits(self) -> int:
-        """Total destination storage in bits, including every character unit or complex
-        component.
-        """
+        """Total storage in bits, including character units and complex components."""
         if self.family == "character":
             return self.model["unit_bits"] * self.length
         return self.model["storage_bits"]

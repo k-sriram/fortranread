@@ -223,7 +223,7 @@ class UnformattedSource:
 
     @property
     def profile(self) -> ProcessorProfile:
-        """ProcessorProfile selected for binary framing and representation."""
+        """Processor profile for binary framing and representation."""
         return self._profile
 
     @property
@@ -699,8 +699,7 @@ class UnformattedSource:
         exc_value: BaseException | None,
         traceback: TracebackType | None,
     ) -> None:
-        """Abort any active transfer and close the source without suppressing
-        exceptions.
+        """Abort active input and close without suppressing exceptions.
 
         The context-manager arguments carry the exiting exception, if any. Borrowed
         streams remain open. Return None.

@@ -418,9 +418,7 @@ class ReadContext(Mapping[str, ReadValue]):
         return len(self._values)
 
     def __contains__(self, name: object) -> bool:
-        """Return whether a name is available without evaluating or reading a
-        dependency.
-        """
+        """Return whether a named dependency is available."""
         return name in self._values
 
 
@@ -526,9 +524,7 @@ class PlanExecution:
 
     @property
     def progress(self) -> PlanProgress:
-        """Snapshot of transfers, the pending path, established extents and abort
-        state.
-        """
+        """Observed transfers, pending path, repeat extents and abort state."""
         return PlanProgress(
             tuple(self._observed.values()),
             self._pending.path if self._pending else None,
