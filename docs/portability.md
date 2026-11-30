@@ -28,17 +28,26 @@ interpreters, prereleases and free-threaded Python are outside this matrix.
 
 The [runtime workflow](../.github/workflows/runtime.yml) builds one wheel and
 source archive, rebuilds a wheel from the source archive, and checks strict
-consumer typing. Every matrix job downloads the same distribution artifact.
+consumer typing. An archive gate inspects both distributions and requires
+identical uncompressed wheel members, including modules, profiles,
+supplements, typing markers, metadata, license files and RECORD. ZIP timestamps
+and compression need not match. The two wheels and their common source archive
+are uploaded as separate original/rebuilt distribution artifacts; the archive
+inspection report is retained separately, including failures.
 Actions are pinned to commits. Runner image revisions and Python patch releases
 can change; reports retain their actual identities instead of treating a runner
 label or Python minor version as an immutable environment.
 
-Each runtime job:
+Each of the twenty runtime jobs downloads both distributions and performs the
+following qualification separately for each wheel:
 
 1. Verifies the actual Python implementation, minor version, architecture and OS.
 2. Inspects wheel/source contents and runs every public example and Python
    documentation block in a fresh isolated install with an empty executable
    PATH and no development packages. Runtime dependencies remain standard library only.
+   Archive checks cover every required runtime/source resource, valid wheel
+   RECORD hashes and sizes, version/Python/license metadata, the MIT project
+   license and the separately preserved LAPACK source-corpus notice.
 3. Creates a separate test environment, installs the wheel and pinned test tools,
    and verifies installed package bytes against the wheel. The checkout supplies
    test fixtures and development helpers; its `src` directory is never added
@@ -55,11 +64,29 @@ Each runtime job:
    pass counts and all excluded native checks. A failed command leaves a failed
    report; absent reports or skipped jobs are missing evidence.
 
+Original reports are under `build/qualification/original/`; rebuilt reports
+are under `build/qualification/rebuilt/`. Both trees are retained in the same
+host/Python artifact. The rebuilt qualification also runs after an original
+failure if its download succeeded and the job has not been cancelled. Thus a
+passing original wheel cannot stand in for missing rebuilt-wheel evidence.
+The four workload jobs continue to measure the original wheel only.
+
 To reproduce one job, build distributions and run from the checkout:
 
 ```console
 python -m build
 python tools/qualify_runtime.py --expected-python 3.11 --expected-system Windows --expected-machine x86_64
+```
+
+For the rebuilt path, copy the current source archive into `build/sdist-wheel/`
+before rebuilding. This also replaces any source archive left by an earlier
+run. Compare the wheel contents and qualify the rebuilt wheel's own install:
+
+```console
+python -c "import pathlib,shutil; target=pathlib.Path('build/sdist-wheel'); target.mkdir(parents=True,exist_ok=True); archive,=pathlib.Path('dist').glob('*.tar.gz'); shutil.copyfile(archive,target/archive.name)"
+python -m pip wheel --no-deps --wheel-dir build/sdist-wheel dist/*.tar.gz
+python tools/check_distribution.py --dist-dir dist --compare-dir build/sdist-wheel --inspect-only --report build/distribution-integrity.json
+python tools/qualify_runtime.py --dist-dir build/sdist-wheel --report-dir build/qualification/rebuilt --expected-python 3.11 --expected-system Windows --expected-machine x86_64
 ```
 
 Use the expected values for the actual target host. Logs and reports go under

@@ -21,11 +21,30 @@ jobs:
       - run: python tools/check_typing.py
       - run: python -m build
       - name: Rebuild a wheel from the source archive
-        run: python -m pip wheel --no-deps --wheel-dir build/sdist-wheel dist/*.tar.gz
+        run: |
+          python -c "import pathlib,shutil; target=pathlib.Path('build/sdist-wheel'); target.mkdir(parents=True,exist_ok=True); archive,=pathlib.Path('dist').glob('*.tar.gz'); shutil.copyfile(archive,target/archive.name)"
+          python -m pip wheel --no-deps --wheel-dir build/sdist-wheel dist/*.tar.gz
+      - name: Inspect both distributions and compare rebuilt contents
+        run: >-
+          python tools/check_distribution.py --dist-dir dist
+          --compare-dir build/sdist-wheel --inspect-only
+          --report build/distribution-integrity.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: distributions
           path: dist/*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: rebuilt-distributions
+          path: build/sdist-wheel/*
+          if-no-files-found: error
+      - name: Preserve distribution inspection evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: distribution-integrity
+          path: build/distribution-integrity.json
           if-no-files-found: error
 
   workloads:
@@ -89,12 +108,30 @@ jobs:
           python-version: ${{ matrix.python }}
           architecture: ${{ matrix.target.python_arch }}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        id: original
         with:
           name: distributions
           path: dist
-      - name: Qualify the installed distributions
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        id: rebuilt
+        if: ${{ !cancelled() }}
+        with:
+          name: rebuilt-distributions
+          path: rebuilt-dist
+      - name: Qualify the original installed wheel
+        if: ${{ !cancelled() && steps.original.outcome == 'success' }}
         run: >-
-          python tools/qualify_runtime.py --expected-python '${{ matrix.python }}'
+          python tools/qualify_runtime.py --dist-dir dist
+          --report-dir build/qualification/original
+          --expected-python '${{ matrix.python }}'
+          --expected-system '${{ matrix.target.system }}'
+          --expected-machine '${{ matrix.target.machine }}'
+      - name: Qualify the rebuilt installed wheel
+        if: ${{ !cancelled() && steps.rebuilt.outcome == 'success' }}
+        run: >-
+          python tools/qualify_runtime.py --dist-dir rebuilt-dist
+          --report-dir build/qualification/rebuilt
+          --expected-python '${{ matrix.python }}'
           --expected-system '${{ matrix.target.system }}'
           --expected-machine '${{ matrix.target.machine }}'
       - name: Preserve environment, install and test evidence

@@ -1,4 +1,4 @@
-include README.md CONTRIBUTING.md PLANNING.md
+include README.md CONTRIBUTING.md PLANNING.md LICENSE
 recursive-include docs *.md *.json
 recursive-include tests *.md *.py *.f90 *.json
 recursive-include tests/fixtures/corpus *.in LICENSE

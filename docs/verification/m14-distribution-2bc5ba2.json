@@ -1,0 +1,825 @@
+{
+  "archive_regressions": {
+    "coverage": [
+      "missing or altered modules, profiles, supplements and typing markers",
+      "unexpected runtime/development files",
+      "missing or altered project and third-party license notices",
+      "metadata drift and runtime dependencies hidden behind markers",
+      "RECORD hashes, sizes, coverage and duplicate entries",
+      "source configuration/helper drift and environment leaks",
+      "duplicate archive members, rebuilt member differences and retained failure reports"
+    ],
+    "passed": 35
+  },
+  "artifact_inspection": {
+    "comparison": {
+      "identical_members": 34,
+      "original_sha256": "0530bd836b75f0b50803a7c06bb2f3c04bbcf9af73454b6ed63ffeff4d14a3a8",
+      "rebuilt_sha256": "698983bd7a53722aed19b0a9a0a72f90e098f01d74b68144e818bd44accc3dbb",
+      "status": "passed"
+    },
+    "original": {
+      "runtime_checked": false,
+      "runtime_dependencies": [],
+      "sdist": "fortranread-0.1.0.dev0.tar.gz",
+      "sdist_sha256": "f7b29459e7dbd97a3316cfd49ecec78eb6cae4f16f564679c3f3765989d86f90",
+      "source_inspection": {
+        "licenses": {
+          "LICENSE": "f79b08b0004880ce9daada9fcada8c1aff23eeb88219e5d3594c0e4995996bbc",
+          "tests/fixtures/corpus/lapack/LICENSE": "a1e742e31b6793e83cd36a98ed2db993ec291d0e4be79e9c0520c4d8aef7aa3a"
+        },
+        "metadata": {
+          "license_expression": "MIT",
+          "license_files": [
+            "LICENSE"
+          ],
+          "name": "fortranread",
+          "optional_requirements": [
+            "build>=1; extra == \"dev\"",
+            "pytest>=7; extra == \"dev\"",
+            "jsonschema>=4.17; extra == \"dev\"",
+            "mypy<3,>=2.4.1; extra == \"dev\""
+          ],
+          "requires_python": ">=3.11",
+          "runtime_dependencies": [],
+          "version": "0.1.0.dev0"
+        },
+        "required_files": 144
+      },
+      "wheel": "fortranread-0.1.0.dev0-py3-none-any.whl",
+      "wheel_inspection": {
+        "licenses": {
+          "LICENSE": "f79b08b0004880ce9daada9fcada8c1aff23eeb88219e5d3594c0e4995996bbc"
+        },
+        "members_sha256": {
+          "fortranread-0.1.0.dev0.dist-info/METADATA": "6dcb0cc2936b78b67652a4e9c86181ec77f0641c8e9d827f7e0a8a22f9a55d8f",
+          "fortranread-0.1.0.dev0.dist-info/RECORD": "b2999dd739ec53585fd9c69f60597c46300cb7aabd313593b539ce6c0ee06f83",
+          "fortranread-0.1.0.dev0.dist-info/WHEEL": "98e75747d0b7c0c568bfb71263c3d8f970b3a374a6996087bc642be5cb09a1aa",
+          "fortranread-0.1.0.dev0.dist-info/licenses/LICENSE": "f79b08b0004880ce9daada9fcada8c1aff23eeb88219e5d3594c0e4995996bbc",
+          "fortranread-0.1.0.dev0.dist-info/top_level.txt": "cf877b8753d6802a5aee8bb5258772037554a15a988179137e8778f8f261bac5",
+          "fortranread/__init__.py": "4f0cdab27e86536e65bb47f581ee521b61936fd826972c167bc2c30f58b81c5a",
+          "fortranread/_complex.py": "a6ec43c1d3285b7222e492742017e89351e54fdb95f871aeb5cffc86863b2629",
+          "fortranread/_execution.py": "47418505697308e36708b0592ff1c6337110ab91100a4b2078ae7ead30d3953a",
+          "fortranread/_real.py": "2b9649c0722854214c646ab4fd80be4ab3bd745cbe3b4521945c3b531484ddaf",
+          "fortranread/_sentinels.py": "34f1115077040c991f74fd6742e9846aebae711cfb6c8a6606cdaf9cf5653208",
+          "fortranread/_streams.py": "748d7ce88b533279cee85306c39e66a0094b3df7176544befa6812ccca54f31d",
+          "fortranread/binary.py": "591ad9b875b6749a8904f4614ac95c846c1b1542d8e6d632e82b27a1d62896f0",
+          "fortranread/conversion.py": "f9bb0e4217fcdbad661aae4576c850b8b85d64b5218ad87e82fe99e9c1d9bee3",
+          "fortranread/data/__init__.py": "03c683f255f06718448fecab47a5b86e47a2da68167b852165199bc571ac6bc5",
+          "fortranread/data/profiles/__init__.py": "44cb3847b736625e9b4c01f9c3863972bee426ff0ce18670a86cc15235f539da",
+          "fortranread/data/profiles/gfortran-15.1.0-x86_64-linux-gnu.json": "39d9d5a872b4784956ff37603b4e61be2da681de4cecfab75832e56e63dceb8c",
+          "fortranread/data/profiles/gfortran-15.1.0-x86_64-w64-mingw32.json": "017d494bc1d795eaefd9235ecfbba8beac737bfaaadcfd8a94d4dc00125d1e18",
+          "fortranread/data/supplements/__init__.py": "5ea64637b782c4e54b8958030ff163b1f65a3c2ecaced24bacec963f4ef7367a",
+          "fortranread/data/supplements/gnu-15.1.0-linux-gnu-v1-complex.json": "b645f81510569b38437870ec354d8d12831970b93883fd6cbb0dd6bb50692ff5",
+          "fortranread/data/supplements/gnu-15.1.0-mingw32-v1-complex.json": "d8a36c00325f67551ca5433373841758d3bb3a1fb949fbb0525ea4d6652a1f67",
+          "fortranread/errors.py": "e1d2e71403d679186bd8d842df45403e1f78bada0eeac2f877e8c1bbefac99e9",
+          "fortranread/formats.py": "212e5967f1c92430c8fa15ade62bcb30dabe78afbf3f6ad031a791e4a8b8ff17",
+          "fortranread/formatted.py": "a804db8b18d65d53239125c521384723db9574e0f8b8af9f4776b9148138f7c1",
+          "fortranread/list_directed.py": "6654730695f54eaca83bba6c91002d23b2d3e6d4b3655d8a7402b02145c23ce1",
+          "fortranread/plans.py": "050b9b14ddb622b8b48375fa680045183fdaaec71014c54c7e6c3590a2d45a27",
+          "fortranread/profiles.py": "e6ed389a82c0257235069a98ca608e005aa661dd45232d0d676d8580078d925e",
+          "fortranread/py.typed": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "fortranread/reader.py": "4a4a51e972d7cbe3ecc2c826a9a7bc2932c03c185a0e48b71a925e655d342b76",
+          "fortranread/results.py": "b7d0d9792d519828127014d02af9a013737a4e22320e8c8c4a360c2131360f1d",
+          "fortranread/sources.py": "e9150eb8776a79f7fc06e2a3179e43446c2f2b1e1e3ebfd8aed63266c92ec5ce",
+          "fortranread/state.py": "b9260e542141821341bbba696c6bcde7fa44e4ffc285e5652de877bba6490e49",
+          "fortranread/types.py": "90b4be37f9e71712a3c898c870e2be78a97bbe4237d86a96f1f20ab74b76d897",
+          "fortranread/typing.py": "ca2b61cd10b3a70b67b64f7c2de9c5359f0da6cec093de8b939a3bfeeb9be22d",
+          "fortranread/unformatted.py": "149bd34cae06fb2753dea163c3376bbcd7eef39ce346b51848b5dd72ac9d5884"
+        },
+        "metadata": {
+          "license_expression": "MIT",
+          "license_files": [
+            "LICENSE"
+          ],
+          "name": "fortranread",
+          "optional_requirements": [
+            "build>=1; extra == \"dev\"",
+            "pytest>=7; extra == \"dev\"",
+            "jsonschema>=4.17; extra == \"dev\"",
+            "mypy<3,>=2.4.1; extra == \"dev\""
+          ],
+          "requires_python": ">=3.11",
+          "runtime_dependencies": [],
+          "version": "0.1.0.dev0"
+        },
+        "record_entries": 34,
+        "runtime_resources": 29
+      },
+      "wheel_sha256": "0530bd836b75f0b50803a7c06bb2f3c04bbcf9af73454b6ed63ffeff4d14a3a8"
+    },
+    "rebuilt": {
+      "runtime_checked": false,
+      "runtime_dependencies": [],
+      "sdist": "fortranread-0.1.0.dev0.tar.gz",
+      "sdist_sha256": "f7b29459e7dbd97a3316cfd49ecec78eb6cae4f16f564679c3f3765989d86f90",
+      "source_inspection": {
+        "licenses": {
+          "LICENSE": "f79b08b0004880ce9daada9fcada8c1aff23eeb88219e5d3594c0e4995996bbc",
+          "tests/fixtures/corpus/lapack/LICENSE": "a1e742e31b6793e83cd36a98ed2db993ec291d0e4be79e9c0520c4d8aef7aa3a"
+        },
+        "metadata": {
+          "license_expression": "MIT",
+          "license_files": [
+            "LICENSE"
+          ],
+          "name": "fortranread",
+          "optional_requirements": [
+            "build>=1; extra == \"dev\"",
+            "pytest>=7; extra == \"dev\"",
+            "jsonschema>=4.17; extra == \"dev\"",
+            "mypy<3,>=2.4.1; extra == \"dev\""
+          ],
+          "requires_python": ">=3.11",
+          "runtime_dependencies": [],
+          "version": "0.1.0.dev0"
+        },
+        "required_files": 144
+      },
+      "wheel": "fortranread-0.1.0.dev0-py3-none-any.whl",
+      "wheel_inspection": {
+        "licenses": {
+          "LICENSE": "f79b08b0004880ce9daada9fcada8c1aff23eeb88219e5d3594c0e4995996bbc"
+        },
+        "members_sha256": {
+          "fortranread-0.1.0.dev0.dist-info/METADATA": "6dcb0cc2936b78b67652a4e9c86181ec77f0641c8e9d827f7e0a8a22f9a55d8f",
+          "fortranread-0.1.0.dev0.dist-info/RECORD": "b2999dd739ec53585fd9c69f60597c46300cb7aabd313593b539ce6c0ee06f83",
+          "fortranread-0.1.0.dev0.dist-info/WHEEL": "98e75747d0b7c0c568bfb71263c3d8f970b3a374a6996087bc642be5cb09a1aa",
+          "fortranread-0.1.0.dev0.dist-info/licenses/LICENSE": "f79b08b0004880ce9daada9fcada8c1aff23eeb88219e5d3594c0e4995996bbc",
+          "fortranread-0.1.0.dev0.dist-info/top_level.txt": "cf877b8753d6802a5aee8bb5258772037554a15a988179137e8778f8f261bac5",
+          "fortranread/__init__.py": "4f0cdab27e86536e65bb47f581ee521b61936fd826972c167bc2c30f58b81c5a",
+          "fortranread/_complex.py": "a6ec43c1d3285b7222e492742017e89351e54fdb95f871aeb5cffc86863b2629",
+          "fortranread/_execution.py": "47418505697308e36708b0592ff1c6337110ab91100a4b2078ae7ead30d3953a",
+          "fortranread/_real.py": "2b9649c0722854214c646ab4fd80be4ab3bd745cbe3b4521945c3b531484ddaf",
+          "fortranread/_sentinels.py": "34f1115077040c991f74fd6742e9846aebae711cfb6c8a6606cdaf9cf5653208",
+          "fortranread/_streams.py": "748d7ce88b533279cee85306c39e66a0094b3df7176544befa6812ccca54f31d",
+          "fortranread/binary.py": "591ad9b875b6749a8904f4614ac95c846c1b1542d8e6d632e82b27a1d62896f0",
+          "fortranread/conversion.py": "f9bb0e4217fcdbad661aae4576c850b8b85d64b5218ad87e82fe99e9c1d9bee3",
+          "fortranread/data/__init__.py": "03c683f255f06718448fecab47a5b86e47a2da68167b852165199bc571ac6bc5",
+          "fortranread/data/profiles/__init__.py": "44cb3847b736625e9b4c01f9c3863972bee426ff0ce18670a86cc15235f539da",
+          "fortranread/data/profiles/gfortran-15.1.0-x86_64-linux-gnu.json": "39d9d5a872b4784956ff37603b4e61be2da681de4cecfab75832e56e63dceb8c",
+          "fortranread/data/profiles/gfortran-15.1.0-x86_64-w64-mingw32.json": "017d494bc1d795eaefd9235ecfbba8beac737bfaaadcfd8a94d4dc00125d1e18",
+          "fortranread/data/supplements/__init__.py": "5ea64637b782c4e54b8958030ff163b1f65a3c2ecaced24bacec963f4ef7367a",
+          "fortranread/data/supplements/gnu-15.1.0-linux-gnu-v1-complex.json": "b645f81510569b38437870ec354d8d12831970b93883fd6cbb0dd6bb50692ff5",
+          "fortranread/data/supplements/gnu-15.1.0-mingw32-v1-complex.json": "d8a36c00325f67551ca5433373841758d3bb3a1fb949fbb0525ea4d6652a1f67",
+          "fortranread/errors.py": "e1d2e71403d679186bd8d842df45403e1f78bada0eeac2f877e8c1bbefac99e9",
+          "fortranread/formats.py": "212e5967f1c92430c8fa15ade62bcb30dabe78afbf3f6ad031a791e4a8b8ff17",
+          "fortranread/formatted.py": "a804db8b18d65d53239125c521384723db9574e0f8b8af9f4776b9148138f7c1",
+          "fortranread/list_directed.py": "6654730695f54eaca83bba6c91002d23b2d3e6d4b3655d8a7402b02145c23ce1",
+          "fortranread/plans.py": "050b9b14ddb622b8b48375fa680045183fdaaec71014c54c7e6c3590a2d45a27",
+          "fortranread/profiles.py": "e6ed389a82c0257235069a98ca608e005aa661dd45232d0d676d8580078d925e",
+          "fortranread/py.typed": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "fortranread/reader.py": "4a4a51e972d7cbe3ecc2c826a9a7bc2932c03c185a0e48b71a925e655d342b76",
+          "fortranread/results.py": "b7d0d9792d519828127014d02af9a013737a4e22320e8c8c4a360c2131360f1d",
+          "fortranread/sources.py": "e9150eb8776a79f7fc06e2a3179e43446c2f2b1e1e3ebfd8aed63266c92ec5ce",
+          "fortranread/state.py": "b9260e542141821341bbba696c6bcde7fa44e4ffc285e5652de877bba6490e49",
+          "fortranread/types.py": "90b4be37f9e71712a3c898c870e2be78a97bbe4237d86a96f1f20ab74b76d897",
+          "fortranread/typing.py": "ca2b61cd10b3a70b67b64f7c2de9c5359f0da6cec093de8b939a3bfeeb9be22d",
+          "fortranread/unformatted.py": "149bd34cae06fb2753dea163c3376bbcd7eef39ce346b51848b5dd72ac9d5884"
+        },
+        "metadata": {
+          "license_expression": "MIT",
+          "license_files": [
+            "LICENSE"
+          ],
+          "name": "fortranread",
+          "optional_requirements": [
+            "build>=1; extra == \"dev\"",
+            "pytest>=7; extra == \"dev\"",
+            "jsonschema>=4.17; extra == \"dev\"",
+            "mypy<3,>=2.4.1; extra == \"dev\""
+          ],
+          "requires_python": ">=3.11",
+          "runtime_dependencies": [],
+          "version": "0.1.0.dev0"
+        },
+        "record_entries": 34,
+        "runtime_resources": 29
+      },
+      "wheel_sha256": "698983bd7a53722aed19b0a9a0a72f90e098f01d74b68144e818bd44accc3dbb"
+    },
+    "runtime_checked": false,
+    "runtime_dependencies": [],
+    "schema_version": 1,
+    "sdist": "fortranread-0.1.0.dev0.tar.gz",
+    "sdist_sha256": "f7b29459e7dbd97a3316cfd49ecec78eb6cae4f16f564679c3f3765989d86f90",
+    "source_inspection": {
+      "licenses": {
+        "LICENSE": "f79b08b0004880ce9daada9fcada8c1aff23eeb88219e5d3594c0e4995996bbc",
+        "tests/fixtures/corpus/lapack/LICENSE": "a1e742e31b6793e83cd36a98ed2db993ec291d0e4be79e9c0520c4d8aef7aa3a"
+      },
+      "metadata": {
+        "license_expression": "MIT",
+        "license_files": [
+          "LICENSE"
+        ],
+        "name": "fortranread",
+        "optional_requirements": [
+          "build>=1; extra == \"dev\"",
+          "pytest>=7; extra == \"dev\"",
+          "jsonschema>=4.17; extra == \"dev\"",
+          "mypy<3,>=2.4.1; extra == \"dev\""
+        ],
+        "requires_python": ">=3.11",
+        "runtime_dependencies": [],
+        "version": "0.1.0.dev0"
+      },
+      "required_files": 144
+    },
+    "status": "passed",
+    "wheel": "fortranread-0.1.0.dev0-py3-none-any.whl",
+    "wheel_inspection": {
+      "licenses": {
+        "LICENSE": "f79b08b0004880ce9daada9fcada8c1aff23eeb88219e5d3594c0e4995996bbc"
+      },
+      "members_sha256": {
+        "fortranread-0.1.0.dev0.dist-info/METADATA": "6dcb0cc2936b78b67652a4e9c86181ec77f0641c8e9d827f7e0a8a22f9a55d8f",
+        "fortranread-0.1.0.dev0.dist-info/RECORD": "b2999dd739ec53585fd9c69f60597c46300cb7aabd313593b539ce6c0ee06f83",
+        "fortranread-0.1.0.dev0.dist-info/WHEEL": "98e75747d0b7c0c568bfb71263c3d8f970b3a374a6996087bc642be5cb09a1aa",
+        "fortranread-0.1.0.dev0.dist-info/licenses/LICENSE": "f79b08b0004880ce9daada9fcada8c1aff23eeb88219e5d3594c0e4995996bbc",
+        "fortranread-0.1.0.dev0.dist-info/top_level.txt": "cf877b8753d6802a5aee8bb5258772037554a15a988179137e8778f8f261bac5",
+        "fortranread/__init__.py": "4f0cdab27e86536e65bb47f581ee521b61936fd826972c167bc2c30f58b81c5a",
+        "fortranread/_complex.py": "a6ec43c1d3285b7222e492742017e89351e54fdb95f871aeb5cffc86863b2629",
+        "fortranread/_execution.py": "47418505697308e36708b0592ff1c6337110ab91100a4b2078ae7ead30d3953a",
+        "fortranread/_real.py": "2b9649c0722854214c646ab4fd80be4ab3bd745cbe3b4521945c3b531484ddaf",
+        "fortranread/_sentinels.py": "34f1115077040c991f74fd6742e9846aebae711cfb6c8a6606cdaf9cf5653208",
+        "fortranread/_streams.py": "748d7ce88b533279cee85306c39e66a0094b3df7176544befa6812ccca54f31d",
+        "fortranread/binary.py": "591ad9b875b6749a8904f4614ac95c846c1b1542d8e6d632e82b27a1d62896f0",
+        "fortranread/conversion.py": "f9bb0e4217fcdbad661aae4576c850b8b85d64b5218ad87e82fe99e9c1d9bee3",
+        "fortranread/data/__init__.py": "03c683f255f06718448fecab47a5b86e47a2da68167b852165199bc571ac6bc5",
+        "fortranread/data/profiles/__init__.py": "44cb3847b736625e9b4c01f9c3863972bee426ff0ce18670a86cc15235f539da",
+        "fortranread/data/profiles/gfortran-15.1.0-x86_64-linux-gnu.json": "39d9d5a872b4784956ff37603b4e61be2da681de4cecfab75832e56e63dceb8c",
+        "fortranread/data/profiles/gfortran-15.1.0-x86_64-w64-mingw32.json": "017d494bc1d795eaefd9235ecfbba8beac737bfaaadcfd8a94d4dc00125d1e18",
+        "fortranread/data/supplements/__init__.py": "5ea64637b782c4e54b8958030ff163b1f65a3c2ecaced24bacec963f4ef7367a",
+        "fortranread/data/supplements/gnu-15.1.0-linux-gnu-v1-complex.json": "b645f81510569b38437870ec354d8d12831970b93883fd6cbb0dd6bb50692ff5",
+        "fortranread/data/supplements/gnu-15.1.0-mingw32-v1-complex.json": "d8a36c00325f67551ca5433373841758d3bb3a1fb949fbb0525ea4d6652a1f67",
+        "fortranread/errors.py": "e1d2e71403d679186bd8d842df45403e1f78bada0eeac2f877e8c1bbefac99e9",
+        "fortranread/formats.py": "212e5967f1c92430c8fa15ade62bcb30dabe78afbf3f6ad031a791e4a8b8ff17",
+        "fortranread/formatted.py": "a804db8b18d65d53239125c521384723db9574e0f8b8af9f4776b9148138f7c1",
+        "fortranread/list_directed.py": "6654730695f54eaca83bba6c91002d23b2d3e6d4b3655d8a7402b02145c23ce1",
+        "fortranread/plans.py": "050b9b14ddb622b8b48375fa680045183fdaaec71014c54c7e6c3590a2d45a27",
+        "fortranread/profiles.py": "e6ed389a82c0257235069a98ca608e005aa661dd45232d0d676d8580078d925e",
+        "fortranread/py.typed": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "fortranread/reader.py": "4a4a51e972d7cbe3ecc2c826a9a7bc2932c03c185a0e48b71a925e655d342b76",
+        "fortranread/results.py": "b7d0d9792d519828127014d02af9a013737a4e22320e8c8c4a360c2131360f1d",
+        "fortranread/sources.py": "e9150eb8776a79f7fc06e2a3179e43446c2f2b1e1e3ebfd8aed63266c92ec5ce",
+        "fortranread/state.py": "b9260e542141821341bbba696c6bcde7fa44e4ffc285e5652de877bba6490e49",
+        "fortranread/types.py": "90b4be37f9e71712a3c898c870e2be78a97bbe4237d86a96f1f20ab74b76d897",
+        "fortranread/typing.py": "ca2b61cd10b3a70b67b64f7c2de9c5359f0da6cec093de8b939a3bfeeb9be22d",
+        "fortranread/unformatted.py": "149bd34cae06fb2753dea163c3376bbcd7eef39ce346b51848b5dd72ac9d5884"
+      },
+      "metadata": {
+        "license_expression": "MIT",
+        "license_files": [
+          "LICENSE"
+        ],
+        "name": "fortranread",
+        "optional_requirements": [
+          "build>=1; extra == \"dev\"",
+          "pytest>=7; extra == \"dev\"",
+          "jsonschema>=4.17; extra == \"dev\"",
+          "mypy<3,>=2.4.1; extra == \"dev\""
+        ],
+        "requires_python": ">=3.11",
+        "runtime_dependencies": [],
+        "version": "0.1.0.dev0"
+      },
+      "record_entries": 34,
+      "runtime_resources": 29
+    },
+    "wheel_sha256": "0530bd836b75f0b50803a7c06bb2f3c04bbcf9af73454b6ed63ffeff4d14a3a8"
+  },
+  "build_backend_requirement": "setuptools>=77.0.3",
+  "build_tools": {
+    "build": "1.6.1",
+    "setuptools": "84.2.1",
+    "wheel": "0.48.0"
+  },
+  "captured_utc": "2026-11-30T11:48:12.458022+00:00",
+  "check": "M14 distribution integrity",
+  "ci": {
+    "actionlint": "passed",
+    "artifacts": [
+      "distributions",
+      "rebuilt-distributions",
+      "distribution-integrity"
+    ],
+    "fresh_remote_execution": "pending user push; not claimed by this local receipt",
+    "rebuilt_runs_after_original_failure_if_downloaded_and_not_cancelled": true,
+    "report_subdirectories": [
+      "original",
+      "rebuilt"
+    ],
+    "selected_host_python_jobs": 20,
+    "separate_qualifications_per_job": 2,
+    "workflow": ".github/workflows/runtime.yml"
+  },
+  "host": {
+    "platform": "Windows-10-10.0.19045-SP0",
+    "python": "3.11.0"
+  },
+  "inventory": {
+    "profiles": [
+      "fortranread/data/profiles/gfortran-15.1.0-x86_64-linux-gnu.json",
+      "fortranread/data/profiles/gfortran-15.1.0-x86_64-w64-mingw32.json"
+    ],
+    "required_source_files": 144,
+    "runtime_modules": [
+      "fortranread/__init__.py",
+      "fortranread/_complex.py",
+      "fortranread/_execution.py",
+      "fortranread/_real.py",
+      "fortranread/_sentinels.py",
+      "fortranread/_streams.py",
+      "fortranread/binary.py",
+      "fortranread/conversion.py",
+      "fortranread/data/__init__.py",
+      "fortranread/data/profiles/__init__.py",
+      "fortranread/data/supplements/__init__.py",
+      "fortranread/errors.py",
+      "fortranread/formats.py",
+      "fortranread/formatted.py",
+      "fortranread/list_directed.py",
+      "fortranread/plans.py",
+      "fortranread/profiles.py",
+      "fortranread/reader.py",
+      "fortranread/results.py",
+      "fortranread/sources.py",
+      "fortranread/state.py",
+      "fortranread/types.py",
+      "fortranread/typing.py",
+      "fortranread/unformatted.py"
+    ],
+    "source_members": 254,
+    "supplements": [
+      "fortranread/data/supplements/gnu-15.1.0-linux-gnu-v1-complex.json",
+      "fortranread/data/supplements/gnu-15.1.0-mingw32-v1-complex.json"
+    ],
+    "typing_marker": "fortranread/py.typed",
+    "wheel_members": 34
+  },
+  "local_bundle": {
+    "path": "build/verification/m14-distribution-2bc5ba2.zip",
+    "sha256": "1bfd7df2cc924de424f41574206d9ebc30506e51178098f61bfe2910e71d2fdf",
+    "size_bytes": 5481818
+  },
+  "modified_qualification_inputs": {
+    ".github/workflows/runtime.yml": "92572f1b75433052e96475945c4c1ee009469cf28be5f0b1f7ea65b0f07de856",
+    "CONTRIBUTING.md": "1335470fee88e8164f0aa2ea4dbabb8660de1808e16eaac987a4f7e8626b9a66",
+    "MANIFEST.in": "71b73cbfe3470bc7e166b6ef39d39897d4a245b8425412441fa4348876789ae3",
+    "PLANNING.md": "452836073f291632334e64e1642c6bd4f750f725e1935a51828852fc43e6fb8e",
+    "README.md": "7cb5cff32bf3d96966b806e11d2722b50eb1b6d314caa9ec3fa791cc335d9e87",
+    "docs/portability.md": "c8cdff4a009bcea60f2678ad6cca53fd04ae2f659357d565dbd90de1ad3eedc6",
+    "pyproject.toml": "48381cfd3d170a0c44b66aa07a58ab4e172c7b8bad81a1ca0dcbeec3af26fd0f",
+    "tests/unit/test_distribution.py": "01d2d2ab1993da6fa6a67c3a82472730d97a9d150c1654e1fa5ba2a1b923000c",
+    "tools/check_distribution.py": "cff00cb03830cbcd7a71bb33ec47fbf5c07ebeb55ab46358efde8de81bd09aab"
+  },
+  "notes": [
+    "Both variants independently used the production tools/qualify_runtime.py entry point, including fresh installed-package regression environments.",
+    "The regression suite uses pinned pytest/jsonschema development tools. Examples and documentation use separate clean environments with an empty executable PATH and no development or third-party runtime requirements.",
+    "The source-archive wheel was rebuilt offline with preinstalled build tooling. A source installation needs Python build tooling, but neither a Fortran compiler nor third-party reader runtime dependencies.",
+    "The MIT license already existed; this change declares it in package metadata and preserves its exact bytes. LAPACK inputs and their separate license are present only in the source archive.",
+    "Wheel ZIP compression/timestamps may differ; every uncompressed member, including metadata and RECORD, must match.",
+    "The copied current source archive replaces prior output-directory inputs before pip rebuilds the wheel.",
+    "Native tests are deliberately excluded here; fresh native-profile qualification is recorded in the separate functional correctness receipt."
+  ],
+  "public_api_and_runtime_source_changed": false,
+  "qualified_base_commit": "2bc5ba276241c70946737fd7ad28e7dc45f965db",
+  "remaining": "The local distribution check is complete. The updated full CI matrix and remaining M14 release gates still require acceptance.",
+  "schema_version": 1,
+  "status": "passed",
+  "variants": {
+    "original": {
+      "artifacts": {
+        "fortranread-0.1.0.dev0-py3-none-any.whl": "0530bd836b75f0b50803a7c06bb2f3c04bbcf9af73454b6ed63ffeff4d14a3a8",
+        "fortranread-0.1.0.dev0.tar.gz": "f7b29459e7dbd97a3316cfd49ecec78eb6cae4f16f564679c3f3765989d86f90"
+      },
+      "captured_utc": "2026-11-30T11:44:00.320404+00:00",
+      "commands": [
+        {
+          "argv": [
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-mypy2-3z6pjjvu\\environment\\Scripts\\python.exe",
+            "-I",
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-distribution-cvj_vhbn\\source\\tools\\check_distribution.py",
+            "--dist-dir",
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-distribution-cvj_vhbn\\source\\dist",
+            "--report",
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-distribution-cvj_vhbn\\qualification\\original\\distribution.json"
+          ],
+          "cwd": "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-distribution-cvj_vhbn\\source",
+          "log": "distribution.log",
+          "returncode": 0
+        },
+        {
+          "argv": [
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-runtime-nzmz8bt4\\environment\\Scripts\\python.exe",
+            "-I",
+            "-m",
+            "pip",
+            "install",
+            "pytest==9.2.0",
+            "jsonschema==4.26.0"
+          ],
+          "cwd": "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-runtime-nzmz8bt4",
+          "log": "install-test-tools.log",
+          "returncode": 0
+        },
+        {
+          "argv": [
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-runtime-nzmz8bt4\\environment\\Scripts\\python.exe",
+            "-I",
+            "-m",
+            "pip",
+            "install",
+            "--no-index",
+            "--no-deps",
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-distribution-cvj_vhbn\\source\\dist\\fortranread-0.1.0.dev0-py3-none-any.whl"
+          ],
+          "cwd": "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-runtime-nzmz8bt4",
+          "log": "install-wheel.log",
+          "returncode": 0
+        },
+        {
+          "argv": [
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-runtime-nzmz8bt4\\environment\\Scripts\\python.exe",
+            "-I",
+            "-c",
+            "\nimport importlib.metadata, json, pathlib, sys, zipfile\nimport fortranread\npackage = pathlib.Path(fortranread.__file__).resolve().parent\nassert package.is_relative_to(pathlib.Path(sys.prefix).resolve()), package\nwith zipfile.ZipFile(sys.argv[1]) as wheel:\n    for name in wheel.namelist():\n        if name.startswith('fortranread/') and not name.endswith('/'):\n            assert wheel.read(name) == package.joinpath(*name.split('/')[1:]).read_bytes(), name\npathlib.Path(sys.argv[3]).write_text(json.dumps(dict(package=str(package),\n    version=importlib.metadata.version('fortranread'),\n    test_tools={name:importlib.metadata.version(name) for name in ('pytest','jsonschema')}), indent=2), encoding='utf-8')\nsys.path.insert(0, sys.argv[2])\nimport pytest\nraise SystemExit(pytest.main(['tests', '-q', '-p', 'no:cacheprovider', '-c', 'pyproject.toml',\n    '--fortran-compiler', 'fortranread-deliberately-missing-compiler', '--junitxml', sys.argv[4]]))\n",
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-distribution-cvj_vhbn\\source\\dist\\fortranread-0.1.0.dev0-py3-none-any.whl",
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-distribution-cvj_vhbn\\source",
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-distribution-cvj_vhbn\\qualification\\original\\installation.json",
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-distribution-cvj_vhbn\\qualification\\original\\pytest.xml"
+          ],
+          "cwd": "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-distribution-cvj_vhbn\\source",
+          "log": "pytest.log",
+          "returncode": 0
+        }
+      ],
+      "distribution": {
+        "compiler_available": false,
+        "documented_python_blocks": 28,
+        "examples": 11,
+        "platform": "Windows-10-10.0.19045-SP0",
+        "python": "3.11.0",
+        "runtime_checked": true,
+        "runtime_dependencies": [],
+        "schema_version": 1,
+        "sdist": "fortranread-0.1.0.dev0.tar.gz",
+        "sdist_sha256": "f7b29459e7dbd97a3316cfd49ecec78eb6cae4f16f564679c3f3765989d86f90",
+        "source_inspection": {
+          "licenses": {
+            "LICENSE": "f79b08b0004880ce9daada9fcada8c1aff23eeb88219e5d3594c0e4995996bbc",
+            "tests/fixtures/corpus/lapack/LICENSE": "a1e742e31b6793e83cd36a98ed2db993ec291d0e4be79e9c0520c4d8aef7aa3a"
+          },
+          "metadata": {
+            "license_expression": "MIT",
+            "license_files": [
+              "LICENSE"
+            ],
+            "name": "fortranread",
+            "optional_requirements": [
+              "build>=1; extra == \"dev\"",
+              "pytest>=7; extra == \"dev\"",
+              "jsonschema>=4.17; extra == \"dev\"",
+              "mypy<3,>=2.4.1; extra == \"dev\""
+            ],
+            "requires_python": ">=3.11",
+            "runtime_dependencies": [],
+            "version": "0.1.0.dev0"
+          },
+          "required_files": 144
+        },
+        "status": "passed",
+        "wheel": "fortranread-0.1.0.dev0-py3-none-any.whl",
+        "wheel_inspection": {
+          "licenses": {
+            "LICENSE": "f79b08b0004880ce9daada9fcada8c1aff23eeb88219e5d3594c0e4995996bbc"
+          },
+          "members_sha256": {
+            "fortranread-0.1.0.dev0.dist-info/METADATA": "6dcb0cc2936b78b67652a4e9c86181ec77f0641c8e9d827f7e0a8a22f9a55d8f",
+            "fortranread-0.1.0.dev0.dist-info/RECORD": "b2999dd739ec53585fd9c69f60597c46300cb7aabd313593b539ce6c0ee06f83",
+            "fortranread-0.1.0.dev0.dist-info/WHEEL": "98e75747d0b7c0c568bfb71263c3d8f970b3a374a6996087bc642be5cb09a1aa",
+            "fortranread-0.1.0.dev0.dist-info/licenses/LICENSE": "f79b08b0004880ce9daada9fcada8c1aff23eeb88219e5d3594c0e4995996bbc",
+            "fortranread-0.1.0.dev0.dist-info/top_level.txt": "cf877b8753d6802a5aee8bb5258772037554a15a988179137e8778f8f261bac5",
+            "fortranread/__init__.py": "4f0cdab27e86536e65bb47f581ee521b61936fd826972c167bc2c30f58b81c5a",
+            "fortranread/_complex.py": "a6ec43c1d3285b7222e492742017e89351e54fdb95f871aeb5cffc86863b2629",
+            "fortranread/_execution.py": "47418505697308e36708b0592ff1c6337110ab91100a4b2078ae7ead30d3953a",
+            "fortranread/_real.py": "2b9649c0722854214c646ab4fd80be4ab3bd745cbe3b4521945c3b531484ddaf",
+            "fortranread/_sentinels.py": "34f1115077040c991f74fd6742e9846aebae711cfb6c8a6606cdaf9cf5653208",
+            "fortranread/_streams.py": "748d7ce88b533279cee85306c39e66a0094b3df7176544befa6812ccca54f31d",
+            "fortranread/binary.py": "591ad9b875b6749a8904f4614ac95c846c1b1542d8e6d632e82b27a1d62896f0",
+            "fortranread/conversion.py": "f9bb0e4217fcdbad661aae4576c850b8b85d64b5218ad87e82fe99e9c1d9bee3",
+            "fortranread/data/__init__.py": "03c683f255f06718448fecab47a5b86e47a2da68167b852165199bc571ac6bc5",
+            "fortranread/data/profiles/__init__.py": "44cb3847b736625e9b4c01f9c3863972bee426ff0ce18670a86cc15235f539da",
+            "fortranread/data/profiles/gfortran-15.1.0-x86_64-linux-gnu.json": "39d9d5a872b4784956ff37603b4e61be2da681de4cecfab75832e56e63dceb8c",
+            "fortranread/data/profiles/gfortran-15.1.0-x86_64-w64-mingw32.json": "017d494bc1d795eaefd9235ecfbba8beac737bfaaadcfd8a94d4dc00125d1e18",
+            "fortranread/data/supplements/__init__.py": "5ea64637b782c4e54b8958030ff163b1f65a3c2ecaced24bacec963f4ef7367a",
+            "fortranread/data/supplements/gnu-15.1.0-linux-gnu-v1-complex.json": "b645f81510569b38437870ec354d8d12831970b93883fd6cbb0dd6bb50692ff5",
+            "fortranread/data/supplements/gnu-15.1.0-mingw32-v1-complex.json": "d8a36c00325f67551ca5433373841758d3bb3a1fb949fbb0525ea4d6652a1f67",
+            "fortranread/errors.py": "e1d2e71403d679186bd8d842df45403e1f78bada0eeac2f877e8c1bbefac99e9",
+            "fortranread/formats.py": "212e5967f1c92430c8fa15ade62bcb30dabe78afbf3f6ad031a791e4a8b8ff17",
+            "fortranread/formatted.py": "a804db8b18d65d53239125c521384723db9574e0f8b8af9f4776b9148138f7c1",
+            "fortranread/list_directed.py": "6654730695f54eaca83bba6c91002d23b2d3e6d4b3655d8a7402b02145c23ce1",
+            "fortranread/plans.py": "050b9b14ddb622b8b48375fa680045183fdaaec71014c54c7e6c3590a2d45a27",
+            "fortranread/profiles.py": "e6ed389a82c0257235069a98ca608e005aa661dd45232d0d676d8580078d925e",
+            "fortranread/py.typed": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "fortranread/reader.py": "4a4a51e972d7cbe3ecc2c826a9a7bc2932c03c185a0e48b71a925e655d342b76",
+            "fortranread/results.py": "b7d0d9792d519828127014d02af9a013737a4e22320e8c8c4a360c2131360f1d",
+            "fortranread/sources.py": "e9150eb8776a79f7fc06e2a3179e43446c2f2b1e1e3ebfd8aed63266c92ec5ce",
+            "fortranread/state.py": "b9260e542141821341bbba696c6bcde7fa44e4ffc285e5652de877bba6490e49",
+            "fortranread/types.py": "90b4be37f9e71712a3c898c870e2be78a97bbe4237d86a96f1f20ab74b76d897",
+            "fortranread/typing.py": "ca2b61cd10b3a70b67b64f7c2de9c5359f0da6cec093de8b939a3bfeeb9be22d",
+            "fortranread/unformatted.py": "149bd34cae06fb2753dea163c3376bbcd7eef39ce346b51848b5dd72ac9d5884"
+          },
+          "metadata": {
+            "license_expression": "MIT",
+            "license_files": [
+              "LICENSE"
+            ],
+            "name": "fortranread",
+            "optional_requirements": [
+              "build>=1; extra == \"dev\"",
+              "pytest>=7; extra == \"dev\"",
+              "jsonschema>=4.17; extra == \"dev\"",
+              "mypy<3,>=2.4.1; extra == \"dev\""
+            ],
+            "requires_python": ">=3.11",
+            "runtime_dependencies": [],
+            "version": "0.1.0.dev0"
+          },
+          "record_entries": 34,
+          "runtime_resources": 29
+        },
+        "wheel_sha256": "0530bd836b75f0b50803a7c06bb2f3c04bbcf9af73454b6ed63ffeff4d14a3a8"
+      },
+      "host": {
+        "byte_order": "little",
+        "executable": "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-mypy2-3z6pjjvu\\environment\\Scripts\\python.exe",
+        "implementation": "CPython",
+        "machine": "x86_64",
+        "platform": "Windows-10-10.0.19045-SP0",
+        "pointer_bits": 64,
+        "python": "3.11.0",
+        "release": "10",
+        "runner": {
+          "GITHUB_RUN_ATTEMPT": null,
+          "GITHUB_RUN_ID": null,
+          "GITHUB_SHA": null,
+          "ImageOS": null,
+          "ImageVersion": null,
+          "RUNNER_ARCH": null,
+          "RUNNER_OS": null
+        },
+        "system": "Windows"
+      },
+      "installation": {
+        "package": "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-runtime-nzmz8bt4\\environment\\Lib\\site-packages\\fortranread",
+        "test_tools": {
+          "jsonschema": "4.26.0",
+          "pytest": "9.2.0"
+        },
+        "version": "0.1.0.dev0"
+      },
+      "native_fortran_qualification": "not_requested",
+      "schema_version": 1,
+      "status": "passed",
+      "tests": {
+        "native_checks_excluded": [
+          "tests.generated.test_evidence::test_fresh_generated_native_capture",
+          "tests.generated.test_evidence::test_fresh_corpus_native_capture",
+          "tests.generated.test_expanded::test_fresh_expanded_native_capture",
+          "tests.generated.test_reduction::test_reduced_dependent_cases_remain_valid_native_probes",
+          "tests.reference.test_binary_reference::test_live_binary_fixtures_and_sequences_match_reviewed_evidence",
+          "tests.reference.test_complex_reference::test_live_complex_models_storage_and_sequences_match_reviewed_evidence",
+          "tests.reference.test_conversion_reference::test_live_conversion_capture_matches_reviewed_evidence",
+          "tests.reference.test_extended_format_reference::test_live_extended_formats_match_reviewed_evidence",
+          "tests.reference.test_formatted_reference::test_live_formatted_statements_match_reviewed_evidence",
+          "tests.reference.test_list_reference::test_live_list_statements_match_reviewed_evidence",
+          "tests.reference.test_live_reference::test_live_capture_matches_frozen_baseline",
+          "tests.reference.test_live_reference::test_compilation_failure_is_reported",
+          "tests.reference.test_live_reference::test_execution_failure_is_reported",
+          "tests.reference.test_live_reference::test_initial_state_metadata_drives_the_program",
+          "tests.reference.test_phase1_reference::test_live_phase1_witnesses_and_integration_match_reviewed_evidence",
+          "tests.reference.test_source_reference::test_source_sequences_match_compiler"
+        ],
+        "passed": 26445
+      }
+    },
+    "rebuilt": {
+      "artifacts": {
+        "fortranread-0.1.0.dev0-py3-none-any.whl": "698983bd7a53722aed19b0a9a0a72f90e098f01d74b68144e818bd44accc3dbb",
+        "fortranread-0.1.0.dev0.tar.gz": "f7b29459e7dbd97a3316cfd49ecec78eb6cae4f16f564679c3f3765989d86f90"
+      },
+      "captured_utc": "2026-11-30T11:44:00.320404+00:00",
+      "commands": [
+        {
+          "argv": [
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-mypy2-3z6pjjvu\\environment\\Scripts\\python.exe",
+            "-I",
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-distribution-cvj_vhbn\\source\\tools\\check_distribution.py",
+            "--dist-dir",
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-distribution-cvj_vhbn\\source\\build\\sdist-wheel",
+            "--report",
+            "\\\\?\\C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-distribution-cvj_vhbn\\qualification\\rebuilt\\distribution.json"
+          ],
+          "cwd": "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-distribution-cvj_vhbn\\source",
+          "log": "distribution.log",
+          "returncode": 0
+        },
+        {
+          "argv": [
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-runtime-dluaqvc7\\environment\\Scripts\\python.exe",
+            "-I",
+            "-m",
+            "pip",
+            "install",
+            "pytest==9.2.0",
+            "jsonschema==4.26.0"
+          ],
+          "cwd": "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-runtime-dluaqvc7",
+          "log": "install-test-tools.log",
+          "returncode": 0
+        },
+        {
+          "argv": [
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-runtime-dluaqvc7\\environment\\Scripts\\python.exe",
+            "-I",
+            "-m",
+            "pip",
+            "install",
+            "--no-index",
+            "--no-deps",
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-distribution-cvj_vhbn\\source\\build\\sdist-wheel\\fortranread-0.1.0.dev0-py3-none-any.whl"
+          ],
+          "cwd": "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-runtime-dluaqvc7",
+          "log": "install-wheel.log",
+          "returncode": 0
+        },
+        {
+          "argv": [
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-runtime-dluaqvc7\\environment\\Scripts\\python.exe",
+            "-I",
+            "-c",
+            "\nimport importlib.metadata, json, pathlib, sys, zipfile\nimport fortranread\npackage = pathlib.Path(fortranread.__file__).resolve().parent\nassert package.is_relative_to(pathlib.Path(sys.prefix).resolve()), package\nwith zipfile.ZipFile(sys.argv[1]) as wheel:\n    for name in wheel.namelist():\n        if name.startswith('fortranread/') and not name.endswith('/'):\n            assert wheel.read(name) == package.joinpath(*name.split('/')[1:]).read_bytes(), name\npathlib.Path(sys.argv[3]).write_text(json.dumps(dict(package=str(package),\n    version=importlib.metadata.version('fortranread'),\n    test_tools={name:importlib.metadata.version(name) for name in ('pytest','jsonschema')}), indent=2), encoding='utf-8')\nsys.path.insert(0, sys.argv[2])\nimport pytest\nraise SystemExit(pytest.main(['tests', '-q', '-p', 'no:cacheprovider', '-c', 'pyproject.toml',\n    '--fortran-compiler', 'fortranread-deliberately-missing-compiler', '--junitxml', sys.argv[4]]))\n",
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-distribution-cvj_vhbn\\source\\build\\sdist-wheel\\fortranread-0.1.0.dev0-py3-none-any.whl",
+            "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-distribution-cvj_vhbn\\source",
+            "\\\\?\\C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-distribution-cvj_vhbn\\qualification\\rebuilt\\installation.json",
+            "\\\\?\\C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-distribution-cvj_vhbn\\qualification\\rebuilt\\pytest.xml"
+          ],
+          "cwd": "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-m14-distribution-cvj_vhbn\\source",
+          "log": "pytest.log",
+          "returncode": 0
+        }
+      ],
+      "distribution": {
+        "compiler_available": false,
+        "documented_python_blocks": 28,
+        "examples": 11,
+        "platform": "Windows-10-10.0.19045-SP0",
+        "python": "3.11.0",
+        "runtime_checked": true,
+        "runtime_dependencies": [],
+        "schema_version": 1,
+        "sdist": "fortranread-0.1.0.dev0.tar.gz",
+        "sdist_sha256": "f7b29459e7dbd97a3316cfd49ecec78eb6cae4f16f564679c3f3765989d86f90",
+        "source_inspection": {
+          "licenses": {
+            "LICENSE": "f79b08b0004880ce9daada9fcada8c1aff23eeb88219e5d3594c0e4995996bbc",
+            "tests/fixtures/corpus/lapack/LICENSE": "a1e742e31b6793e83cd36a98ed2db993ec291d0e4be79e9c0520c4d8aef7aa3a"
+          },
+          "metadata": {
+            "license_expression": "MIT",
+            "license_files": [
+              "LICENSE"
+            ],
+            "name": "fortranread",
+            "optional_requirements": [
+              "build>=1; extra == \"dev\"",
+              "pytest>=7; extra == \"dev\"",
+              "jsonschema>=4.17; extra == \"dev\"",
+              "mypy<3,>=2.4.1; extra == \"dev\""
+            ],
+            "requires_python": ">=3.11",
+            "runtime_dependencies": [],
+            "version": "0.1.0.dev0"
+          },
+          "required_files": 144
+        },
+        "status": "passed",
+        "wheel": "fortranread-0.1.0.dev0-py3-none-any.whl",
+        "wheel_inspection": {
+          "licenses": {
+            "LICENSE": "f79b08b0004880ce9daada9fcada8c1aff23eeb88219e5d3594c0e4995996bbc"
+          },
+          "members_sha256": {
+            "fortranread-0.1.0.dev0.dist-info/METADATA": "6dcb0cc2936b78b67652a4e9c86181ec77f0641c8e9d827f7e0a8a22f9a55d8f",
+            "fortranread-0.1.0.dev0.dist-info/RECORD": "b2999dd739ec53585fd9c69f60597c46300cb7aabd313593b539ce6c0ee06f83",
+            "fortranread-0.1.0.dev0.dist-info/WHEEL": "98e75747d0b7c0c568bfb71263c3d8f970b3a374a6996087bc642be5cb09a1aa",
+            "fortranread-0.1.0.dev0.dist-info/licenses/LICENSE": "f79b08b0004880ce9daada9fcada8c1aff23eeb88219e5d3594c0e4995996bbc",
+            "fortranread-0.1.0.dev0.dist-info/top_level.txt": "cf877b8753d6802a5aee8bb5258772037554a15a988179137e8778f8f261bac5",
+            "fortranread/__init__.py": "4f0cdab27e86536e65bb47f581ee521b61936fd826972c167bc2c30f58b81c5a",
+            "fortranread/_complex.py": "a6ec43c1d3285b7222e492742017e89351e54fdb95f871aeb5cffc86863b2629",
+            "fortranread/_execution.py": "47418505697308e36708b0592ff1c6337110ab91100a4b2078ae7ead30d3953a",
+            "fortranread/_real.py": "2b9649c0722854214c646ab4fd80be4ab3bd745cbe3b4521945c3b531484ddaf",
+            "fortranread/_sentinels.py": "34f1115077040c991f74fd6742e9846aebae711cfb6c8a6606cdaf9cf5653208",
+            "fortranread/_streams.py": "748d7ce88b533279cee85306c39e66a0094b3df7176544befa6812ccca54f31d",
+            "fortranread/binary.py": "591ad9b875b6749a8904f4614ac95c846c1b1542d8e6d632e82b27a1d62896f0",
+            "fortranread/conversion.py": "f9bb0e4217fcdbad661aae4576c850b8b85d64b5218ad87e82fe99e9c1d9bee3",
+            "fortranread/data/__init__.py": "03c683f255f06718448fecab47a5b86e47a2da68167b852165199bc571ac6bc5",
+            "fortranread/data/profiles/__init__.py": "44cb3847b736625e9b4c01f9c3863972bee426ff0ce18670a86cc15235f539da",
+            "fortranread/data/profiles/gfortran-15.1.0-x86_64-linux-gnu.json": "39d9d5a872b4784956ff37603b4e61be2da681de4cecfab75832e56e63dceb8c",
+            "fortranread/data/profiles/gfortran-15.1.0-x86_64-w64-mingw32.json": "017d494bc1d795eaefd9235ecfbba8beac737bfaaadcfd8a94d4dc00125d1e18",
+            "fortranread/data/supplements/__init__.py": "5ea64637b782c4e54b8958030ff163b1f65a3c2ecaced24bacec963f4ef7367a",
+            "fortranread/data/supplements/gnu-15.1.0-linux-gnu-v1-complex.json": "b645f81510569b38437870ec354d8d12831970b93883fd6cbb0dd6bb50692ff5",
+            "fortranread/data/supplements/gnu-15.1.0-mingw32-v1-complex.json": "d8a36c00325f67551ca5433373841758d3bb3a1fb949fbb0525ea4d6652a1f67",
+            "fortranread/errors.py": "e1d2e71403d679186bd8d842df45403e1f78bada0eeac2f877e8c1bbefac99e9",
+            "fortranread/formats.py": "212e5967f1c92430c8fa15ade62bcb30dabe78afbf3f6ad031a791e4a8b8ff17",
+            "fortranread/formatted.py": "a804db8b18d65d53239125c521384723db9574e0f8b8af9f4776b9148138f7c1",
+            "fortranread/list_directed.py": "6654730695f54eaca83bba6c91002d23b2d3e6d4b3655d8a7402b02145c23ce1",
+            "fortranread/plans.py": "050b9b14ddb622b8b48375fa680045183fdaaec71014c54c7e6c3590a2d45a27",
+            "fortranread/profiles.py": "e6ed389a82c0257235069a98ca608e005aa661dd45232d0d676d8580078d925e",
+            "fortranread/py.typed": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "fortranread/reader.py": "4a4a51e972d7cbe3ecc2c826a9a7bc2932c03c185a0e48b71a925e655d342b76",
+            "fortranread/results.py": "b7d0d9792d519828127014d02af9a013737a4e22320e8c8c4a360c2131360f1d",
+            "fortranread/sources.py": "e9150eb8776a79f7fc06e2a3179e43446c2f2b1e1e3ebfd8aed63266c92ec5ce",
+            "fortranread/state.py": "b9260e542141821341bbba696c6bcde7fa44e4ffc285e5652de877bba6490e49",
+            "fortranread/types.py": "90b4be37f9e71712a3c898c870e2be78a97bbe4237d86a96f1f20ab74b76d897",
+            "fortranread/typing.py": "ca2b61cd10b3a70b67b64f7c2de9c5359f0da6cec093de8b939a3bfeeb9be22d",
+            "fortranread/unformatted.py": "149bd34cae06fb2753dea163c3376bbcd7eef39ce346b51848b5dd72ac9d5884"
+          },
+          "metadata": {
+            "license_expression": "MIT",
+            "license_files": [
+              "LICENSE"
+            ],
+            "name": "fortranread",
+            "optional_requirements": [
+              "build>=1; extra == \"dev\"",
+              "pytest>=7; extra == \"dev\"",
+              "jsonschema>=4.17; extra == \"dev\"",
+              "mypy<3,>=2.4.1; extra == \"dev\""
+            ],
+            "requires_python": ">=3.11",
+            "runtime_dependencies": [],
+            "version": "0.1.0.dev0"
+          },
+          "record_entries": 34,
+          "runtime_resources": 29
+        },
+        "wheel_sha256": "698983bd7a53722aed19b0a9a0a72f90e098f01d74b68144e818bd44accc3dbb"
+      },
+      "host": {
+        "byte_order": "little",
+        "executable": "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-mypy2-3z6pjjvu\\environment\\Scripts\\python.exe",
+        "implementation": "CPython",
+        "machine": "x86_64",
+        "platform": "Windows-10-10.0.19045-SP0",
+        "pointer_bits": 64,
+        "python": "3.11.0",
+        "release": "10",
+        "runner": {
+          "GITHUB_RUN_ATTEMPT": null,
+          "GITHUB_RUN_ID": null,
+          "GITHUB_SHA": null,
+          "ImageOS": null,
+          "ImageVersion": null,
+          "RUNNER_ARCH": null,
+          "RUNNER_OS": null
+        },
+        "system": "Windows"
+      },
+      "installation": {
+        "package": "C:\\Users\\ksri9\\AppData\\Local\\Temp\\fortranread-runtime-dluaqvc7\\environment\\Lib\\site-packages\\fortranread",
+        "test_tools": {
+          "jsonschema": "4.26.0",
+          "pytest": "9.2.0"
+        },
+        "version": "0.1.0.dev0"
+      },
+      "native_fortran_qualification": "not_requested",
+      "schema_version": 1,
+      "status": "passed",
+      "tests": {
+        "native_checks_excluded": [
+          "tests.generated.test_evidence::test_fresh_generated_native_capture",
+          "tests.generated.test_evidence::test_fresh_corpus_native_capture",
+          "tests.generated.test_expanded::test_fresh_expanded_native_capture",
+          "tests.generated.test_reduction::test_reduced_dependent_cases_remain_valid_native_probes",
+          "tests.reference.test_binary_reference::test_live_binary_fixtures_and_sequences_match_reviewed_evidence",
+          "tests.reference.test_complex_reference::test_live_complex_models_storage_and_sequences_match_reviewed_evidence",
+          "tests.reference.test_conversion_reference::test_live_conversion_capture_matches_reviewed_evidence",
+          "tests.reference.test_extended_format_reference::test_live_extended_formats_match_reviewed_evidence",
+          "tests.reference.test_formatted_reference::test_live_formatted_statements_match_reviewed_evidence",
+          "tests.reference.test_list_reference::test_live_list_statements_match_reviewed_evidence",
+          "tests.reference.test_live_reference::test_live_capture_matches_frozen_baseline",
+          "tests.reference.test_live_reference::test_compilation_failure_is_reported",
+          "tests.reference.test_live_reference::test_execution_failure_is_reported",
+          "tests.reference.test_live_reference::test_initial_state_metadata_drives_the_program",
+          "tests.reference.test_phase1_reference::test_live_phase1_witnesses_and_integration_match_reviewed_evidence",
+          "tests.reference.test_source_reference::test_source_sequences_match_compiler"
+        ],
+        "passed": 26445
+      }
+    }
+  }
+}

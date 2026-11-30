@@ -1112,8 +1112,9 @@ artifacts agree and pass reproducible release gates.
 
 #### Work
 
-- [ ] Select the project license, add its text and complete package metadata,
-  including project/documentation links and the recorded support range.
+- [ ] Complete remaining package metadata, including project/documentation
+  links and the recorded support range. The MIT license text and package
+  license metadata are present and covered by distribution checks.
 - [ ] Add a changelog, versioning/deprecation policy and development-API migration
   notes. Finalize the M9 public surface after exercising the new features.
 - [ ] Review the design, API documentation, README, compatibility matrix and
@@ -1146,6 +1147,18 @@ blocks pass for each artifact. Import traces verify installed-package typing
 without the checkout's `src` directory. The design examples are now included
 in the persistent documentation gate. This check is complete; the remaining
 M14 release acceptance items above remain pending.
+
+#### Distribution integrity qualification
+
+The [distribution receipt](docs/verification/m14-distribution-2bc5ba2.md)
+records archive inspections and independent installed qualification of the
+original wheel and the wheel rebuilt from the source archive. Required
+modules/resources, typing markers, project/third-party notices, metadata and
+wheel RECORD hashes are checked, with no compiler or third-party runtime
+dependencies required. CI now downloads and qualifies both wheels in every
+host/Python job and retains separate original/rebuilt reports. Local evidence
+closes this implementation check; the updated full CI run remains a release
+acceptance gate.
 
 #### Acceptance
 

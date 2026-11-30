@@ -64,6 +64,24 @@ and public API documentation blocks with an empty PATH and no development
 dependencies. Keep tested Python/OS claims in the compatibility document tied
 to actual runs.
 
+The gate checks every runtime module/resource against the checkout, validates
+wheel RECORD hashes/sizes and metadata, preserves the MIT project license and
+the LAPACK corpus notice, and rejects third-party runtime requirements.
+`python tools/check_distribution.py --compare-dir build/sdist-wheel` additionally
+checks a directory containing the rebuilt wheel and the same source archive,
+then compares every uncompressed wheel member. Add `--inspect-only` for archive
+inspection without installation, and `--report PATH` to retain a JSON result,
+including failures. ZIP timestamps and compression can differ; member bytes
+must agree.
+
+The runtime workflow uploads `distributions`, `rebuilt-distributions` and a
+`distribution-integrity` report. Each of the twenty host/Python jobs runs
+`tools/qualify_runtime.py` separately for the two distributions. Its uploaded
+evidence has `original/` and `rebuilt/` subdirectories, each with full install,
+example/documentation, regression and JUnit reports. A failed original check
+does not skip the rebuilt check while the job remains uncancelled and its
+download succeeded. Workload measurements continue to use the original wheel.
+
 ## Public API and typing
 
 The [API contract](docs/api.md) lists supported caller and extension interfaces,

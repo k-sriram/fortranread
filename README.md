@@ -173,6 +173,10 @@ implementation details and records the 1.0 compatibility policy.
 After building distributions, run `python tools/check_distribution.py` to
 check their contents and execute every example and public Python documentation
 snippet in a fresh environment with no compiler or development dependencies.
+The check validates all runtime modules/resources, wheel RECORD hashes,
+metadata and project/third-party license notices. To check a rebuilt wheel too,
+place it and the same source archive in a separate directory and pass
+`--compare-dir` with that directory. CI qualifies both wheels independently.
 
 The [portability specification](docs/portability.md) defines the twenty selected
 CPython/host CI combinations and the separate pinned GNU/Linux capture workflow.
@@ -191,5 +195,5 @@ M14 release preparation remains.
 
 ## License
 
-A project license has not been selected.
+This project is licensed under the [MIT License](LICENSE).
 Third-party LAPACK test inputs retain their [upstream license](tests/fixtures/corpus/lapack/LICENSE).
