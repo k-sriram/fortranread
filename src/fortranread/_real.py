@@ -192,7 +192,8 @@ class RealInfo:
             or self.deviation is not None
         ):
             raise ValueError(
-                "unrounded binary representations have no conversion flags or deviations"
+                "unrounded binary representations have no conversion flags or "
+                "deviations"
             )
 
 

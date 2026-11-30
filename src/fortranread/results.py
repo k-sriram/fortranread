@@ -189,7 +189,9 @@ class GroupResult:
 
     @property
     def value(self) -> ReadValue:
-        """Nested tuple of established child values, or the aggregate marker for an unexpanded group."""
+        """Nested tuple of established child values, or the aggregate marker for an
+        unexpanded group.
+        """
         if self.items is None:
             return self.marker
         return tuple(item.value for item in self.items)
@@ -322,12 +324,16 @@ class ReadResult:
 
     @property
     def values(self) -> tuple[ReadValue, ...]:
-        """Top-level values in plan order, preserving nested tuples and aggregate state markers."""
+        """Top-level values in plan order, preserving nested tuples and aggregate state
+        markers.
+        """
         return tuple(item.value for item in self.items)
 
     @property
     def destinations(self) -> tuple[DestinationResult, ...]:
-        """Depth-first tuple of established scalar destinations; unknown groups add none."""
+        """Depth-first tuple of established scalar destinations; unknown groups add
+        none.
+        """
 
         def walk(items):
             for item in items:

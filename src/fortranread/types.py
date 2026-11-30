@@ -75,12 +75,16 @@ class ResolvedType:
 
     @property
     def model(self) -> Mapping[str, Any]:
-        """Immutable measured model for this family and kind, including complex component layout."""
+        """Immutable measured model for this family and kind, including complex
+        component layout.
+        """
         return self.profile.model(self.family, self.kind)
 
     @property
     def storage_bits(self) -> int:
-        """Total destination storage in bits, including every character unit or complex component."""
+        """Total destination storage in bits, including every character unit or complex
+        component.
+        """
         if self.family == "character":
             return self.model["unit_bits"] * self.length
         return self.model["storage_bits"]
@@ -124,7 +128,8 @@ class ResolvedType:
         elif self.family == "complex":
             if not isinstance(value, ComplexValue):
                 raise TypeError(
-                    "complex initial value must be ComplexValue or a whole-destination marker"
+                    "complex initial value must be ComplexValue or a whole-destination "
+                    "marker"
                 )
             component = _component_type(self)
             component.validate_initial(value.real)
@@ -134,7 +139,8 @@ class ResolvedType:
                 raise TypeError("character initial value must be a string")
             if len(value) != self.length or any(ord(char) > 255 for char in value):
                 raise ValueError(
-                    "initial character value must have the exact length in Latin-1 units"
+                    "initial character value must have the exact length in Latin-1 "
+                    "units"
                 )
         else:
             if isinstance(value, RealNaN):
@@ -145,7 +151,8 @@ class ResolvedType:
                 return value
             if type(value) not in (int, float):
                 raise TypeError(
-                    "real initial value must be a Python int/float or RealNaN (excluding bool)"
+                    "real initial value must be a Python int/float or RealNaN "
+                    "(excluding bool)"
                 )
             if (
                 sys.float_info.radix,
@@ -195,7 +202,8 @@ class DestinationType:
         Returns
         -------
         ResolvedType
-            Immutable declaration/profile binding with family, kind and character length.
+            Immutable declaration/profile binding with family, kind and character
+            length.
 
         Raises
         ------
@@ -398,7 +406,8 @@ _FAMILIES = {
 def require_descriptor(value: Any) -> DestinationType:
     if type(value) not in _DESCRIPTORS:
         raise TypeError(
-            "destination must be a library Integer, Real, DoublePrecision, Logical, Character or Complex instance"
+            "destination must be a library Integer, Real, DoublePrecision, Logical, "
+            "Character or Complex instance"
         )
     return value
 

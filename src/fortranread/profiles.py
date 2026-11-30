@@ -214,7 +214,8 @@ def _validate(data: Mapping) -> None:
                             r"-?[0-9]+", model[key]
                         ):
                             raise ValueError(
-                                f"integer.{kind}.{key}: expected a decimal integer string"
+                                f"integer.{kind}.{key}: expected a decimal integer "
+                                "string"
                             )
                         bounds.append(int(model[key]))
                     if (

@@ -211,7 +211,8 @@ class FortranReader:
         if selected == "unformatted":
             if modes is not None or text_policy is not None:
                 raise UnsupportedFeatureError(
-                    "text policies and formatted modes do not apply to unformatted input"
+                    "text policies and formatted modes do not apply to unformatted "
+                    "input"
                 )
             obj._source = UnformattedSource.from_stream(
                 stream, profile=profile, owned=owned, identity=identity

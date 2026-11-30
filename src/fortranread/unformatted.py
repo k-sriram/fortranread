@@ -698,7 +698,8 @@ class UnformattedSource:
         exc_value: BaseException | None,
         traceback: TracebackType | None,
     ) -> None:
-        """Abort any active transfer and close the source without suppressing exceptions.
+        """Abort any active transfer and close the source without suppressing
+        exceptions.
 
         The context-manager arguments carry the exiting exception, if any. Borrowed
         streams remain open. Return None.

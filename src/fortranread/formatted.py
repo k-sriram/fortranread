@@ -63,7 +63,8 @@ class _Formatted:
                     and self.source.position.record == 1
                 )
             ):
-                return  # This build supplies virtual empty fields, without a data record.
+                # This build supplies virtual empty fields, without a data record.
+                return
             # Internal positioning can precede acquisition of the actual record.
             skipped = (
                 self.source.position.column - 1
@@ -214,7 +215,8 @@ class _Formatted:
                 and not self.virtual_padding
             ):
                 if not record.terminator:
-                    self.statement.record()  # A physically unterminated short field detects EOF.
+                    # A physically unterminated short field detects EOF.
+                    self.statement.record()
                 self.statement.fail(
                     "short external field with PAD=NO",
                     position=source.position,
@@ -236,7 +238,8 @@ class _Formatted:
         self.physical += len(text) + (end >= 0)
         self.furthest = max(self.furthest, self.used)
         # Measured GNU behavior differs by editing family: integer editing
-        # interprets virtual blanks; real, logical and character use the available field.
+        # interprets virtual blanks; real, logical and character use the available
+        # field.
         if destination.family == "integer" and self.modes.blank == "ZERO":
             maximum_digits = len(str(destination.model["maximum"]))
             text += " " * min(width - len(text), maximum_digits + 1)

@@ -524,7 +524,9 @@ class FormattedSource:
 
     @property
     def record_length(self) -> int | None:
-        """Internal record length in units, zero for an empty array, or None externally."""
+        """Internal record length in units, zero for an empty array, or None
+        externally.
+        """
         return (
             len(self._records[0])
             if self._records
@@ -632,7 +634,8 @@ class FormattedSource:
                 or self._aborted
             ):
                 raise ReaderStateError(
-                    "internal source is executing, closed or requires explicit abort recovery"
+                    "internal source is executing, closed or requires explicit abort "
+                    "recovery"
                 )
             self._reset()
         self._require(ReaderLifecycle.READY)
@@ -1241,7 +1244,8 @@ class FormattedSource:
         exc_value: BaseException | None,
         traceback: TracebackType | None,
     ) -> None:
-        """Abort any active transfer and close the source without suppressing exceptions.
+        """Abort any active transfer and close the source without suppressing
+        exceptions.
 
         The context-manager arguments carry the exiting exception, if any. Borrowed
         streams remain open. Return None.

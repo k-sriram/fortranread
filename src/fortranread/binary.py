@@ -140,7 +140,8 @@ class BinaryConverter:
                     IOCondition.ERROR,
                     destination,
                     diagnostic=Diagnostic(
-                        "logical bytes are outside the profile's canonical true/false representations",
+                        "logical bytes are outside the profile's canonical true/false "
+                        "representations",
                         path=path,
                         expected=destination,
                         excerpt=data[:128].hex().upper(),

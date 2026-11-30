@@ -287,8 +287,9 @@ class ReadPlan:
         Returns
         -------
         PlanExecution
-            Cursor for an input engine to request, assign/retain and finalize destinations.
-            No source is read and no dependent callback runs until expansion reaches it.
+            Cursor for an input engine to request, assign/retain and finalize
+            destinations. No source is read and no dependent callback runs until
+            expansion reaches it.
         """
         return PlanExecution(self, profile)
 
@@ -414,7 +415,9 @@ class ReadContext(Mapping[str, ReadValue]):
         return len(self._values)
 
     def __contains__(self, name: object) -> bool:
-        """Return whether a name is available without evaluating or reading a dependency."""
+        """Return whether a name is available without evaluating or reading a
+        dependency.
+        """
         return name in self._values
 
 
@@ -520,7 +523,9 @@ class PlanExecution:
 
     @property
     def progress(self) -> PlanProgress:
-        """Snapshot of transfers, the pending path, established extents and abort state."""
+        """Snapshot of transfers, the pending path, established extents and abort
+        state.
+        """
         return PlanProgress(
             tuple(self._observed.values()),
             self._pending.path if self._pending else None,
@@ -598,8 +603,8 @@ class PlanExecution:
 
         Notes
         -----
-        This validates a value; it does not parse, pad, truncate or round input. A complex
-        assignment is atomic and requires both components.
+        This validates a value; it does not parse, pad, truncate or round input. A
+        complex assignment is atomic and requires both components.
         """
         self._active()
         if self._pending is None:
@@ -659,7 +664,8 @@ class PlanExecution:
                     ) from error
                 if type(count) is not int or count < 0:
                     raise ReadPlanError(
-                        f"count for {path!r} must be a nonnegative integer, excluding bool"
+                        f"count for {path!r} must be a nonnegative integer, excluding "
+                        "bool"
                     )
                 if type(prior) is tuple and len(prior) < count:
                     raise ReadPlanError(

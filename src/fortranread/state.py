@@ -144,7 +144,9 @@ class ReaderState:
             raise TypeError("invalid reader lifecycle or position")
 
     def begin(self) -> "ReaderState":
-        """Return an EXECUTING state from READY; raise ReaderStateError in any other lifecycle."""
+        """Return an EXECUTING state from READY; raise ReaderStateError in any other
+        lifecycle.
+        """
         self._require(ReaderLifecycle.READY)
         return replace(self, lifecycle=ReaderLifecycle.EXECUTING)
 
@@ -179,7 +181,9 @@ class ReaderState:
         return ReaderState(lifecycle, position)
 
     def abort(self) -> "ReaderState":
-        """Return RECOVERY_REQUIRED with indeterminate position; requires EXECUTING or raises ReaderStateError."""
+        """Return RECOVERY_REQUIRED with indeterminate position; requires EXECUTING or
+        raises ReaderStateError.
+        """
         self._require(ReaderLifecycle.EXECUTING)
         return ReaderState(
             ReaderLifecycle.RECOVERY_REQUIRED, FilePosition.indeterminate()
@@ -212,7 +216,9 @@ class ReaderState:
         return ReaderState(position=position)
 
     def close(self) -> "ReaderState":
-        """Return CLOSED without performing I/O; raise ReaderStateError if a transfer is EXECUTING."""
+        """Return CLOSED without performing I/O; raise ReaderStateError if a transfer is
+        EXECUTING.
+        """
         if self.lifecycle is ReaderLifecycle.EXECUTING:
             raise ReaderStateError("cannot close during a transfer")
         return replace(self, lifecycle=ReaderLifecycle.CLOSED)

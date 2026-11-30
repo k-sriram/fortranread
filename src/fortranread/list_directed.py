@@ -347,7 +347,8 @@ class _Scanner:
                 self.complex_component = None
                 following = self.peek()
                 if following == "\xff" and self.source.capabilities.internal:
-                    self.take()  # GNU consumes its EOF sentinel as a pair boundary here.
+                    # GNU consumes its EOF sentinel as a pair boundary here.
+                    self.take()
                     return "".join(content)
                 if (
                     following is not None

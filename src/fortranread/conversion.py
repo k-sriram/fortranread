@@ -250,7 +250,8 @@ def _logical(text, context):
             token = token[1:]
         if not token or token[0] not in "TtFf":
             raise _BadValue(
-                "logical field must begin with optional spaces, an optional period and T or F"
+                "logical field must begin with optional spaces, an optional period and "
+                "T or F"
             )
         return token[0] in "Tt"
     token = text.strip(" \t\r\n")
@@ -336,7 +337,8 @@ def _real(text, resolved, context, effective):
         > resolved.profile.conversion_policy["formatted_exponent_maximum"]
     ):
         raise _BadValue(
-            "formatted exponent after scale and implied digits exceeds the measured four-digit range",
+            "formatted exponent after scale and implied digits exceeds the measured "
+            "four-digit range",
             "range",
         )
     if fraction is not None:
@@ -445,7 +447,8 @@ class TextConverter:
             raise ValueError("edit descriptor and destination type disagree")
         if resolved.kind not in resolved.profile.conversion_kinds(resolved.family):
             raise UnsupportedFeatureError(
-                "this profile has no verified text conversion policy for the destination"
+                "this profile has no verified text conversion policy for the "
+                "destination"
             )
         object.__setattr__(self, "type", resolved)
         object.__setattr__(self, "context", context)
