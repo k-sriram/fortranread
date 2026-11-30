@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_DOCS = ("README.md", "docs/reader.md", "docs/formats.md", "docs/binary.md",
                "docs/shared-contracts.md", "docs/conversion.md", "docs/sources.md", "docs/integration.md",
                "docs/api.md", "docs/extensions.md", "docs/complex.md", "docs/linux-profile.md",
-               "docs/design.md")
+               "docs/design.md", "docs/release-policy.md", "docs/migration.md")
 
 
 def artifacts(directory):
@@ -53,6 +53,13 @@ def metadata(raw):
     for field, value in expected.items():
         if message.get_all(field) != [value]:
             raise ValueError(f"distribution metadata {field} must be {value!r}")
+    classifiers = message.get_all("Classifier", [])
+    if sorted(classifiers) != sorted(project["classifiers"]):
+        raise ValueError("distribution classifiers differ from the project")
+    urls = message.get_all("Project-URL", [])
+    expected_urls = [label + ", " + url for label, url in project["urls"].items()]
+    if sorted(urls) != sorted(expected_urls):
+        raise ValueError("distribution project URLs differ from the project")
     if message.get_all("License-File", []) != project["license-files"]:
         raise ValueError("distribution license-file declarations differ from the project")
     extras = set(project.get("optional-dependencies", {}))
@@ -68,7 +75,8 @@ def metadata(raw):
         raise ValueError("the project promises no third-party runtime dependencies")
     return dict(name=message["Name"], version=message["Version"],
                 requires_python=message["Requires-Python"], license_expression=message["License-Expression"],
-                license_files=project["license-files"], optional_requirements=requirements,
+                license_files=project["license-files"], classifiers=classifiers,
+                project_urls=project["urls"], optional_requirements=requirements,
                 runtime_dependencies=[])
 
 
@@ -145,7 +153,7 @@ def inspect_wheel(path):
 
 
 def required_source_files():
-    required = list(PUBLIC_DOCS) + ["LICENSE", "CONTRIBUTING.md", "PKG-INFO", "PLANNING.md", "pyproject.toml", "MANIFEST.in",
+    required = list(PUBLIC_DOCS) + ["LICENSE", "CHANGELOG.md", "CONTRIBUTING.md", "PKG-INFO", "PLANNING.md", "pyproject.toml", "MANIFEST.in",
             "docs/coverage/phase1-operations.json", "docs/coverage/phase1-features.json",
             "tests/fixtures/reference/phase1.json", "tests/reference/phase1_cases.py",
             "tests/reference/programs/integration.f90", "tests/reference/programs/binary.f90",

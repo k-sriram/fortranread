@@ -1,14 +1,16 @@
 # Compatibility baseline
 
-M1 establishes the measured reference configuration. M2 adds the shared runtime
-contracts. M3 adds sequential formatted record sources, ownership, positioning
-and recovery. M4 adds target conversion and explicit processor policy.
-M5 adds complete sequential advancing list-directed input and the public
-`FortranReader` facade. M6 adds explicit formats, nested reversion and complete
-internal-file execution. M7 adds sequential unformatted input, primitive binary
-decoding and logical-record positioning. M8 completes integration, executable
-mapping of all 430 source operations and compiler-free distribution checks.
-Phase 1 is complete within the supported boundary below.
+This document defines the current input, processor and runtime boundary for
+fortranread's 1.0 preparation. The package remains a Beta-stage development
+snapshot, `0.1.0.dev0`; the [release policy](release-policy.md) defines the
+compatibility promise and the [migration guide](migration.md) covers earlier
+development interfaces. A final 1.0 release is not declared here.
+
+Both GNU Fortran 15.1.0 Windows and Linux profiles are delivered. Complex kinds
+4/8 and the common format families are supported within the matrices below.
+The original measurements and milestone validation records are retained as
+historical evidence; their old test counts and initial single-host descriptions
+do not limit the current runtime matrix.
 
 ## Reference configuration
 
@@ -19,7 +21,7 @@ Phase 1 is complete within the supported boundary below.
 | Reference-program flags | `-ffree-form -std=f2023 -fno-automatic -fno-align-commons -fcheck=mem -O3 -Wall` |
 | Runtime | Compiler and located libgfortran DLL paths and SHA-256 hashes are recorded in the evidence. |
 | Environment | Relevant locale settings and GFORTRAN variables are recorded. The named baseline rejects GFORTRAN overrides. |
-| Tested Python/OS | CPython 3.11.0, 64-bit AMD64, Windows 10 build 19045. |
+| Original capture Python/OS | CPython 3.11.0, 64-bit AMD64, Windows 10 build 19045. |
 | Runtime dependencies | Python standard library only; no compiler is invoked by the installed reader. |
 
 The [measured profile](../src/fortranread/data/profiles/gfortran-15.1.0-x86_64-w64-mingw32.json)
@@ -195,9 +197,12 @@ compare semantic results and fixture bytes rather than those incidental paths.
 The [capability matrix](coverage/phase1-features.json) links the implemented
 contract to generic tests and reviewed evidence. Later milestone evidence
 extends the initial probes; measured availability alone never advertises a kind
-or operation. No additional Python version or operating system is claimed as
-tested. Package metadata permits Python 3.11 and later without establishing
-verification on every such interpreter.
+or operation. The tested runtime matrix is ordinary, 64-bit CPython 3.11-3.15
+on Windows/Linux x86-64 and Intel/Apple Silicon macOS: 20 combinations.
+Other interpreters, architectures and free-threaded builds are unqualified.
+Package metadata permits Python 3.11 and later; it does not establish testing
+of every future interpreter. Native compiler support remains limited to the
+two named GNU builds, independently of the Python host.
 
 ### Input, kind and mode matrix
 
@@ -229,6 +234,32 @@ Connection modes and formatted statement controls are rejected on unformatted
 connections. Form mismatches and unavailable source operations fail before input
 consumption. Logical record/column state remains distinct from byte offsets and
 text-stream cookies; I/O errors make resulting position indeterminate.
+
+## Release qualification
+
+Commit `8cc8239` passed all 20 runtime jobs in
+[run 46414981590](https://github.com/k-sriram/fortranread/actions/runs/46414981590).
+Every job successfully qualified both the original and source-rebuilt wheels:
+40 installed-wheel qualifications with package-byte comparison and rejection
+of unexpected test skips. The distribution inspection/comparison gate and all
+four repeated workload jobs also passed. The
+[CI receipt](verification/m14-ci-8cc8239.json) records required steps and artifact
+identities. It does not claim independent local review of the latest raw reports.
+
+Fresh named native-profile verification is recorded separately in the
+[functional receipt](verification/m14-functional-d1cec45.md). Strict installed
+consumer typing and examples have their own
+[qualification receipt](verification/m14-typing-examples-4f0b911.md). The
+[workload documentation](reliability.md#measured-workloads) preserves measured
+working sizes and timing/memory scope. No broader size or speed promise follows
+from a passing runtime matrix. Final versioned release artifacts still need
+their own gates; these development results do not announce publication.
+
+## Historical qualification records
+
+The following milestone sections preserve their original scope, versions,
+environments and results. Current support is defined above; subsequent
+milestones extend the earlier records.
 
 ## M2 validation
 
@@ -467,8 +498,9 @@ Python classes remain invalid destination declarations.
 The [complex/profile specification](extensions.md) settles the M11 descriptor,
 kind/component model, immutable carrier, exact NaN/signed-zero rules, atomic
 assignment and per-component metadata. It defines separate measurements and
-reviewed bindings for future profiles. These designs add no current complex
-or GNU/Linux support claim.
+reviewed bindings for future profiles. At M9 this was a design contract, without
+an implemented complex or GNU/Linux claim. M11 and M12 delivered those
+capabilities, as recorded below and in the current matrices above.
 
 `ProcessorProfile.policy_id` exposes the current reviewed binding. Scalar text
 conversion and statement execution now check recorded build/runtime identity,

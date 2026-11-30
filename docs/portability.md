@@ -13,18 +13,26 @@ each host below: twenty combinations. Python 3.11 remains the package minimum.
 
 | Host | Architecture | GitHub runner | Qualification |
 | --- | --- | --- | --- |
-| Windows | x86-64 | `windows-2025` | Passed at `6e4a74b` |
-| Linux | x86-64 | `ubuntu-24.04` | Passed at `6e4a74b` |
-| macOS | Intel x86-64 | `macos-15-intel` | Passed at `6e4a74b` |
-| macOS | Apple Silicon arm64 | `macos-15` | Passed at `6e4a74b` |
+| Windows | x86-64 | `windows-2025` | Both wheels passed at `8cc8239` |
+| Linux | x86-64 | `ubuntu-24.04` | Both wheels passed at `8cc8239` |
+| macOS | Intel x86-64 | `macos-15-intel` | Both wheels passed at `8cc8239` |
+| macOS | Apple Silicon arm64 | `macos-15` | Both wheels passed at `8cc8239` |
 
-All twenty runtime jobs and the distribution/build gate passed for commit
-`6e4a74b` in [runtime run 46235554757](https://github.com/k-sriram/fortranread/actions/runs/46235554757).
-The [completion record](verification/m12-ci-6e4a74b.json) preserves public
-run/job results and artifact identities. Exact host details and resolved Python
-patch versions remain in the twenty runtime report artifacts; their contents
-have not yet been downloaded for local review. Other architectures,
+All twenty runtime jobs passed both original and source-rebuilt qualification
+steps for commit `8cc8239` in
+[runtime run 46414981590](https://github.com/k-sriram/fortranread/actions/runs/46414981590).
+The distribution/build gate and four workload jobs also passed. The
+[CI receipt](verification/m14-ci-8cc8239.json) preserves public run/job/required-step
+results and all 27 artifact identities. Exact host details, resolved Python
+patch versions and per-wheel reports remain in those artifacts; their contents
+have not been downloaded for independent local review. Other architectures,
 interpreters, prereleases and free-threaded Python are outside this matrix.
+The earlier [M12 completion record](verification/m12-ci-6e4a74b.json) remains
+historical evidence for the first full matrix qualification.
+
+The package is still a development snapshot. The [release policy](release-policy.md)
+distinguishes the tested matrix from the open-ended Python installation minimum
+and requires the final versioned artifacts to pass the same gates.
 
 The [runtime workflow](../.github/workflows/runtime.yml) builds one wheel and
 source archive, rebuilds a wheel from the source archive, and checks strict

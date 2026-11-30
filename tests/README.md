@@ -1,5 +1,13 @@
 # Test suite
 
+The current suite covers all three input engines, complex destinations, both
+reviewed native profiles, generated/public corpus replays, the public API
+baseline, and distribution integrity. Runtime CI qualifies both wheels across
+the 20 selected CPython/host combinations. See the
+[portability guide](../docs/portability.md), [release policy](../docs/release-policy.md)
+and [development workflow](../CONTRIBUTING.md) for current gates and typing
+commands. Milestone counts below are historical results for their named builds.
+
 M1 tests cover compiler-reference infrastructure, data schemas, frozen
 observations and the operation catalogue. M2 tests cover the shared runtime
 contracts. M3 adds source/position sequences and compiler comparisons.
@@ -223,8 +231,9 @@ baseline conversion/engine support. Equivalent renamed captures keep their
 binding without loading a compiler or following provenance paths.
 
 `python tools/check_typing.py` runs strict mypy checks on the runnable
-`examples/typed_api.py` and `tests/typing/contracts.py`, then requires each of
-the 16 marked invalid calls to fail with its expected diagnostic code. The
+`examples/typed_api.py`, `examples/complex_reads.py` and
+`tests/typing/contracts.py`, then requires each of the 24 marked invalid calls
+to fail with its expected diagnostic code. CI pins mypy 2.4.1. The
 consumer gate uses imported source annotations, not Any substitutes. Internal
 implementation diagnostics are outside that gate. Mypy is a development extra;
 ordinary annotation and behavior tests need no static checker.

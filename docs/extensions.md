@@ -158,7 +158,7 @@ A compiler version or kind catalogue alone is insufficient. There is no public
 policy-registration hook, JSON code loading or automatic approval of a new build.
 
 Policy identifiers are opaque revision identifiers, not a compiler-name parser.
-They retain their published meaning under the [versioning policy](api.md#typing-and-compatibility-policy).
+They retain their published meaning under the [release policy](release-policy.md#processor-profiles-and-behavior-corrections).
 The approved baseline's recorded behavior is independent of the Python host:
 running those frozen semantics on Linux is distinct from claiming agreement
 with a Linux Fortran compiler. M12's host/runtime matrix and native-profile

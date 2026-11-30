@@ -146,8 +146,8 @@ The [manifest](../tests/fixtures/corpus/lapack/manifest.json) records pinned URL
 byte lengths, SHA-256/Git blob hashes, driver links/hashes and connection
 assumptions. Redistribution is permitted under the unmodified upstream
 [LAPACK license](../tests/fixtures/corpus/lapack/LICENSE), included with the files
-in the source archive. That license applies to the fixtures; it does not select
-a license for this project.
+in the source archive. That notice applies to the fixtures; project code uses
+the separately declared [MIT License](../LICENSE).
 
 [Composed recipes](../tests/generated/corpus.py) follow the drivers' input
 statements through the entire deck and EOF. Counts control later array extents;
@@ -262,3 +262,14 @@ jobs and the separate fresh-native gate, closing M13. Its
 [completion record](verification/m13-ci-0b8f9ee.json) links the required steps
 and artifact identities. The original reviewed timing reports above remain
 unchanged; no broader performance guarantee is inferred from the passing gates.
+
+The later [runtime run 46414981590](https://github.com/k-sriram/fortranread/actions/runs/46414981590)
+at `8cc8239` again passed all four workload jobs, including installed-wheel
+execution, the repeated sweep and report uploads. Its
+[CI receipt](verification/m14-ci-8cc8239.json) preserves the job/step results
+and artifact identities. The current reader and harness hashes still match
+the four independently reviewed reports above. Latest timing reports are
+retained in GitHub artifacts; they have not been downloaded for another local
+summary review. The table above remains explicitly tied to `0a5046a` and is
+not relabeled as a new measurement. Release support follows the
+[release policy](release-policy.md#runtime-support-and-qualification).

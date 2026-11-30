@@ -14,26 +14,39 @@ destination state, record consumption and I/O conditions.
 
 ## Project status
 
-Phase 1 (M1-M8) is complete: the package provides typed list-directed, explicitly
-formatted, internal-file and sequential unformatted reads. These engines share
-destination descriptors, validated processor profiles, dependent read plans,
-result states, positioning and recovery. Normal use requires no compiler or
-runtime dependencies. All 430 audited read locations have executable mappings
-and compiler-backed regression coverage. Compatibility is verified for the
-recorded GNU Fortran 15.1.0 Windows and Linux profiles. Runtime CI passes on
-64-bit CPython 3.11-3.15 across Windows/Linux x86-64 and macOS Intel/Apple Silicon.
-M9's public API review, M10's common formats, M11's complex input and M12's
-portability qualification are complete. The package includes L/D/ES/EN/G editing, signed P scaling, T/TL/TR positioning
-and colon control, explicit public value/stream annotations and verified
-processor-policy selection. The [roadmap](PLANNING.md#version-10-roadmap)
-tracks the remaining milestones; the compatibility document records the
-delivered boundary.
+The project is in Beta qualification for 1.0; the current development version
+is `0.1.0.dev0`. A final 1.0 release has not been published by this work.
+The [changelog](CHANGELOG.md), [release policy](docs/release-policy.md) and
+[migration guide](docs/migration.md) describe delivered changes, compatibility
+commitments and adjustments from earlier development checkouts.
 
-The initial scope covers sequential list-directed, explicitly formatted,
-internal-file and unformatted binary input, together with the destination
-types, dependent input lists and positioning needed to support those operations.
+The package provides sequential list-directed, explicitly formatted,
+internal-file and unformatted binary reads. These share explicit destination
+descriptors, dependent plans, detailed result states, positioning and recovery.
+Integer, logical, character, real and complex destinations are supported within
+the [documented kind and input boundary](docs/compatibility.md#input-kind-and-mode-matrix).
+The format engine includes A/I/L/F/E/D/ES/EN/G editing, P scaling, X/T/TL/TR
+positioning, colon and mode controls. Normal use needs only Python's standard
+library; no compiler or third-party runtime packages are required.
+
+## Supported environments
+
+The tested runtime matrix is ordinary, 64-bit CPython 3.11-3.15 on Windows and
+Linux x86-64, Intel macOS x86-64 and Apple Silicon macOS arm64: 20 combinations.
+Other interpreters, architectures and free-threaded builds are unqualified.
+The installation minimum is Python 3.11; future versions are not implicitly
+tested by the open-ended minimum in package metadata.
+
+Native compatibility is separately verified for the recorded GNU Fortran
+15.1.0 Windows and Linux builds. The Windows profile is the default on every
+Python host; Linux semantics require explicit profile selection. A macOS
+runtime job does not establish native macOS Fortran compatibility. See the
+[portability specification](docs/portability.md) for qualification details.
 
 - [Public API and compatibility policy](docs/api.md)
+- [Release and compatibility](docs/release-policy.md)
+- [Development migration guide](docs/migration.md)
+- [Changelog](CHANGELOG.md)
 - [Complex and processor extension contracts](docs/extensions.md)
 - [Design specification](docs/design.md)
 - [Implementation plan and version 1.0 roadmap](PLANNING.md)
@@ -53,9 +66,12 @@ types, dependent input lists and positioning needed to support those operations.
 - [Implementation planning inventory](docs/phase1-source-audit.md)
 - [Machine-readable inventory](docs/audit/phase1-read-inventory.json)
 
-## Development setup
+## Installation and development
 
-Python 3.11 or later is required. The package has no runtime dependencies.
+From a source checkout, `python -m pip install .` builds and installs the
+package using Python build tools. A built wheel installs without a compiler or
+third-party runtime dependencies. This documentation does not assume that a
+final release is already available from PyPI.
 
 On Windows, using PowerShell from the repository root:
 
@@ -178,20 +194,23 @@ metadata and project/third-party license notices. To check a rebuilt wheel too,
 place it and the same source archive in a separate directory and pass
 `--compare-dir` with that directory. CI qualifies both wheels independently.
 
-The [portability specification](docs/portability.md) defines the twenty selected
-CPython/host CI combinations and the separate pinned GNU/Linux capture workflow.
-The expanded runtime matrix and reviewed native Linux verification passed for
-`6e4a74b`, completing M12. The [completion record](docs/verification/m12-ci-6e4a74b.json)
-identifies the verified jobs and artifacts.
-Running the Windows profile on another host does not establish native compiler
-agreement there.
+## Qualification and limits
 
-M13 is complete at `0b8f9ee`. The [reliability evidence](docs/reliability.md) describes
-seeded reads and public input decks verified against both native profiles,
-reviewed cross-host workload measurements and exact compatibility boundaries.
-The [completion record](docs/verification/m13-ci-0b8f9ee.json) confirms all twenty
-runtime combinations, four workload jobs and the fresh Linux native gate.
-M14 release preparation remains.
+[Runtime run 46414981590](https://github.com/k-sriram/fortranread/actions/runs/46414981590)
+qualified the original and source-rebuilt wheels for commit `8cc8239` on all
+20 runtime combinations and passed all four repeated workload jobs. The
+[CI receipt](docs/verification/m14-ci-8cc8239.json) records required-step results
+and artifact identities. Final versioned release artifacts must pass these
+gates again; a passing development build does not announce a 1.0 release.
+
+The [reliability evidence](docs/reliability.md) describes generated cases and
+public input decks verified against both native profiles, reviewed cross-host
+timing/memory measurements and exact compatibility boundaries. All 430 audited
+source read locations have executable mappings and compiler-backed coverage.
+Measured working sizes establish neither maximum capacity nor a throughput
+guarantee. The [roadmap](PLANNING.md#version-10-roadmap) tracks remaining release
+work, and the [compatibility baseline](docs/compatibility.md) is the authority
+for delivered scope and exclusions.
 
 ## License
 

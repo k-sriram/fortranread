@@ -1,0 +1,1228 @@
+{
+  "schema_version": 1,
+  "qualified_commit": "8cc82393497a569264e5746288f81fcbb9de1f9c",
+  "verified_utc": "2026-11-30T12:46:26.521788+00:00",
+  "check": "M14 distribution, runtime portability and workload CI",
+  "verification_basis": "Public GitHub run/job/required-step and artifact metadata. Passing runtime steps enforce installed package-byte comparison and reject unexpected skips. Raw latest artifact contents have not been independently downloaded or reviewed locally.",
+  "runtime_run": {
+    "id": 46414981590,
+    "name": "Runtime portability",
+    "status": "completed",
+    "conclusion": "success",
+    "head_sha": "8cc82393497a569264e5746288f81fcbb9de1f9c",
+    "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46414981590",
+    "created_at": "2026-11-30T12:03:45Z",
+    "updated_at": "2026-11-30T12:25:32Z",
+    "run_attempt": 1
+  },
+  "jobs": [
+    {
+      "id": 141835257055,
+      "name": "distributions",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46414981590/job/141835257055",
+      "runner_name": "GitHub Actions 1000000224",
+      "started_at": "2026-11-30T12:03:49Z",
+      "completed_at": "2026-11-30T12:04:11Z",
+      "required_steps": [
+        {
+          "name": "Inspect both distributions and compare rebuilt contents",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-30T12:04:06Z",
+          "completed_at": "2026-11-30T12:04:06Z"
+        },
+        {
+          "name": "Preserve distribution inspection evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-30T12:04:08Z",
+          "completed_at": "2026-11-30T12:04:09Z"
+        },
+        {
+          "name": "Rebuild a wheel from the source archive",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-30T12:04:04Z",
+          "completed_at": "2026-11-30T12:04:06Z"
+        },
+        {
+          "name": "Run python -m build",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-30T12:04:00Z",
+          "completed_at": "2026-11-30T12:04:04Z"
+        },
+        {
+          "name": "Run python tools/check_typing.py",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-30T12:03:59Z",
+          "completed_at": "2026-11-30T12:04:00Z"
+        }
+      ]
+    },
+    {
+      "id": 141835487765,
+      "name": "Workloads / macos-x86_64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46414981590/job/141835487765",
+      "runner_name": "GitHub Actions 1000000225",
+      "started_at": "2026-11-30T12:04:19Z",
+      "completed_at": "2026-11-30T12:12:40Z",
+      "required_steps": [
+        {
+          "name": "Install the built wheel without runtime dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-30T12:04:32Z",
+          "completed_at": "2026-11-30T12:04:35Z"
+        },
+        {
+          "name": "Measure repeated workload size sweeps",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-30T12:04:35Z",
+          "completed_at": "2026-11-30T12:12:35Z"
+        },
+        {
+          "name": "Preserve completed samples and failures",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-30T12:12:35Z",
+          "completed_at": "2026-11-30T12:12:37Z"
+        }
+      ]
+    },
+    {
+      "id": 141835487774,
+      "name": "Workloads / macos-arm64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46414981590/job/141835487774",
+      "runner_name": "GitHub Actions 1000000232",
+      "started_at": "2026-11-30T12:04:14Z",
+      "completed_at": "2026-11-30T12:07:30Z",
+      "required_steps": [
+        {
+          "name": "Install the built wheel without runtime dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-30T12:04:21Z",
+          "completed_at": "2026-11-30T12:04:22Z"
+        },
+        {
+          "name": "Measure repeated workload size sweeps",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-30T12:04:22Z",
+          "completed_at": "2026-11-30T12:07:24Z"
+        },
+        {
+          "name": "Preserve completed samples and failures",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-30T12:07:24Z",
+          "completed_at": "2026-11-30T12:07:25Z"
+        }
+      ]
+    },
+    {
+      "id": 141835487863,
+      "name": "Workloads / windows-x86_64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46414981590/job/141835487863",
+      "runner_name": "GitHub Actions 1000000230",
+      "started_at": "2026-11-30T12:04:14Z",
+      "completed_at": "2026-11-30T12:09:27Z",
+      "required_steps": [
+        {
+          "name": "Install the built wheel without runtime dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-30T12:04:22Z",
+          "completed_at": "2026-11-30T12:04:27Z"
+        },
+        {
+          "name": "Measure repeated workload size sweeps",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-30T12:04:27Z",
+          "completed_at": "2026-11-30T12:09:22Z"
+        },
+        {
+          "name": "Preserve completed samples and failures",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-30T12:09:22Z",
+          "completed_at": "2026-11-30T12:09:23Z"
+        }
+      ]
+    },
+    {
+      "id": 141835487915,
+      "name": "Workloads / linux-x86_64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46414981590/job/141835487915",
+      "runner_name": "GitHub Actions 1000000227",
+      "started_at": "2026-11-30T12:04:14Z",
+      "completed_at": "2026-11-30T12:06:25Z",
+      "required_steps": [
+        {
+          "name": "Install the built wheel without runtime dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-30T12:04:19Z",
+          "completed_at": "2026-11-30T12:04:22Z"
+        },
+        {
+          "name": "Measure repeated workload size sweeps",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-30T12:04:22Z",
+          "completed_at": "2026-11-30T12:06:21Z"
+        },
+        {
+          "name": "Preserve completed samples and failures",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-30T12:06:21Z",
+          "completed_at": "2026-11-30T12:06:22Z"
+        }
+      ]
+    },
+    {
+      "id": 141835488168,
+      "name": "CPython 3.12 / windows-x86_64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46414981590/job/141835488168",
+      "runner_name": "GitHub Actions 1000000231",
+      "started_at": "2026-11-30T12:04:14Z",
+      "completed_at": "2026-11-30T12:09:25Z",
+      "required_steps": [
+        {
+          "name": "Preserve environment, install and test evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-30T12:09:21Z",
+          "completed_at": "2026-11-30T12:09:22Z"
+        },
+        {
+          "name": "Qualify the original installed wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-30T12:04:23Z",
+          "completed_at": "2026-11-30T12:06:56Z"
+        },
+        {
+          "name": "Qualify the rebuilt installed wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-30T12:06:56Z",
+          "completed_at": "2026-11-30T12:09:21Z"
+        }
+      ]
+    },
+    {
+      "id": 141835488249,
+      "name": "CPython 3.13 / macos-x86_64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46414981590/job/141835488249",
+      "runner_name": "GitHub Actions 1000000226",
+      "started_at": "2026-11-30T12:04:16Z",
+      "completed_at": "2026-11-30T12:14:04Z",
+      "required_steps": [
+        {
+          "name": "Preserve environment, install and test evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-30T12:13:58Z",
+          "completed_at": "2026-11-30T12:14:00Z"
+        },
+        {
+          "name": "Qualify the original installed wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-30T12:04:26Z",
+          "completed_at": "2026-11-30T12:09:42Z"
+        },
+        {
+          "name": "Qualify the rebuilt installed wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-30T12:09:42Z",
+          "completed_at": "2026-11-30T12:13:58Z"
+        }
+      ]
+    },
+    {
+      "id": 141835488252,
+      "name": "CPython 3.12 / linux-x86_64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46414981590/job/141835488252",
+      "runner_name": "GitHub Actions 1000000228",
+      "started_at": "2026-11-30T12:04:14Z",
+      "completed_at": "2026-11-30T12:08:04Z",
+      "required_steps": [
+        {
+          "name": "Preserve environment, install and test evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-30T12:08:01Z",
+          "completed_at": "2026-11-30T12:08:02Z"
+        },
+        {
+          "name": "Qualify the original installed wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-30T12:04:24Z",
+          "completed_at": "2026-11-30T12:06:15Z"
+        },
+        {
+          "name": "Qualify the rebuilt installed wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-30T12:06:15Z",
+          "completed_at": "2026-11-30T12:08:01Z"
+        }
+      ]
+    },
+    {
+      "id": 141835488268,
+      "name": "CPython 3.11 / macos-arm64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46414981590/job/141835488268",
+      "runner_name": "GitHub Actions 1000000233",
+      "started_at": "2026-11-30T12:04:14Z",
+      "completed_at": "2026-11-30T12:08:39Z",
+      "required_steps": [
+        {
+          "name": "Preserve environment, install and test evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-30T12:08:33Z",
+          "completed_at": "2026-11-30T12:08:35Z"
+        },
+        {
+          "name": "Qualify the original installed wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-30T12:04:20Z",
+          "completed_at": "2026-11-30T12:06:22Z"
+        },
+        {
+          "name": "Qualify the rebuilt installed wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-30T12:06:22Z",
+          "completed_at": "2026-11-30T12:08:33Z"
+        }
+      ]
+    },
+    {
+      "id": 141835488281,
+      "name": "CPython 3.13 / linux-x86_64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46414981590/job/141835488281",
+      "runner_name": "GitHub Actions 1000000229",
+      "started_at": "2026-11-30T12:04:15Z",
+      "completed_at": "2026-11-30T12:08:09Z",
+      "required_steps": [
+        {
+          "name": "Preserve environment, install and test evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-30T12:08:04Z",
+          "completed_at": "2026-11-30T12:08:06Z"
+        },
+        {
+          "name": "Qualify the original installed wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-30T12:04:27Z",
+          "completed_at": "2026-11-30T12:06:19Z"
+        },
+        {
+          "name": "Qualify the rebuilt installed wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-30T12:06:19Z",
+          "completed_at": "2026-11-30T12:08:04Z"
+        }
+      ]
+    },
+    {
+      "id": 141835488282,
+      "name": "CPython 3.15 / linux-x86_64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46414981590/job/141835488282",
+      "runner_name": "GitHub Actions 1000000236",
+      "started_at": "2026-11-30T12:04:14Z",
+      "completed_at": "2026-11-30T12:09:44Z",
+      "required_steps": [
+        {
+          "name": "Preserve environment, install and test evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-30T12:09:40Z",
+          "completed_at": "2026-11-30T12:09:41Z"
+        },
+        {
+          "name": "Qualify the original installed wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-30T12:04:21Z",
+          "completed_at": "2026-11-30T12:07:03Z"
+        },
+        {
+          "name": "Qualify the rebuilt installed wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-30T12:07:03Z",
+          "completed_at": "2026-11-30T12:09:40Z"
+        }
+      ]
+    },
+    {
+      "id": 141835488289,
+      "name": "CPython 3.12 / macos-x86_64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46414981590/job/141835488289",
+      "runner_name": "GitHub Actions 1000000244",
+      "started_at": "2026-11-30T12:11:13Z",
+      "completed_at": "2026-11-30T12:22:02Z",
+      "required_steps": [
+        {
+          "name": "Preserve environment, install and test evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-30T12:21:55Z",
+          "completed_at": "2026-11-30T12:21:57Z"
+        },
+        {
+          "name": "Qualify the original installed wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-30T12:11:25Z",
+          "completed_at": "2026-11-30T12:16:48Z"
+        },
+        {
+          "name": "Qualify the rebuilt installed wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-30T12:16:48Z",
+          "completed_at": "2026-11-30T12:21:55Z"
+        }
+      ]
+    },
+    {
+      "id": 141835488297,
+      "name": "CPython 3.11 / macos-x86_64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46414981590/job/141835488297",
+      "runner_name": "GitHub Actions 1000000234",
+      "started_at": "2026-11-30T12:04:14Z",
+      "completed_at": "2026-11-30T12:14:11Z",
+      "required_steps": [
+        {
+          "name": "Preserve environment, install and test evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-30T12:14:05Z",
+          "completed_at": "2026-11-30T12:14:07Z"
+        },
+        {
+          "name": "Qualify the original installed wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-30T12:04:23Z",
+          "completed_at": "2026-11-30T12:09:11Z"
+        },
+        {
+          "name": "Qualify the rebuilt installed wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-30T12:09:11Z",
+          "completed_at": "2026-11-30T12:14:05Z"
+        }
+      ]
+    },
+    {
+      "id": 141835488309,
+      "name": "CPython 3.11 / linux-x86_64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46414981590/job/141835488309",
+      "runner_name": "GitHub Actions 1000000237",
+      "started_at": "2026-11-30T12:04:14Z",
+      "completed_at": "2026-11-30T12:09:15Z",
+      "required_steps": [
+        {
+          "name": "Preserve environment, install and test evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-30T12:09:12Z",
+          "completed_at": "2026-11-30T12:09:13Z"
+        },
+        {
+          "name": "Qualify the original installed wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-30T12:04:19Z",
+          "completed_at": "2026-11-30T12:06:47Z"
+        },
+        {
+          "name": "Qualify the rebuilt installed wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-30T12:06:47Z",
+          "completed_at": "2026-11-30T12:09:12Z"
+        }
+      ]
+    },
+    {
+      "id": 141835488316,
+      "name": "CPython 3.14 / windows-x86_64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46414981590/job/141835488316",
+      "runner_name": "GitHub Actions 1000000240",
+      "started_at": "2026-11-30T12:04:14Z",
+      "completed_at": "2026-11-30T12:11:10Z",
+      "required_steps": [
+        {
+          "name": "Preserve environment, install and test evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-30T12:11:03Z",
+          "completed_at": "2026-11-30T12:11:05Z"
+        },
+        {
+          "name": "Qualify the original installed wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-30T12:04:26Z",
+          "completed_at": "2026-11-30T12:07:52Z"
+        },
+        {
+          "name": "Qualify the rebuilt installed wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-30T12:07:52Z",
+          "completed_at": "2026-11-30T12:11:03Z"
+        }
+      ]
+    },
+    {
+      "id": 141835488325,
+      "name": "CPython 3.11 / windows-x86_64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46414981590/job/141835488325",
+      "runner_name": "GitHub Actions 1000000239",
+      "started_at": "2026-11-30T12:04:14Z",
+      "completed_at": "2026-11-30T12:10:50Z",
+      "required_steps": [
+        {
+          "name": "Preserve environment, install and test evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-30T12:10:44Z",
+          "completed_at": "2026-11-30T12:10:46Z"
+        },
+        {
+          "name": "Qualify the original installed wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-30T12:04:23Z",
+          "completed_at": "2026-11-30T12:07:36Z"
+        },
+        {
+          "name": "Qualify the rebuilt installed wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-30T12:07:36Z",
+          "completed_at": "2026-11-30T12:10:44Z"
+        }
+      ]
+    },
+    {
+      "id": 141835488328,
+      "name": "CPython 3.14 / linux-x86_64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46414981590/job/141835488328",
+      "runner_name": "GitHub Actions 1000000235",
+      "started_at": "2026-11-30T12:04:15Z",
+      "completed_at": "2026-11-30T12:08:10Z",
+      "required_steps": [
+        {
+          "name": "Preserve environment, install and test evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-30T12:08:05Z",
+          "completed_at": "2026-11-30T12:08:07Z"
+        },
+        {
+          "name": "Qualify the original installed wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-30T12:04:28Z",
+          "completed_at": "2026-11-30T12:06:21Z"
+        },
+        {
+          "name": "Qualify the rebuilt installed wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-30T12:06:21Z",
+          "completed_at": "2026-11-30T12:08:05Z"
+        }
+      ]
+    },
+    {
+      "id": 141835488332,
+      "name": "CPython 3.13 / windows-x86_64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46414981590/job/141835488332",
+      "runner_name": "GitHub Actions 1000000241",
+      "started_at": "2026-11-30T12:04:14Z",
+      "completed_at": "2026-11-30T12:08:19Z",
+      "required_steps": [
+        {
+          "name": "Preserve environment, install and test evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-30T12:08:15Z",
+          "completed_at": "2026-11-30T12:08:16Z"
+        },
+        {
+          "name": "Qualify the original installed wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-30T12:04:22Z",
+          "completed_at": "2026-11-30T12:06:25Z"
+        },
+        {
+          "name": "Qualify the rebuilt installed wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-30T12:06:26Z",
+          "completed_at": "2026-11-30T12:08:15Z"
+        }
+      ]
+    },
+    {
+      "id": 141835488334,
+      "name": "CPython 3.15 / windows-x86_64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46414981590/job/141835488334",
+      "runner_name": "GitHub Actions 1000000238",
+      "started_at": "2026-11-30T12:04:14Z",
+      "completed_at": "2026-11-30T12:09:56Z",
+      "required_steps": [
+        {
+          "name": "Preserve environment, install and test evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-30T12:09:50Z",
+          "completed_at": "2026-11-30T12:09:52Z"
+        },
+        {
+          "name": "Qualify the original installed wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-30T12:04:23Z",
+          "completed_at": "2026-11-30T12:07:11Z"
+        },
+        {
+          "name": "Qualify the rebuilt installed wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-30T12:07:11Z",
+          "completed_at": "2026-11-30T12:09:50Z"
+        }
+      ]
+    },
+    {
+      "id": 141835488353,
+      "name": "CPython 3.13 / macos-arm64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46414981590/job/141835488353",
+      "runner_name": "GitHub Actions 1000000243",
+      "started_at": "2026-11-30T12:08:42Z",
+      "completed_at": "2026-11-30T12:12:30Z",
+      "required_steps": [
+        {
+          "name": "Preserve environment, install and test evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-30T12:12:24Z",
+          "completed_at": "2026-11-30T12:12:26Z"
+        },
+        {
+          "name": "Qualify the original installed wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-30T12:08:50Z",
+          "completed_at": "2026-11-30T12:10:56Z"
+        },
+        {
+          "name": "Qualify the rebuilt installed wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-30T12:10:56Z",
+          "completed_at": "2026-11-30T12:12:24Z"
+        }
+      ]
+    },
+    {
+      "id": 141835488387,
+      "name": "CPython 3.14 / macos-x86_64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46414981590/job/141835488387",
+      "runner_name": "GitHub Actions 1000000245",
+      "started_at": "2026-11-30T12:12:54Z",
+      "completed_at": "2026-11-30T12:22:52Z",
+      "required_steps": [
+        {
+          "name": "Preserve environment, install and test evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-30T12:22:45Z",
+          "completed_at": "2026-11-30T12:22:48Z"
+        },
+        {
+          "name": "Qualify the original installed wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-30T12:13:05Z",
+          "completed_at": "2026-11-30T12:18:04Z"
+        },
+        {
+          "name": "Qualify the rebuilt installed wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-30T12:18:04Z",
+          "completed_at": "2026-11-30T12:22:45Z"
+        }
+      ]
+    },
+    {
+      "id": 141835488398,
+      "name": "CPython 3.15 / macos-x86_64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46414981590/job/141835488398",
+      "runner_name": "GitHub Actions 1000000246",
+      "started_at": "2026-11-30T12:12:54Z",
+      "completed_at": "2026-11-30T12:25:32Z",
+      "required_steps": [
+        {
+          "name": "Preserve environment, install and test evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-30T12:25:25Z",
+          "completed_at": "2026-11-30T12:25:27Z"
+        },
+        {
+          "name": "Qualify the original installed wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-30T12:14:53Z",
+          "completed_at": "2026-11-30T12:20:33Z"
+        },
+        {
+          "name": "Qualify the rebuilt installed wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-30T12:20:33Z",
+          "completed_at": "2026-11-30T12:25:25Z"
+        }
+      ]
+    },
+    {
+      "id": 141835488401,
+      "name": "CPython 3.15 / macos-arm64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46414981590/job/141835488401",
+      "runner_name": "GitHub Actions 1000000242",
+      "started_at": "2026-11-30T12:07:32Z",
+      "completed_at": "2026-11-30T12:11:10Z",
+      "required_steps": [
+        {
+          "name": "Preserve environment, install and test evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-30T12:11:05Z",
+          "completed_at": "2026-11-30T12:11:06Z"
+        },
+        {
+          "name": "Qualify the original installed wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-30T12:07:39Z",
+          "completed_at": "2026-11-30T12:09:27Z"
+        },
+        {
+          "name": "Qualify the rebuilt installed wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-30T12:09:27Z",
+          "completed_at": "2026-11-30T12:11:05Z"
+        }
+      ]
+    },
+    {
+      "id": 141835488413,
+      "name": "CPython 3.14 / macos-arm64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46414981590/job/141835488413",
+      "runner_name": "GitHub Actions 1000000248",
+      "started_at": "2026-11-30T12:14:14Z",
+      "completed_at": "2026-11-30T12:18:54Z",
+      "required_steps": [
+        {
+          "name": "Preserve environment, install and test evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-30T12:18:49Z",
+          "completed_at": "2026-11-30T12:18:51Z"
+        },
+        {
+          "name": "Qualify the original installed wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-30T12:14:19Z",
+          "completed_at": "2026-11-30T12:16:36Z"
+        },
+        {
+          "name": "Qualify the rebuilt installed wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-30T12:16:36Z",
+          "completed_at": "2026-11-30T12:18:49Z"
+        }
+      ]
+    },
+    {
+      "id": 141835488587,
+      "name": "CPython 3.12 / macos-arm64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/k-sriram/fortranread/actions/runs/46414981590/job/141835488587",
+      "runner_name": "GitHub Actions 1000000247",
+      "started_at": "2026-11-30T12:14:07Z",
+      "completed_at": "2026-11-30T12:18:37Z",
+      "required_steps": [
+        {
+          "name": "Preserve environment, install and test evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-30T12:18:27Z",
+          "completed_at": "2026-11-30T12:18:28Z"
+        },
+        {
+          "name": "Qualify the original installed wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-30T12:14:13Z",
+          "completed_at": "2026-11-30T12:16:25Z"
+        },
+        {
+          "name": "Qualify the rebuilt installed wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-30T12:16:25Z",
+          "completed_at": "2026-11-30T12:18:27Z"
+        }
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15377971982,
+      "name": "runtime-macos-x86_64-py3.12",
+      "size_in_bytes": 300552,
+      "digest": "sha256:14db2c5175b9995ffe52365e7c9ca1cfdcc8a51c7fce77127029ccd95647d666",
+      "expired": false,
+      "created_at": "2026-11-30T12:21:57Z",
+      "expires_at": "2027-02-28T12:03:45Z",
+      "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15377971982/zip"
+    },
+    {
+      "id": 15377751783,
+      "name": "runtime-macos-x86_64-py3.14",
+      "size_in_bytes": 297730,
+      "digest": "sha256:29b7f3dfdb1fcc9b7cc87f0483fedd46635e77ce128ff20bb73375f96f0a07c4",
+      "expired": false,
+      "created_at": "2026-11-30T12:22:48Z",
+      "expires_at": "2027-02-28T12:03:45Z",
+      "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15377751783/zip"
+    },
+    {
+      "id": 15377656216,
+      "name": "runtime-windows-x86_64-py3.14",
+      "size_in_bytes": 283549,
+      "digest": "sha256:1ddc861ce02b68ea245557f5700068c751841160cef51c69d3163fb5ec289785",
+      "expired": false,
+      "created_at": "2026-11-30T12:11:05Z",
+      "expires_at": "2027-02-28T12:03:45Z",
+      "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15377656216/zip"
+    },
+    {
+      "id": 15377585437,
+      "name": "runtime-macos-arm64-py3.15",
+      "size_in_bytes": 280169,
+      "digest": "sha256:69ba51991d72ff6fffa4841f5b971c76619b24e56787720ec2d02eb39514f85a",
+      "expired": false,
+      "created_at": "2026-11-30T12:11:07Z",
+      "expires_at": "2027-02-28T12:03:45Z",
+      "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15377585437/zip"
+    },
+    {
+      "id": 15377570058,
+      "name": "runtime-windows-x86_64-py3.15",
+      "size_in_bytes": 279987,
+      "digest": "sha256:039beab5c1420c43ca47f92e6e211a04cd41504a9b4c4f15017b3a07810df916",
+      "expired": false,
+      "created_at": "2026-11-30T12:09:51Z",
+      "expires_at": "2027-02-28T12:03:45Z",
+      "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15377570058/zip"
+    },
+    {
+      "id": 15377530119,
+      "name": "workloads-windows-x86_64-py3.11",
+      "size_in_bytes": 5498,
+      "digest": "sha256:af892670e1da072e1e20628dda648ad5536cded720ac82e3cc6e2010616ce0ca",
+      "expired": false,
+      "created_at": "2026-11-30T12:09:23Z",
+      "expires_at": "2027-02-28T12:03:45Z",
+      "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15377530119/zip"
+    },
+    {
+      "id": 15377525777,
+      "name": "runtime-macos-x86_64-py3.11",
+      "size_in_bytes": 304093,
+      "digest": "sha256:7469b3897531ea860c9734d91e038512b2fbc40e3abe9144d9c04f335a66a37f",
+      "expired": false,
+      "created_at": "2026-11-30T12:14:07Z",
+      "expires_at": "2027-02-28T12:03:45Z",
+      "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15377525777/zip"
+    },
+    {
+      "id": 15377406817,
+      "name": "runtime-macos-arm64-py3.14",
+      "size_in_bytes": 292435,
+      "digest": "sha256:58cfc9c9dc792e0cb9feb3191b031c9adfb6f3c385ca79fa7c9cb80f9364faf3",
+      "expired": false,
+      "created_at": "2026-11-30T12:18:51Z",
+      "expires_at": "2027-02-28T12:03:45Z",
+      "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15377406817/zip"
+    },
+    {
+      "id": 15377295351,
+      "name": "runtime-windows-x86_64-py3.12",
+      "size_in_bytes": 277802,
+      "digest": "sha256:8d8bf9dc17742f3536a10429b74c1566e7f93acee9706be1416b63f07ac1079f",
+      "expired": false,
+      "created_at": "2026-11-30T12:09:22Z",
+      "expires_at": "2027-02-28T12:03:45Z",
+      "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15377295351/zip"
+    },
+    {
+      "id": 15377275480,
+      "name": "runtime-linux-x86_64-py3.15",
+      "size_in_bytes": 278694,
+      "digest": "sha256:363f6bf85f88422bbb8402d9aa435d451ad67415d77492797246fbf1881b7ded",
+      "expired": false,
+      "created_at": "2026-11-30T12:09:41Z",
+      "expires_at": "2027-02-28T12:03:45Z",
+      "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15377275480/zip"
+    },
+    {
+      "id": 15377256060,
+      "name": "runtime-macos-arm64-py3.13",
+      "size_in_bytes": 283923,
+      "digest": "sha256:a473b2941df149006a2e4aae0e4bde3531ab49852962876d1e3fb2042f53a2f2",
+      "expired": false,
+      "created_at": "2026-11-30T12:12:26Z",
+      "expires_at": "2027-02-28T12:03:45Z",
+      "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15377256060/zip"
+    },
+    {
+      "id": 15377150082,
+      "name": "workloads-linux-x86_64-py3.11",
+      "size_in_bytes": 5462,
+      "digest": "sha256:bea30f16942a0d0f1dae6693519e729b92c70a688ff4a456b59e88b49b970881",
+      "expired": false,
+      "created_at": "2026-11-30T12:06:22Z",
+      "expires_at": "2027-02-28T12:03:45Z",
+      "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15377150082/zip"
+    },
+    {
+      "id": 15377077442,
+      "name": "runtime-macos-arm64-py3.12",
+      "size_in_bytes": 291764,
+      "digest": "sha256:e23b287d73b1bfc4c653870def30d008ad6c9ee6affd0d6ef51027a95bbd9f2a",
+      "expired": false,
+      "created_at": "2026-11-30T12:18:28Z",
+      "expires_at": "2027-02-28T12:03:45Z",
+      "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15377077442/zip"
+    },
+    {
+      "id": 15377020446,
+      "name": "runtime-linux-x86_64-py3.14",
+      "size_in_bytes": 272975,
+      "digest": "sha256:8e373976861b96b32c077cad33fd81da791ef92053b7369f6f9aeb3e5f913ac9",
+      "expired": false,
+      "created_at": "2026-11-30T12:08:07Z",
+      "expires_at": "2027-02-28T12:03:45Z",
+      "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15377020446/zip"
+    },
+    {
+      "id": 15376896503,
+      "name": "runtime-macos-x86_64-py3.13",
+      "size_in_bytes": 297215,
+      "digest": "sha256:03e5172de82b036072719808ced7a461374870614197f15ac6d70a9353ccbca0",
+      "expired": false,
+      "created_at": "2026-11-30T12:14:00Z",
+      "expires_at": "2027-02-28T12:03:45Z",
+      "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15376896503/zip"
+    },
+    {
+      "id": 15376801299,
+      "name": "runtime-windows-x86_64-py3.11",
+      "size_in_bytes": 280793,
+      "digest": "sha256:2edef46f9f79d38976e98e68bed5f9f7f9cb074634c438560e838e80cf921c88",
+      "expired": false,
+      "created_at": "2026-11-30T12:10:45Z",
+      "expires_at": "2027-02-28T12:03:45Z",
+      "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15376801299/zip"
+    },
+    {
+      "id": 15376783873,
+      "name": "runtime-macos-x86_64-py3.15",
+      "size_in_bytes": 302289,
+      "digest": "sha256:2e2d6117206f1a93bd188a500fc7c0cb51073ce46fc748374e1e88e1023e6824",
+      "expired": false,
+      "created_at": "2026-11-30T12:25:28Z",
+      "expires_at": "2027-02-28T12:03:45Z",
+      "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15376783873/zip"
+    },
+    {
+      "id": 15376716604,
+      "name": "workloads-macos-x86_64-py3.11",
+      "size_in_bytes": 5624,
+      "digest": "sha256:77c3038bc9d8e0ccb403b2b606f226557c7c09dfa5ca96860f9883db5ee84da2",
+      "expired": false,
+      "created_at": "2026-11-30T12:12:37Z",
+      "expires_at": "2027-02-28T12:03:45Z",
+      "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15376716604/zip"
+    },
+    {
+      "id": 15376660851,
+      "name": "workloads-macos-arm64-py3.11",
+      "size_in_bytes": 5528,
+      "digest": "sha256:84becb99508ad2a41dd89b08ee651e83e3bfb5dda0826ef3a25c989ae060e329",
+      "expired": false,
+      "created_at": "2026-11-30T12:07:26Z",
+      "expires_at": "2027-02-28T12:03:45Z",
+      "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15376660851/zip"
+    },
+    {
+      "id": 15376645962,
+      "name": "runtime-windows-x86_64-py3.13",
+      "size_in_bytes": 274451,
+      "digest": "sha256:88ca5f4ef7b7be10c9ac54f9d5098add86ae13a044e545be44859f626ca0dd70",
+      "expired": false,
+      "created_at": "2026-11-30T12:08:16Z",
+      "expires_at": "2027-02-28T12:03:45Z",
+      "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15376645962/zip"
+    },
+    {
+      "id": 15376272198,
+      "name": "distribution-integrity",
+      "size_in_bytes": 2773,
+      "digest": "sha256:1f5e70d8803f6294181aef81d09fcc446f32320ca5ed428b036193702250e2e7",
+      "expired": false,
+      "created_at": "2026-11-30T12:04:09Z",
+      "expires_at": "2027-02-28T12:03:45Z",
+      "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15376272198/zip"
+    },
+    {
+      "id": 15376139387,
+      "name": "runtime-linux-x86_64-py3.12",
+      "size_in_bytes": 273103,
+      "digest": "sha256:f736d08e348e7239c84950215610fccf054fcf1e5d72d16fa3dda82691e72f6f",
+      "expired": false,
+      "created_at": "2026-11-30T12:08:02Z",
+      "expires_at": "2027-02-28T12:03:45Z",
+      "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15376139387/zip"
+    },
+    {
+      "id": 15375829656,
+      "name": "runtime-macos-arm64-py3.11",
+      "size_in_bytes": 288819,
+      "digest": "sha256:1efc66a523b023d206b3af2979b177542b5b146a1b5a6dda8d4c6c6f96735802",
+      "expired": false,
+      "created_at": "2026-11-30T12:08:35Z",
+      "expires_at": "2027-02-28T12:03:45Z",
+      "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15375829656/zip"
+    },
+    {
+      "id": 15375768557,
+      "name": "rebuilt-distributions",
+      "size_in_bytes": 1422339,
+      "digest": "sha256:ab458976bfb25d7c5ceec4aebc0c09295abe4ff20d48587f8b0c32d4109dddd9",
+      "expired": false,
+      "created_at": "2026-11-30T12:04:08Z",
+      "expires_at": "2027-02-28T12:03:45Z",
+      "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15375768557/zip"
+    },
+    {
+      "id": 15375704135,
+      "name": "distributions",
+      "size_in_bytes": 1422339,
+      "digest": "sha256:2627ef83cfa87892082adfd461520d881c3d94decce621bd3df3b83a780680d0",
+      "expired": false,
+      "created_at": "2026-11-30T12:04:07Z",
+      "expires_at": "2027-02-28T12:03:45Z",
+      "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15375704135/zip"
+    },
+    {
+      "id": 15375684143,
+      "name": "runtime-linux-x86_64-py3.13",
+      "size_in_bytes": 273075,
+      "digest": "sha256:a7f4aa28e0a5b0efcdc7114cbfcae757446a2b2518f27df7d0e5d595bb8e2c9a",
+      "expired": false,
+      "created_at": "2026-11-30T12:08:06Z",
+      "expires_at": "2027-02-28T12:03:45Z",
+      "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15375684143/zip"
+    },
+    {
+      "id": 15375224731,
+      "name": "runtime-linux-x86_64-py3.11",
+      "size_in_bytes": 277570,
+      "digest": "sha256:4a600a7e664fd2a73c036d19074d111c957bc090fb1d33e81010d6d6b169a73f",
+      "expired": false,
+      "created_at": "2026-11-30T12:09:13Z",
+      "expires_at": "2027-02-28T12:03:45Z",
+      "archive_download_url": "https://api.github.com/repos/k-sriram/fortranread/actions/artifacts/15375224731/zip"
+    }
+  ],
+  "summary": {
+    "runtime_matrix_jobs": 20,
+    "successful_wheel_qualifications": 40,
+    "workload_hosts": 4,
+    "workload_cases_per_host": 18,
+    "repeats_per_case": 3,
+    "workload_samples_per_host": 54,
+    "total_workload_samples": 216,
+    "workload_counts_basis": "The successful unchanged harness invocation uses --scale sweep --repeats 3; counts are not a fresh local inspection of the latest report contents.",
+    "uploaded_artifacts": 27
+  },
+  "prior_reviewed_workloads": {
+    "commit": "0a5046a9fa75a571f1f1e25a4627e33ea7bf1530",
+    "receipt": "m13-ci-0a5046a.json",
+    "reader_hashes_still_match": true,
+    "harness_sha256": "b375085f2bf347d86b04c4c74d8872780bc2a2839069077bd76d87cf898b3252",
+    "latest_reports_relabelled_as_new_measurements": false
+  },
+  "native_verification": "Separate: m14-functional-d1cec45.md; this runtime receipt does not claim new native measurements.",
+  "release_status": "Development artifact qualification only; final versioned release artifacts still require their own gates."
+}

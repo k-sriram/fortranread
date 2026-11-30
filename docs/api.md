@@ -6,7 +6,10 @@ version `__version__`. Importing the same object from its defining public
 module is also supported. These contracts cover callers and authors composing
 their own input engines. The reader remains the entry point for ordinary use.
 
-The package is a development release preparing for 1.0 qualification.
+The package is a Beta-stage development snapshot preparing for 1.0; its version
+remains `0.1.0.dev0`. The [release policy](release-policy.md) describes versioning,
+compatibility and runtime support, and the [migration guide](migration.md)
+describes adjustments from earlier development checkouts.
 The [complex extension](complex.md) and reviewed GNU Fortran 15.1.0 profiles
 for Windows/x86-64 and [Linux/x86-64](linux-profile.md) are delivered. The
 Windows profile remains the default; selecting the Linux profile is explicit
@@ -16,6 +19,8 @@ The [compatibility matrix](compatibility.md) states the verified operations,
 kinds and environments independently of the API's availability.
 
 ## Supported interfaces
+
+The following table groups the public API by responsibility.
 
 | Interface | Public names | Contract and usage |
 | --- | --- | --- |
@@ -327,33 +332,15 @@ updates follow the review procedure in [the contributing guide](../CONTRIBUTING.
 and the compatibility policy below. Behavioral contracts still require the
 existing semantic tests and typing checks.
 
-Before 1.0, reviewed API changes can occur with explicit migration notes;
-undocumented internals have no compatibility guarantee. The final public
-surface is requalified in M14. From 1.0:
+The [release and compatibility policy](release-policy.md) is the authoritative
+versioning policy. From 1.0, compatible fixes use patch releases, optional
+compatible additions use minor releases, and incompatible public changes
+require a major release.
+Profile/policy identifiers preserve their meanings. The policy includes exact
+value/state semantics, field/default compatibility, typing and supported runtime
+changes, not only callable signatures.
 
-- Patch releases correct behavior against the documented language/processor
-  contract and can strengthen diagnostics without changing valid API usage.
-- Minor releases add optional, backward-compatible capabilities. Removal,
-  incompatible parameter/return changes, or a change to established defaults
-  requires a major release. New kinds or processor policies remain opt-in.
-- Deprecations name a replacement, warn with `DeprecationWarning` at the caller,
-  and remain available through at least two minor releases and twelve months
-  before removal in a major release. No current interface is deprecated.
-- Exact result/definition/assignment semantics, destination carriers, enum
-  values, identity markers, ownership, recovery and source positioning are
-  compatibility commitments. Descriptive exception messages and private
-  implementation layout are not. Dataclass field additions must preserve
-  existing positional arguments and defaults.
-- Published profile/policy identifiers preserve their documented meanings.
-  A newly measured incompatible processor behavior gets a new policy revision
-  and migration notes; existing evidence is not silently rewritten. Correcting
-  an implementation defect against an existing policy remains a bug fix.
-
-M9 migrations: valid read calls retain their signatures' accepted controls and
-behavior. The four controls are now explicit named keywords; unknown keywords
-still fail before input. Anonymous `identity` is correctly annotated as
-optional. Value/stream annotations and `DestinationType` are newly exported.
-Custom profiles that change semantic evidence no longer inherit scalar
-conversion merely by retaining the baseline compiler hash. They remain usable
-for inspection, declarations and supported mathematical conversion until a
-reviewed policy is bound to them.
+The [migration guide](migration.md) covers explicit statement keywords,
+value/stream annotations, library-provided `ReadContext`, stricter custom-profile
+binding, explicit Linux profile selection, complex carriers and report paths.
+The changelog records user-visible changes.

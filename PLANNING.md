@@ -726,7 +726,7 @@ the library's responsibility.
 
 | Included in 1.0 | Subsequent 1.x candidates |
 | --- | --- |
-| Public API review, complete public typing and a compatibility/deprecation policy. | Namelist input. |
+| Public API review, complete public typing and a compatibility policy. | Namelist input. |
 | L, D, G, ES and EN editing, P scale factors, T/TL/TR positioning and colon editing. | Additional binary byte orders and record-marker widths. |
 | Explicit complex descriptors using supported real component models. | Nonadvancing input and direct/Fortran stream access. |
 | Runtime verification on Windows, Linux and macOS, plus a measured GNU/Linux profile. | Extended real/character kinds with exact value contracts. |
@@ -774,7 +774,7 @@ the remaining features establish new user-facing contracts.
 - [x] Complete annotations for the supported public interfaces and add static
   checking of representative public-API examples, retaining meaningful format
   and semantic validation.
-- [x] Document versioning, backward compatibility, deprecation and any migration
+- [x] Document versioning, backward compatibility and any migration
   needed from the development API. Record these decisions in the design and
   API documentation, with implementation status kept separate.
 
@@ -788,7 +788,7 @@ documents a migration.
 
 Complex values and profile extensions have concrete designs that preserve exact
 representations and fit the shared execution model. No unimplemented capability
-is advertised. The compatibility/deprecation policy is ready for the final 1.0
+is advertised. The compatibility policy is ready for the final 1.0
 API review.
 
 #### Completion evidence
@@ -812,7 +812,7 @@ API review.
   policy through a copied compiler hash. The extension contract defines
   independently reviewed bindings/supplements for M11-M12 without altering
   frozen captures or granting capabilities from profile names.
-- Versioning, deprecation, 1.0 compatibility commitments and development-API
+- Versioning, 1.0 compatibility commitments and development-API
   migrations are explicit. Final API qualification remains in M14.
 - CPython 3.11.0, Windows x86-64: 9,791 compiler-independent tests pass with
   eleven live checks skipped; 9,802 pass with the named GNU compiler. Mypy
@@ -1112,15 +1112,15 @@ artifacts agree and pass reproducible release gates.
 
 #### Work
 
-- [ ] Complete remaining package metadata, including project/documentation
-  links and the recorded support range. The MIT license text and package
-  license metadata are present and covered by distribution checks.
-- [ ] Add a changelog, versioning/deprecation policy and development-API migration
+- [x] Complete package metadata, including project/documentation links and the
+  recorded support range. The MIT license, Beta status, tested Python/platform
+  classifiers, typed-package marker and URLs are covered by distribution checks.
+- [x] Add a changelog, versioning policy and development-API migration
   notes. Finalize the M9 public surface after exercising the new features.
-- [ ] Review the design, API documentation, README, compatibility matrix and
+- [x] Review the design, API documentation, README, compatibility matrix and
   examples for consistency, clearly separating delivered capabilities from
   future work and processor-specific behavior.
-- [ ] Set up automated build/distribution checks, including installed profile
+- [x] Set up automated build/distribution checks, including installed profile
   resources, public typing, examples and documentation snippets in clean
   compiler-free environments.
 - [ ] Run all supported runtime, native-profile, generated-regression and corpus
@@ -1157,8 +1157,31 @@ modules/resources, typing markers, project/third-party notices, metadata and
 wheel RECORD hashes are checked, with no compiler or third-party runtime
 dependencies required. CI now downloads and qualifies both wheels in every
 host/Python job and retains separate original/rebuilt reports. Local evidence
-closes this implementation check; the updated full CI run remains a release
-acceptance gate.
+closes this implementation check. The updated full CI run subsequently passed
+at `8cc8239`; final versioned release artifacts retain their own acceptance gate.
+
+#### Runtime and workload qualification
+
+The [CI receipt](docs/verification/m14-ci-8cc8239.json) records successful
+original and source-rebuilt qualification steps in all 20 CPython/host jobs,
+the distribution inspection/comparison gate, and all four repeated workload
+jobs. Installed bytes and unexpected skips are checked by each runtime gate.
+The workload jobs validate values and retain timing/memory reports; previously
+reviewed measurements still match the current reader and harness hashes.
+This receipt verifies public job/step and artifact metadata, not a new local
+review of every raw report. Measured working sizes retain their documented
+scope and limits.
+
+#### Release documentation and metadata qualification
+
+The [release documentation receipt](docs/verification/m14-release-docs-8cc8239.md)
+records the metadata, source-archive, installed examples and documentation checks.
+The existing MIT license and separate LAPACK notice are retained. The changelog,
+release and compatibility guide and migration guide agree with the README,
+design, API and compatibility boundary. Beta metadata describes the current
+development stage; `0.1.0.dev0` remains the version until final artifact work.
+Breaking changes are made in major releases. Final versioning, tagging,
+publication procedures and qualification of the final artifacts remain pending.
 
 #### Acceptance
 

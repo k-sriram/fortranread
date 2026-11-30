@@ -7,7 +7,10 @@ the position from which the next operation proceeds.
 
 This document specifies the library's behavioral and interface contract.
 The [implementation plan](../PLANNING.md) and [compatibility documentation](compatibility.md)
-record delivery status and verified capabilities.
+record delivery status and verified capabilities. The [release policy](release-policy.md)
+describes versioning, compatibility and support claims; the [migration guide](migration.md)
+records adjustments from development snapshots. This specification describes
+the supported 1.0 scope without declaring a final release.
 
 ## 1. Motivation
 
@@ -29,9 +32,9 @@ The library interprets input according to a caller-supplied read operation.
 It manages records and file position, converts data to declared Fortran types,
 and reports the resulting values and I/O conditions.
 
-The initial scope covers sequential input:
+The supported 1.0 scope covers sequential input:
 
-| Area | Initial capability |
+| Area | Supported capability |
 | --- | --- |
 | Sources | External files, existing streams and internal character records. |
 | List-directed input | Integer, real, complex, logical and character destinations; separators, repetitions, nulls and slash termination. |
@@ -40,7 +43,7 @@ The initial scope covers sequential input:
 | Destination lists | Scalars, mixed types, homogeneous arrays, nested repetitions and counts determined earlier in a read. |
 | Positioning | Advancing reads, REWIND and BACKSPACE on sources supporting those operations. |
 | State and conditions | Initial values, unchanged and undefined destinations, success, EOF and input errors. |
-| Types | Explicit descriptors and the kinds needed by the initial processor profile. |
+| Types | Explicit descriptors and the exact kinds supported by the selected reviewed processor profile. |
 
 The interfaces also distinguish end-of-record, although nonadvancing input is a
 later extension. Further extensions include namelist input,
@@ -99,10 +102,13 @@ Kind identifiers are interpreted within a profile. They are not universal byte
 counts. A profile explicitly declares its capabilities and extension policy;
 unsupported combinations are rejected rather than approximated.
 
-The first reference profile targets GNU Fortran 15.1.0 on
-`x86_64-w64-mingw32`. A published profile is backed by recorded compiler probes
-and reference tests. Profile data are available at runtime without invoking a
-compiler. The compiler is required only for development and verification.
+The reviewed profiles target GNU Fortran 15.1.0 on `x86_64-w64-mingw32` and
+`x86_64-linux-gnu`. The Windows profile remains the default; the Linux profile
+requires explicit selection on any Python host. Each published profile is
+backed by recorded compiler probes and reference tests. Profile data are
+available at runtime without invoking a compiler. The compiler is required
+only for development and native verification. Python runtime portability and
+native compiler agreement are separate claims.
 
 `ProcessorProfile.load()` loads the packaged default profile. A profile can also
 be loaded with `from_file(path)` or constructed from a mapping with
@@ -156,10 +162,10 @@ enforces kind, exact representation, format, source and lifecycle constraints.
 Strict consumer examples and invalid-call checks verify the typed boundary;
 they do not replace behavioral or compiler-reference tests.
 
-The API's versioning policy preserves valid calls, return/state semantics,
+The [release policy](release-policy.md) preserves valid calls, return/state semantics,
 identity markers, ownership and recovery after 1.0. Compatible additions belong
-in minor releases; incompatible changes require a major release and the
-documented deprecation period. Development API migrations are explicit. The
+in minor releases; breaking changes are made in major releases. The [migration guide](migration.md) makes
+development API adjustments explicit. The
 final release qualification separately verifies the public surface and claimed
 environments; API documentation alone does not establish runtime compatibility.
 
@@ -934,7 +940,7 @@ installation.
 
 ## 12. Implementation sequence
 
-Implementation follows the dependencies in the execution model:
+The implementation stages follow dependencies in the execution model:
 
 1. **Foundation:** destination descriptors, result states, the first processor
    profile, record sources and reference-test infrastructure.
@@ -947,9 +953,11 @@ Implementation follows the dependencies in the execution model:
 5. **Integration:** cross-engine sequence tests, profile verification,
    capability documentation and installation checks.
 
-These are stages of the initial scope, not separate definitions of the finished
-library. Later access modes and input styles extend the same destination,
-record, conversion and result model.
+These are architectural stages, with delivered status and evidence recorded in
+the implementation plan. The supported scope also includes the common format
+families and complex destinations described above, plus both reviewed processor
+profiles. Later access modes and input styles extend the same destination,
+record, conversion and result model; they are not implicit 1.0 capabilities.
 
 ## References
 

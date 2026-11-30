@@ -34,6 +34,8 @@ def metadata():
     project, version = distribution.project_metadata()
     lines = ["Metadata-Version: 2.4", "Name: " + project["name"], "Version: " + version,
              "Requires-Python: " + project["requires-python"], "License-Expression: " + project["license"]]
+    lines.extend("Classifier: " + classifier for classifier in project["classifiers"])
+    lines.extend("Project-URL: " + label + ", " + url for label, url in project["urls"].items())
     lines.extend("License-File: " + name for name in project["license-files"])
     for extra, requirements in project["optional-dependencies"].items():
         lines.append("Provides-Extra: " + extra)
@@ -167,6 +169,26 @@ def test_metadata_matches_the_project(project, tmp_path, field, value):
         distribution.inspect_wheel(write_wheel(tmp_path / "dist", files))
 
 
+@pytest.mark.parametrize("field,change", [
+    ("Classifier", "missing"), ("Classifier", "changed"), ("Classifier", "duplicate"),
+    ("Project-URL", "missing"), ("Project-URL", "changed"), ("Project-URL", "duplicate"),
+])
+def test_classifiers_and_urls_survive_distribution_builds(project, tmp_path, field, change):
+    files = wheel_payload()
+    name = next(name for name in files if name.endswith("/METADATA"))
+    lines = files[name].decode().splitlines()
+    index = next(index for index, line in enumerate(lines) if line.startswith(field + ":"))
+    if change == "missing":
+        lines.pop(index)
+    elif change == "changed":
+        lines[index] = field + ": incorrect"
+    else:
+        lines.insert(index, lines[index])
+    files[name] = "\n".join(lines).encode()
+    with pytest.raises(ValueError, match="classifiers|project URLs"):
+        distribution.inspect_wheel(write_wheel(tmp_path / "dist", files))
+
+
 @pytest.mark.parametrize("mode", ["hash", "size", "missing", "duplicate"])
 def test_record_hashes_sizes_and_coverage_are_verified(project, tmp_path, mode):
     def damage(rows):
@@ -179,6 +201,7 @@ def test_record_hashes_sizes_and_coverage_are_verified(project, tmp_path, mode):
 
 
 @pytest.mark.parametrize("name", ["LICENSE", "tests/fixtures/corpus/lapack/LICENSE", "PKG-INFO",
+                                 "CHANGELOG.md", "docs/release-policy.md", "docs/migration.md",
                                  "src/fortranread/py.typed", "src/fortranread/_real.py"])
 def test_source_requires_licenses_metadata_and_runtime_resources(project, tmp_path, name):
     with pytest.raises(ValueError, match="source archive resource missing"):

@@ -89,6 +89,12 @@ versioning rules and development-API migrations. The
 [extension specification](docs/extensions.md) defines the complex value and
 per-component metadata contract for M11, and reviewed policy binding for M12.
 Keep future interfaces clearly separate from current exports and capabilities.
+The [release policy](docs/release-policy.md) describes versioning,
+compatibility and runtime support. Add user-visible entries to
+[CHANGELOG.md](CHANGELOG.md) and explain caller adjustments in the
+[migration guide](docs/migration.md). Keep the README, design, API, compatibility
+matrix, classifiers and package URLs consistent before qualifying artifacts.
+Breaking changes are made in major releases.
 
 CI pins mypy 2.4.1 for reproducible qualification. The development extra accepts
 `mypy>=2.4.1,<3`. Qualify checker upgrades against both the strict consumers and
@@ -150,5 +156,8 @@ matrix, qualification reports and native capture workflow. Run
 `python tools/qualify_runtime.py` after building distributions to reproduce one
 runtime job. Runtime CI never installs the editable checkout as the package
 under test. Native candidate bundles retain differences and remain unreviewed
-until a policy binding and its native regression gates are delivered. M12 stays
-in progress until its remote runtime and native acceptance gates pass.
+until a policy binding and its native regression gates are delivered. Both named
+GNU profiles and the selected runtime matrix are qualified; new native builds
+retain their own evidence requirements. Historical receipts keep their original
+commit/environment identities. Final versioned artifacts require a fresh pass
+of the release gates even when a preceding development build passed.
