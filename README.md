@@ -1,7 +1,7 @@
 # fortranread
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Built with ChatGPT-6.1](built-with-gpt-6.1.svg)](https://chatgpt.com/)
+[![Built with ChatGPT-6.1][built-with-image]](https://chatgpt.com/)
 ![Python Version from PEP 621 TOML](https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2Fk-sriram%2Ffortranread%2Frefs%2Fheads%2Fmain%2Fpyproject.toml)
 [![Tests](https://img.shields.io/github/check-suites/k-sriram/fortranread/main?label=tests)](https://github.com/k-sriram/fortranread/actions)
 
@@ -75,8 +75,8 @@ when finished.
 
 To attach an existing byte stream, use `FortranReader.from_stream(stream)`.
 Closing the reader leaves a borrowed stream open. See the
-[reader guide](docs/reader.md) for connection options and
-[record sources](docs/sources.md) for ownership, positioning and decoded-text
+[reader guide][reader-guide] for connection options and
+[record sources][record-sources] for ownership, positioning and decoded-text
 streams.
 
 ## Destination types
@@ -92,8 +92,8 @@ Common declarations and the values they produce on assignment are:
 | `Complex(8)` | `ComplexValue` containing the real and imaginary components. |
 
 Kinds such as `8` are interpreted by the selected processor profile. The
-[API reference](docs/api.md) describes declarations, initial values and results;
-[complex input](docs/complex.md) explains component values and metadata.
+[API reference][api-reference] describes declarations, initial values and results;
+[complex input][complex-input] explains component values and metadata.
 
 ## Reusable formats
 
@@ -111,7 +111,7 @@ assert values == (42, 1.25)
 
 A format string and a `Format` object describe the same input operation.
 Omitting `format`, or passing `format="*"`, selects separated-value
-(list-directed) input. See the [format guide](docs/formats.md) for supported
+(list-directed) input. See the [format guide][format-guide] for supported
 editing controls and record traversal.
 
 ## Arrays and dependent input
@@ -130,7 +130,7 @@ assert values == (17, 17, 17, 17)
 The input uses Fortran repetition syntax. The call executes one READ and
 returns a flat tuple. For mixed or nested input lists, including counts read
 earlier in the same statement, use `Field`, `Repeat` and `ReadPlan`; see
-[dependent read plans](docs/shared-contracts.md#plans-and-transfer-order).
+[dependent read plans][plans-and-transfer-order].
 
 ## Handling input errors
 
@@ -149,7 +149,7 @@ assert result.condition is IOCondition.ERROR
 A detailed result includes destination state, diagnostics and the resulting
 file position. Check its condition before using its values: an input failure
 can make destinations undefined. See [composing reads and recovering from
-errors](docs/integration.md) for complete workflows.
+errors][integration-guide] for complete workflows.
 
 ## Compatibility
 
@@ -158,31 +158,74 @@ Windows/Linux x86-64 and macOS Intel/Apple Silicon.
 
 Input behavior follows a selected processor profile. The default reproduces
 the reviewed GNU Fortran 15.1.0 Windows build on every Python host. To reproduce
-the reviewed Linux build, select the [Linux profile](docs/linux-profile.md)
-explicitly. The [compatibility guide](docs/compatibility.md) lists supported
+the reviewed Linux build, select the [Linux profile][linux-profile]
+explicitly. The [compatibility guide][compatibility-guide] lists supported
 kinds, formats, character encoding and limitations.
 
 ## More documentation
 
-- [Reader operations and connection options](docs/reader.md)
-- [Explicit formats and internal files](docs/formats.md)
-- [Sequential unformatted binary input](docs/binary.md)
-- [Complex values](docs/complex.md)
-- [Read plans, initial values and result state](docs/shared-contracts.md)
-- [Combining reads and recovering from errors](docs/integration.md)
-- [Public API reference](docs/api.md)
+- [Reader operations and connection options][reader-guide]
+- [Explicit formats and internal files][format-guide]
+- [Sequential unformatted binary input][binary-input]
+- [Complex values][complex-input]
+- [Read plans, initial values and result state][read-plans]
+- [Combining reads and recovering from errors][integration-guide]
+- [Public API reference][api-reference]
 
-For updates, see the [changelog](CHANGELOG.md), [migration guide](docs/migration.md)
-and [versioning rules](docs/release-policy.md).
+For updates, see the [changelog][changelog], [migration guide][migration-guide]
+and [versioning rules][release-policy].
 
 ## Development
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, tests, reference
-measurements and documentation. The [design](docs/design.md),
-[implementation plan](PLANNING.md) and [release procedure](docs/releasing.md)
+See [CONTRIBUTING.md][contributing] for development setup, tests, reference
+measurements and documentation. The [design][design],
+[implementation plan][implementation-plan] and [release procedure][release-procedure]
 cover architecture, development progress and publication.
 
 ## License
 
-fortranread is licensed under the [MIT License](LICENSE). The LAPACK test inputs
-in the source distribution retain their [upstream notice](tests/fixtures/corpus/lapack/LICENSE).
+fortranread is licensed under the [MIT License][license]. The LAPACK test inputs
+in the source distribution retain their [upstream notice][lapack-license].
+
+[built-with-image]:
+  https://raw.githubusercontent.com/k-sriram/fortranread/main/built-with-gpt-6.1.svg
+[reader-guide]:
+  https://github.com/k-sriram/fortranread/blob/main/docs/reader.md
+[record-sources]:
+  https://github.com/k-sriram/fortranread/blob/main/docs/sources.md
+[api-reference]:
+  https://github.com/k-sriram/fortranread/blob/main/docs/api.md
+[binary-input]:
+  https://github.com/k-sriram/fortranread/blob/main/docs/binary.md
+[complex-input]:
+  https://github.com/k-sriram/fortranread/blob/main/docs/complex.md
+[format-guide]:
+  https://github.com/k-sriram/fortranread/blob/main/docs/formats.md
+[plans-and-transfer-order]:
+  https://github.com/k-sriram/fortranread/blob/main/docs/shared-contracts.md#plans-and-transfer-order
+[read-plans]:
+  https://github.com/k-sriram/fortranread/blob/main/docs/shared-contracts.md
+[integration-guide]:
+  https://github.com/k-sriram/fortranread/blob/main/docs/integration.md
+[linux-profile]:
+  https://github.com/k-sriram/fortranread/blob/main/docs/linux-profile.md
+[compatibility-guide]:
+  https://github.com/k-sriram/fortranread/blob/main/docs/compatibility.md
+[changelog]:
+  https://github.com/k-sriram/fortranread/blob/main/CHANGELOG.md
+[migration-guide]:
+  https://github.com/k-sriram/fortranread/blob/main/docs/migration.md
+[release-policy]:
+  https://github.com/k-sriram/fortranread/blob/main/docs/release-policy.md
+[contributing]:
+  https://github.com/k-sriram/fortranread/blob/main/CONTRIBUTING.md
+[design]:
+  https://github.com/k-sriram/fortranread/blob/main/docs/design.md
+[implementation-plan]:
+  https://github.com/k-sriram/fortranread/blob/main/PLANNING.md
+[release-procedure]:
+  https://github.com/k-sriram/fortranread/blob/main/docs/releasing.md
+[license]:
+  https://github.com/k-sriram/fortranread/blob/main/LICENSE
+[lapack-license]:
+  https://github.com/k-sriram/fortranread/blob/main/tests/fixtures/corpus/lapack/LICENSE
