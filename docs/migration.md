@@ -1,8 +1,9 @@
 # Migration from development snapshots
 
-This guide describes the delivered interface when updating an earlier
-fortranread checkout to the `1.0rc1` release candidate. It does not announce
-a final release. Consult the [changelog](../CHANGELOG.md)
+Version `1.0.0` establishes the initial stable public API baseline. No migration
+steps are required from `1.0rc1`. The notes below help users of earlier
+development checkouts adopt the stable interface. Future migrations between
+stable releases will be documented here. Consult the [changelog](../CHANGELOG.md)
 for user-visible changes and the [release policy](release-policy.md) for
 versioning and compatibility.
 

@@ -1113,8 +1113,9 @@ artifacts agree and pass reproducible release gates.
 #### Work
 
 - [x] Complete package metadata, including project/documentation links and the
-  recorded support range. The MIT license, Beta status, tested Python/platform
-  classifiers, typed-package marker and URLs are covered by distribution checks.
+  recorded support range. The MIT license, Production/Stable status, tested
+  Python/platform classifiers, typed-package marker and URLs are covered by
+  distribution checks.
 - [x] Add a changelog, versioning policy and development-API migration
   notes. Finalize the M9 public surface after exercising the new features.
 - [x] Review the design, API documentation, README, compatibility matrix and
@@ -1179,16 +1180,16 @@ records the metadata, source-archive, installed examples and documentation check
 The existing MIT license and separate LAPACK notice are retained. The changelog,
 release and compatibility guide and migration guide agree with the README,
 design, API and compatibility boundary. That historical check used the
-`0.1.0.dev0` development version. The selected candidate is now `1.0rc1`,
-with Beta metadata for its prerelease stage.
+`0.1.0.dev0` development version with Beta metadata. The package is now prepared
+as `1.0.0` with Production/Stable metadata.
 Breaking changes are made in major releases. The [release procedure](docs/releasing.md)
 describes tagging and publication steps. Final versioned artifact qualification
 and publication remain pending.
 
 #### Release traceability
 
-The selected candidate is `1.0rc1`, sourced from `__version__`, with matching
-tag name `v1.0rc1`. Local candidate archive inspection does not replace its fresh
+The prepared release is `1.0.0`, sourced from `__version__`, with matching
+tag name `v1.0.0`. Local archive inspection does not replace its fresh
 tagged CI qualification. The [release procedure](docs/releasing.md) documents
 committing/tagging, retaining the exact tested files and manual trusted publishing
 to PyPI or TestPyPI.
@@ -1198,7 +1199,7 @@ reports and all four workload reports. CI preserves this as `release-record`.
 An untagged candidate is `prepared`; a matching tag and complete passing
 runtime/workload evidence are required for `qualified`. Native verification
 remains a separate gate. The actual release tag and its fresh CI run are still
-required before this candidate is qualified or published.
+required before this release is qualified or published.
 
 #### Acceptance
 

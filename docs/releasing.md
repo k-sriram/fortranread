@@ -1,7 +1,7 @@
 # Preparing and publishing a release
 
-The selected release candidate is **1.0rc1**, with matching tag **v1.0rc1**.
-The candidate must pass qualification before publication; selecting its version
+The prepared release is **1.0.0**, with matching tag **v1.0.0**.
+The release must pass qualification before publication; selecting its version
 does not establish that the release gates have passed. Publication is a manual
 GitHub Actions operation. Pushing a commit or tag never uploads a package.
 
@@ -54,9 +54,9 @@ branch, and the selected tag must contain the workflow and release tools.
 3. Create an annotated tag on that commit and push the commit/tag:
 
 ```console
-git tag -a v1.0rc1 -m "fortranread 1.0rc1"
+git tag -a v1.0.0 -m "fortranread 1.0.0"
 git push origin main
-git push origin v1.0rc1
+git push origin v1.0.0
 ```
 
 Use `git tag -s` instead of `-a` if a signed tag is wanted. Do not move an

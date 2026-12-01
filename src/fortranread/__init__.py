@@ -78,7 +78,7 @@ from .typing import (
 )
 from .unformatted import UnformattedEvent, UnformattedSource
 
-__version__ = "1.0rc1"
+__version__ = "1.0.0"
 
 __all__ = [
     "FortranReader",

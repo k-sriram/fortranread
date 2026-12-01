@@ -1,10 +1,10 @@
 # Compatibility baseline
 
 This document defines the current input, processor and runtime boundary for
-fortranread's `1.0rc1` release candidate. The
-[release policy](release-policy.md) defines the
+fortranread `1.0.0`. The [release policy](release-policy.md) defines the
 compatibility promise and the [migration guide](migration.md) covers earlier
-development interfaces. A final 1.0 release is not declared here.
+development interfaces. Final artifacts require the qualification described in
+the [release procedure](releasing.md).
 
 Both GNU Fortran 15.1.0 Windows and Linux profiles are delivered. Complex kinds
 4/8 and the common format families are supported within the matrices below.

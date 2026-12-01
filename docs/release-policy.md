@@ -2,8 +2,8 @@
 
 ## Versioning
 
-The current version is `1.0rc1`, the first release candidate for 1.0.
-The Beta classifier describes this prerelease stage. The
+Version `1.0.0` establishes the stable public compatibility baseline.
+Package metadata uses the Production/Stable classifier. The
 [release procedure](releasing.md) records tagging, checksums and publication.
 
 Stable releases use `MAJOR.MINOR.PATCH`:
