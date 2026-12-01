@@ -7,6 +7,7 @@ name = "fortranread"
 dynamic = ["version"]
 description = "A Python library for reproducing Fortran input operations."
 readme = "README.md"
+authors = [{ name = "Sriram Krishna", email = "ksri91@gmail.com" }]
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
@@ -33,6 +34,7 @@ classifiers = [
 ]
 
 [project.urls]
+PyPI = "https://pypi.org/project/fortranread/"
 Homepage = "https://github.com/k-sriram/fortranread"
 Documentation = "https://github.com/k-sriram/fortranread/tree/main/docs"
 Repository = "https://github.com/k-sriram/fortranread"

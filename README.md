@@ -2,8 +2,9 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Built with ChatGPT-6.1][built-with-image]](https://chatgpt.com/)
-![Python Version from PEP 621 TOML](https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2Fk-sriram%2Ffortranread%2Frefs%2Fheads%2Fmain%2Fpyproject.toml)
-[![Tests](https://img.shields.io/github/check-suites/k-sriram/fortranread/main?label=tests)](https://github.com/k-sriram/fortranread/actions)
+[![PyPI version][pypi-version-badge]][pypi-project]
+[![Python versions][python-versions-badge]][compatibility-guide]
+[![Tests][runtime-badge]][runtime-workflow]
 
 Read Fortran-style input from Python. Supply destination types and an optional
 format; fortranread handles conversion, record boundaries and the resulting
@@ -17,8 +18,14 @@ binary records, with integer, real, logical, character and complex destinations.
 Python 3.11 or later is required. The reader needs no Fortran compiler or
 third-party runtime packages.
 
-From the [project source](https://github.com/k-sriram/fortranread) directory
-containing `pyproject.toml`, install with:
+Install from [PyPI][pypi-project]:
+
+```console
+python -m pip install fortranread
+```
+
+To install a local [source checkout](https://github.com/k-sriram/fortranread),
+run this command from the directory containing `pyproject.toml`:
 
 ```console
 python -m pip install .
@@ -28,20 +35,22 @@ If you have a built wheel, pass its filename to `python -m pip install` instead.
 
 ## Your first read
 
-For space- or comma-separated values, declare the destinations in input order:
+For space- or comma-separated values, pass a series of destination descriptors
+to `read()` as separate positional arguments, in input order. Each descriptor
+declares the Fortran type of one value to read:
 
 ```python
 from fortranread import FortranReader, Integer, Real
 
 with FortranReader.internal("2 1D0 2D0") as reader:
-    values = reader.read(Integer(), Real(8), Real(8))
+    values = reader.read(Integer(), Real(), Real())
 
 assert values == (2, 1.0, 2.0)
 ```
 
 This executes one Fortran-style READ: one integer followed by two real values.
-The `D` exponent is interpreted using Fortran input rules. `read()` returns a
-Python tuple; the descriptors specify the Fortran destination types.
+The `D` exponent is interpreted using Fortran input rules. `read()` returns the
+values in a Python tuple, in the same order as the destinations.
 
 `internal()` reads an in-memory string as a Fortran internal file. Each new
 internal read starts again at the beginning. Use a file or stream for a sequence
@@ -52,26 +61,27 @@ of reads that advances through the input.
 For a file named `input.dat` containing:
 
 ```text file=input.dat
-0007  1.2500
+7 1.25
 0008  2.5000
 ```
 
-Read the fixed-width records with a Fortran format:
+Suppose we want to use list-directed input for the first record and a Fortran
+format for the second:
 
 ```python
 from fortranread import FortranReader, Integer, Real
 
 with FortranReader("input.dat") as reader:
-    first = reader.read(Integer(), Real(8), format="(I4,F8.4)")
-    second = reader.read(Integer(), Real(8), format="(I4,F8.4)")
+    first = reader.read(Integer(), Real(), format="*")
+    second = reader.read(Integer(), Real(), format="(I4,F8.4)")
 
 assert first == (7, 1.25)
 assert second == (8, 2.5)
 ```
 
-`I4` reads an integer from the first four columns; `F8.4` reads a real from the
-next eight. Each call consumes one record. The context manager closes the file
-when finished.
+`format="*"` reads separated values. In the second call, `I4` reads an integer
+from the first four columns and `F8.4` reads a real from the next eight. Each
+call consumes one record. The context manager closes the file when finished.
 
 To attach an existing byte stream, use `FortranReader.from_stream(stream)`.
 Closing the reader leaves a borrowed stream open. See the
@@ -86,14 +96,27 @@ Common declarations and the values they produce on assignment are:
 | Declaration | Returned value |
 | --- | --- |
 | `Integer()` | Python `int`. |
-| `Real(8)` | Python `float` for ordinary values; exact binary NaNs use `RealNaN`. |
+| `Real()` | Python `float` for ordinary values; exact binary NaNs use `RealNaN`. |
 | `Logical()` | Python `bool`. |
 | `Character(20)` | Fixed-length Python `str`. |
-| `Complex(8)` | `ComplexValue` containing the real and imaginary components. |
+| `Complex()` | `ComplexValue` containing the real and imaginary components. |
 
-Kinds such as `8` are interpreted by the selected processor profile. The
-[API reference][api-reference] describes declarations, initial values and results;
-[complex input][complex-input] explains component values and metadata.
+### Kinds
+
+A kind selects the representation of a Fortran type. For real numbers, it
+controls precision and range. Each processor profile defines the supported
+kinds and their identifiers.
+
+`Real()` uses the profile's default real kind, matching a Fortran `REAL`
+declaration with no explicit kind. `Complex()` likewise uses the default complex
+kind. Use `Real(8)` when matching a declaration such as `REAL(KIND=8)`.
+
+For the bundled GNU Fortran profiles, the default real kind is 4 (32-bit), while
+kind 8 is 64-bit. These identifiers have their meaning within the selected
+processor profile.
+
+The [API reference][api-reference] describes declarations, initial values and
+results; [complex input][complex-input] explains component values and metadata.
 
 ## Reusable formats
 
@@ -104,7 +127,7 @@ from fortranread import Format, FortranReader, Integer, Real
 
 layout = Format("(I4,F8.4)")
 with FortranReader.internal("0042  1.2500") as reader:
-    values = reader.read(Integer(), Real(8), format=layout)
+    values = reader.read(Integer(), Real(), format=layout)
 
 assert values == (42, 1.25)
 ```
@@ -175,6 +198,20 @@ kinds, formats, character encoding and limitations.
 For updates, see the [changelog][changelog], [migration guide][migration-guide]
 and [versioning rules][release-policy].
 
+## Motivation
+
+The project grew out of a need to read TLUSTY and SYNSPEC input files from
+Python while preserving the behavior of Fortran `READ` statements.
+
+## Feedback
+
+Please use [GitHub Issues][issue-tracker] for bug reports and feature requests.
+
+For a bug report, include a small example that reproduces the problem, the
+expected and actual results, your Python version, operating system and selected
+processor profile. For a feature request, describe what you want to read and how
+it fits your workflow.
+
 ## Development
 
 See [CONTRIBUTING.md][contributing] for development setup, tests, reference
@@ -189,6 +226,18 @@ in the source distribution retain their [upstream notice][lapack-license].
 
 [built-with-image]:
   https://raw.githubusercontent.com/k-sriram/fortranread/main/built-with-gpt-6.1.svg
+[pypi-project]:
+  https://pypi.org/project/fortranread/
+[pypi-version-badge]:
+  https://img.shields.io/pypi/v/fortranread
+[python-versions-badge]:
+  https://img.shields.io/pypi/pyversions/fortranread
+[runtime-badge]:
+  https://img.shields.io/github/actions/workflow/status/k-sriram/fortranread/runtime.yml?branch=main&label=tests
+[runtime-workflow]:
+  https://github.com/k-sriram/fortranread/actions/workflows/runtime.yml
+[issue-tracker]:
+  https://github.com/k-sriram/fortranread/issues
 [reader-guide]:
   https://github.com/k-sriram/fortranread/blob/main/docs/reader.md
 [record-sources]:
